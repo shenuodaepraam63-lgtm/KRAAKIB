@@ -20,9 +20,9 @@ export function FavoritesView({ products }: { products: Product[] }) {
 
   if (!mounted) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="aspect-[3/4] rounded-card" />
+          <Skeleton key={i} className="aspect-[4/5]" />
         ))}
       </div>
     );
@@ -50,10 +50,10 @@ export function FavoritesView({ products }: { products: Product[] }) {
 
   return (
     <>
-      <p className="mb-6 text-xs font-semibold uppercase tracking-widest text-muted">
+      <p className="text-muted mb-6 text-[10px] font-semibold tracking-[0.2em] uppercase">
         {saved.length} {locale === "ar" ? "قطعة" : "pieces"}
       </p>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4">
         {saved.map((product) => (
           <ProductCard key={product.id} product={product} locale={locale} />
         ))}

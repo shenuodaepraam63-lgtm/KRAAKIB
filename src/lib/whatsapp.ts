@@ -31,7 +31,10 @@ export function buildOrderMessage({
 
   items.forEach((item, index) => {
     const name = isAr ? item.nameAr : item.nameEn;
-    const options = [item.color && `${isAr ? "اللون" : "Color"}: ${item.color}`, item.size && `${isAr ? "المقاس" : "Size"}: ${item.size}`]
+    const options = [
+      item.color && `${isAr ? "اللون" : "Color"}: ${item.color}`,
+      item.size && `${isAr ? "المقاس" : "Size"}: ${item.size}`,
+    ]
       .filter(Boolean)
       .join(" | ");
     lines.push(`${index + 1}. ${name}`);
@@ -45,29 +48,25 @@ export function buildOrderMessage({
     lines.push("");
   });
 
-  lines.push(`${isAr ? "المجموع الفرعي" : "Subtotal"}: ${subtotal} ${isAr ? "ج.م" : "EGP"}`);
+  lines.push(
+    `${isAr ? "المجموع الفرعي" : "Subtotal"}: ${subtotal} ${isAr ? "ج.م" : "EGP"}`
+  );
   lines.push(
     `${isAr ? "الشحن (تقديري)" : "Shipping (estimated)"}: ${shippingFee} ${
       isAr ? "ج.م" : "EGP"
     }`
   );
-  lines.push(`*${isAr ? "الإجمالي التقديري" : "Estimated total"}: ${total} ${isAr ? "ج.م" : "EGP"}*`);
-  lines.push("");
   lines.push(
-    isAr
-      ? "الدفع: عند الاستلام 💵"
-      : "Payment: Cash on delivery 💵"
+    `*${isAr ? "الإجمالي التقديري" : "Estimated total"}: ${total} ${isAr ? "ج.م" : "EGP"}*`
   );
+  lines.push("");
+  lines.push(isAr ? "الدفع: عند الاستلام 💵" : "Payment: Cash on delivery 💵");
   if (note?.trim()) {
     lines.push("");
     lines.push(`${isAr ? "ملاحظات" : "Notes"}: ${note.trim()}`);
   }
   lines.push("");
-  lines.push(
-    isAr
-      ? "اللغة المختارة: العربية"
-      : "Selected language: English"
-  );
+  lines.push(isAr ? "اللغة المختارة: العربية" : "Selected language: English");
   lines.push(
     isAr
       ? "من فضلك أرسلي العنوان بالتفصيل وأكدّي التوفّر والسعر النهائي للشحن 🙏"

@@ -42,9 +42,7 @@ export const useCartStore = create<CartState>()(
           items:
             quantity <= 0
               ? state.items.filter((i) => cartLineKey(i) !== key)
-              : state.items.map((i) =>
-                  cartLineKey(i) === key ? { ...i, quantity } : i
-                ),
+              : state.items.map((i) => (cartLineKey(i) === key ? { ...i, quantity } : i)),
         })),
       clear: () => set({ items: [] }),
     }),

@@ -24,10 +24,7 @@ export function markOffline() {
   offlineUntil = Date.now() + OFFLINE_WINDOW_MS;
 }
 
-export function withTimeout<T>(
-  promise: PromiseLike<T>,
-  ms = 2500
-): Promise<T> {
+export function withTimeout<T>(promise: PromiseLike<T>, ms = 2500): Promise<T> {
   return Promise.race([
     promise,
     new Promise<T>((_, reject) =>

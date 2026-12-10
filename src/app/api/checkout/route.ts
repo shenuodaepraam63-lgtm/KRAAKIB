@@ -37,8 +37,7 @@ async function logClick(itemCount: number, subtotal: number, locale: string) {
 }
 
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   if (!rateLimit(ip)) {
     return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
   }

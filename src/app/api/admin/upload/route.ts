@@ -19,7 +19,8 @@ export async function POST(request: Request) {
 
     if (!(file instanceof File)) throw new ApiError("FILE_REQUIRED", 400);
     if (file.size > MAX_UPLOAD_BYTES) throw new ApiError("FILE_TOO_LARGE", 413);
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) throw new ApiError("INVALID_FILE_TYPE", 415);
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type))
+      throw new ApiError("INVALID_FILE_TYPE", 415);
 
     const ext = EXTENSIONS[file.type];
     const safeFolder = ["products", "categories", "banners", "misc"].includes(folder)

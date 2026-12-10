@@ -17,13 +17,13 @@ export function CartBadge({ className }: { className?: string }) {
       href="/cart"
       aria-label={t("cart")}
       className={cn(
-        "relative inline-flex size-10 items-center justify-center rounded-full border border-teal-900/15 bg-white/70 text-teal-900 transition hover:bg-cream",
+        "text-ink relative inline-flex size-9 items-center justify-center transition hover:opacity-60",
         className
       )}
     >
-      <ShoppingBag className="size-[18px]" />
+      <ShoppingBag className="size-[18px]" strokeWidth={1.5} />
       {ready && count > 0 && (
-        <span className="absolute -top-1 -end-1 flex min-w-5 items-center justify-center rounded-full bg-teddy px-1 text-[10px] font-bold text-white">
+        <span className="text-cream absolute end-0 top-0 flex size-3.5 items-center justify-center rounded-full bg-teal-900 text-[8px] font-bold">
           {count}
         </span>
       )}

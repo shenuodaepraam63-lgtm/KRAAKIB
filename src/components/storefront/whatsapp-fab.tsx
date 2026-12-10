@@ -16,9 +16,9 @@ export function WhatsAppFab({ number, label }: { number: string; label: string }
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="fixed bottom-5 end-5 z-30 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-lift transition hover:scale-105 sm:bottom-7 sm:end-7"
+      className="group border-ink/10 bg-paper text-ink shadow-lift hover:bg-ink hover:text-paper fixed end-5 bottom-5 z-30 flex items-center gap-2 border px-4 py-3 text-[10px] font-semibold tracking-[0.16em] uppercase transition sm:end-7 sm:bottom-7"
     >
-      <MessageCircle className="size-5" />
+      <MessageCircle className="size-4" strokeWidth={1.5} />
       <span className="hidden sm:inline">{label}</span>
     </a>
   );

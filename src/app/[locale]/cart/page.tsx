@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CartView } from "@/components/cart/cart-view";
-import {
-  getSettings,
-  settingNumber,
-  settingValue,
-} from "@/server/services/settings";
+import { getSettings, settingNumber, settingValue } from "@/server/services/settings";
 
 export async function generateMetadata({
   params,

@@ -25,7 +25,7 @@ export default async function FavoritesPage({
 
   return (
     <div className="container-page py-10 md:py-14">
-      <h1 className="mb-8 text-3xl text-teal-900 sm:text-4xl">{t("favorites")}</h1>
+      <h1 className="display-md text-ink mb-8 uppercase">{t("favorites")}</h1>
       <FavoritesView products={items} />
     </div>
   );

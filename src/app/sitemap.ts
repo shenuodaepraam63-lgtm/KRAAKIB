@@ -11,14 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getCategories(),
   ]);
 
-  const staticPaths = [
-    "",
-    "/shop",
-    "/about",
-    "/contact",
-    "/policies",
-    "/favorites",
-  ];
+  const staticPaths = ["", "/shop", "/about", "/contact", "/policies", "/favorites"];
 
   const entries: MetadataRoute.Sitemap = [];
 
@@ -39,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const category of categories) {
       entries.push({
-        url: `${base}/${locale}/category/${category.slug}`,
+        url: `${base}/${locale}/collections/${category.slug}`,
         lastModified: new Date(category.updated_at),
         changeFrequency: "weekly",
         priority: 0.6,

@@ -103,19 +103,25 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
         {categories.map((c) => (
           <div
             key={c.id}
-            className="flex items-center gap-3 rounded-card border border-line bg-white p-3 shadow-card"
+            className="border-line flex items-center gap-3 rounded-none border bg-white p-3"
           >
-            <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-cream">
+            <div className="bg-cream relative size-14 shrink-0 overflow-hidden rounded-none">
               {c.image_url && (
-                <Image src={c.image_url} alt="" fill sizes="56px" className="object-cover" />
+                <Image
+                  src={c.image_url}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-teal-900">{c.name_ar}</p>
-              <p className="truncate text-[11px] text-muted" dir="ltr">
+              <p className="text-ink truncate font-semibold">{c.name_ar}</p>
+              <p className="text-muted truncate text-[11px]" dir="ltr">
                 /{c.slug}
               </p>
-              <p className="text-[10px] text-teddy">
+              <p className="text-teddy text-[10px]">
                 {c.is_active ? "مفعّل" : "غير مفعّل"} · ترتيب {c.sort_order}
               </p>
             </div>
@@ -154,9 +160,9 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
 
       {form && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-teal-950/40 p-4 backdrop-blur-sm">
-          <div className="my-6 w-full max-w-lg rounded-card border border-line bg-white shadow-lift">
-            <div className="flex items-center justify-between border-b border-line p-4">
-              <h2 className="text-lg font-semibold text-teal-900">
+          <div className="border-line shadow-lift my-6 w-full max-w-lg rounded-none border bg-white">
+            <div className="border-line flex items-center justify-between border-b p-4">
+              <h2 className="text-ink text-lg font-semibold">
                 {form.id ? "تعديل القسم" : "قسم جديد"}
               </h2>
               <Button size="iconSm" variant="ghost" onClick={() => setForm(null)}>
@@ -177,15 +183,25 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
               </div>
               <div className="space-y-1.5">
                 <Label>الاسم بالعربية</Label>
-                <Input value={form.name_ar} onChange={(e) => set("name_ar", e.target.value)} />
+                <Input
+                  value={form.name_ar}
+                  onChange={(e) => set("name_ar", e.target.value)}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>Name in English</Label>
-                <Input value={form.name_en} onChange={(e) => set("name_en", e.target.value)} />
+                <Input
+                  value={form.name_en}
+                  onChange={(e) => set("name_en", e.target.value)}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>الرابط (slug)</Label>
-                <Input value={form.slug} dir="ltr" onChange={(e) => set("slug", e.target.value)} />
+                <Input
+                  value={form.slug}
+                  dir="ltr"
+                  onChange={(e) => set("slug", e.target.value)}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>الترتيب</Label>
@@ -210,7 +226,7 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
                   onChange={(e) => set("description_en", e.target.value)}
                 />
               </div>
-              <label className="flex items-center justify-between gap-2 text-xs font-semibold text-teal-900 sm:col-span-2">
+              <label className="text-ink flex items-center justify-between gap-2 text-xs font-semibold sm:col-span-2">
                 مفعّل على الموقع
                 <Switch
                   checked={form.is_active}
@@ -218,7 +234,7 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
                 />
               </label>
             </div>
-            <div className="flex justify-end gap-2 border-t border-line p-4">
+            <div className="border-line flex justify-end gap-2 border-t p-4">
               <Button variant="outline" onClick={() => setForm(null)}>
                 إلغاء
               </Button>

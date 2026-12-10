@@ -29,7 +29,9 @@ async function loadProducts(ids: string[]) {
     const { data, error } = await withTimeout(
       supabase
         .from("products")
-        .select("id, slug, name_ar, name_en, price, availability, is_active, stock_quantity, product_images(url, sort_order)")
+        .select(
+          "id, slug, name_ar, name_en, price, availability, is_active, stock_quantity, product_images(url, sort_order)"
+        )
         .in("id", unique)
     );
     if (error || !data) return [];
@@ -89,8 +91,7 @@ export async function prepareCheckout(input: CheckoutInput): Promise<CheckoutRes
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const shippingFee = settingNumber(settings, "shipping_fee");
   const freeThreshold = settingNumber(settings, "free_shipping_threshold");
-  const finalShipping =
-    freeThreshold > 0 && subtotal >= freeThreshold ? 0 : shippingFee;
+  const finalShipping = freeThreshold > 0 && subtotal >= freeThreshold ? 0 : shippingFee;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kraakib.com";
 

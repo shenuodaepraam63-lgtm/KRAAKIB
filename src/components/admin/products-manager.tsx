@@ -140,8 +140,14 @@ export function ProductsManager({
       production_days: form.production_days ? Number(form.production_days) : null,
       customization_notes_ar: form.customization_notes_ar || null,
       customization_notes_en: form.customization_notes_en || null,
-      colors: form.colors.split(",").map((c) => c.trim()).filter(Boolean),
-      sizes: form.sizes.split(",").map((c) => c.trim()).filter(Boolean),
+      colors: form.colors
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean),
+      sizes: form.sizes
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean),
       is_featured: form.is_featured,
       is_new_arrival: form.is_new_arrival,
       is_best_seller: form.is_best_seller,
@@ -199,9 +205,9 @@ export function ProductsManager({
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-card border border-line bg-white shadow-card">
+      <div className="border-line overflow-x-auto rounded-none border bg-white">
         <table className="w-full min-w-[720px] text-sm">
-          <thead className="bg-cream/60 text-[11px] uppercase tracking-wider text-muted">
+          <thead className="bg-cream/60 text-muted text-[11px] tracking-wider uppercase">
             <tr>
               <th className="p-3 text-start">المنتج</th>
               <th className="p-3 text-start">السعر</th>
@@ -213,10 +219,10 @@ export function ProductsManager({
           </thead>
           <tbody>
             {filtered.map((p) => (
-              <tr key={p.id} className="border-t border-line/70">
+              <tr key={p.id} className="border-line/70 border-t">
                 <td className="p-3">
                   <div className="flex items-center gap-3">
-                    <div className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-cream">
+                    <div className="bg-cream relative size-10 shrink-0 overflow-hidden rounded-lg">
                       {p.product_images?.[0] && (
                         <Image
                           src={p.product_images[0].url}
@@ -228,18 +234,18 @@ export function ProductsManager({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-teal-900">{p.name_ar}</p>
-                      <p className="truncate text-[11px] text-muted">{p.name_en}</p>
+                      <p className="text-ink truncate font-semibold">{p.name_ar}</p>
+                      <p className="text-muted truncate text-[11px]">{p.name_en}</p>
                     </div>
                     {p.is_featured && (
-                      <Star className="size-3.5 shrink-0 fill-teddy text-teddy" />
+                      <Star className="fill-teddy text-teddy size-3.5 shrink-0" />
                     )}
                   </div>
                 </td>
-                <td className="p-3 font-semibold text-teal-900">
+                <td className="text-ink p-3 font-semibold">
                   {formatPrice(p.price, "ar")}
                 </td>
-                <td className="p-3 text-xs text-muted">
+                <td className="text-muted p-3 text-xs">
                   {(p as Product & { categories?: { name_ar: string } }).categories
                     ?.name_ar ?? "—"}
                 </td>
@@ -255,7 +261,11 @@ export function ProductsManager({
                 </td>
                 <td className="p-3">
                   <div className="flex justify-end gap-1">
-                    <Button size="iconSm" variant="ghost" onClick={() => setForm(toForm(p))}>
+                    <Button
+                      size="iconSm"
+                      variant="ghost"
+                      onClick={() => setForm(toForm(p))}
+                    >
                       <Pencil className="size-3.5" />
                     </Button>
                     <Button
@@ -272,7 +282,7 @@ export function ProductsManager({
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-sm text-muted">
+                <td colSpan={6} className="text-muted p-8 text-center text-sm">
                   لا توجد منتجات مطابقة.
                 </td>
               </tr>
@@ -283,9 +293,9 @@ export function ProductsManager({
 
       {form && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-teal-950/40 p-4 backdrop-blur-sm">
-          <div className="my-6 w-full max-w-3xl rounded-card border border-line bg-white shadow-lift">
-            <div className="flex items-center justify-between border-b border-line p-4">
-              <h2 className="text-lg font-semibold text-teal-900">
+          <div className="border-line shadow-lift my-6 w-full max-w-3xl rounded-none border bg-white">
+            <div className="border-line flex items-center justify-between border-b p-4">
+              <h2 className="text-ink text-lg font-semibold">
                 {form.id ? "تعديل المنتج" : "منتج جديد"}
               </h2>
               <Button size="iconSm" variant="ghost" onClick={() => setForm(null)}>
@@ -302,10 +312,16 @@ export function ProductsManager({
               </div>
 
               <Field label="الاسم بالعربية">
-                <Input value={form.name_ar} onChange={(e) => set("name_ar", e.target.value)} />
+                <Input
+                  value={form.name_ar}
+                  onChange={(e) => set("name_ar", e.target.value)}
+                />
               </Field>
               <Field label="Name in English">
-                <Input value={form.name_en} onChange={(e) => set("name_en", e.target.value)} />
+                <Input
+                  value={form.name_en}
+                  onChange={(e) => set("name_en", e.target.value)}
+                />
               </Field>
 
               <Field label="الرابط (slug)">
@@ -366,7 +382,10 @@ export function ProductsManager({
               </Field>
 
               <Field label="حالة التوفر">
-                <Select value={form.availability} onValueChange={(v) => set("availability", v)}>
+                <Select
+                  value={form.availability}
+                  onValueChange={(v) => set("availability", v)}
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -443,7 +462,7 @@ export function ProductsManager({
                 />
               </Field>
 
-              <div className="sm:col-span-2 grid gap-3 rounded-xl bg-page p-3 sm:grid-cols-2">
+              <div className="bg-paper grid gap-3 rounded-none p-3 sm:col-span-2 sm:grid-cols-2">
                 {(
                   [
                     ["is_featured", "منتج مميز (الرئيسية)"],
@@ -452,7 +471,10 @@ export function ProductsManager({
                     ["is_active", "منشور على الموقع"],
                   ] as const
                 ).map(([key, label]) => (
-                  <label key={key} className="flex items-center justify-between gap-2 text-xs font-semibold text-teal-900">
+                  <label
+                    key={key}
+                    className="text-ink flex items-center justify-between gap-2 text-xs font-semibold"
+                  >
                     {label}
                     <Switch
                       checked={form[key]}
@@ -463,7 +485,7 @@ export function ProductsManager({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-line p-4">
+            <div className="border-line flex justify-end gap-2 border-t p-4">
               <Button variant="outline" onClick={() => setForm(null)}>
                 إلغاء
               </Button>

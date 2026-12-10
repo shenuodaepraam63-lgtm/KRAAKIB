@@ -2,14 +2,12 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function SectionHeading({
-  eyebrow,
   title,
   subtitle,
   action,
   align = "start",
   className,
 }: {
-  eyebrow?: string;
   title: string;
   subtitle?: string;
   action?: ReactNode;
@@ -24,16 +22,10 @@ export function SectionHeading({
         className
       )}
     >
-      <div className={cn("max-w-xl", align === "center" && "mx-auto")}>
-        {eyebrow && (
-          <span className="mb-2 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-teddy">
-            <span className="h-px w-6 bg-teddy/50" />
-            {eyebrow}
-          </span>
-        )}
-        <h2 className="text-3xl text-teal-900 sm:text-4xl">{title}</h2>
+      <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
+        <h2 className="display-md text-ink uppercase">{title}</h2>
         {subtitle && (
-          <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+          <p className="text-muted mt-3 max-w-lg text-[13.5px] leading-relaxed">
             {subtitle}
           </p>
         )}

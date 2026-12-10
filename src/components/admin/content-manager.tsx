@@ -112,9 +112,9 @@ export function ContentManager({
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       {/* banners */}
-      <section className="rounded-card border border-line bg-white p-4 shadow-card">
+      <section className="border-line rounded-none border bg-white p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg text-teal-900">بانرات الرئيسية</h2>
+          <h2 className="text-ink text-lg">بانرات الرئيسية</h2>
           <Button size="sm" onClick={() => setBanner({ ...emptyBanner })}>
             <Plus className="size-3.5" /> بانر
           </Button>
@@ -123,11 +123,11 @@ export function ContentManager({
           {banners.map((b) => (
             <div
               key={b.id}
-              className="flex items-center justify-between gap-2 rounded-xl border border-line/70 p-2.5"
+              className="border-line/70 flex items-center justify-between gap-2 rounded-none border p-2.5"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-teal-900">{b.title_ar}</p>
-                <p className="truncate text-[11px] text-muted">{b.title_en}</p>
+                <p className="text-ink truncate text-sm font-semibold">{b.title_ar}</p>
+                <p className="text-muted truncate text-[11px]">{b.title_en}</p>
               </div>
               <div className="flex shrink-0 gap-1">
                 <Button size="iconSm" variant="ghost" onClick={() => setBanner(b)}>
@@ -145,12 +145,12 @@ export function ContentManager({
             </div>
           ))}
           {banners.length === 0 && (
-            <p className="py-4 text-center text-xs text-muted">لا توجد بانرات.</p>
+            <p className="text-muted py-4 text-center text-xs">لا توجد بانرات.</p>
           )}
         </div>
 
         {banner && (
-          <div className="mt-4 space-y-3 rounded-xl bg-page p-3">
+          <div className="bg-paper mt-4 space-y-3 rounded-none p-3">
             <div>
               <Label>الصورة</Label>
               <div className="mt-1.5">
@@ -189,7 +189,7 @@ export function ContentManager({
                 value={banner.link_url ?? ""}
                 onChange={(e) => setBanner({ ...banner, link_url: e.target.value })}
               />
-              <label className="flex items-center justify-between gap-2 text-xs font-semibold text-teal-900">
+              <label className="text-ink flex items-center justify-between gap-2 text-xs font-semibold">
                 مفعّل
                 <Switch
                   checked={banner.is_active}
@@ -202,7 +202,11 @@ export function ContentManager({
                 إلغاء
               </Button>
               <Button size="sm" onClick={saveBanner} disabled={saving}>
-                {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+                {saving ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Save className="size-3.5" />
+                )}
                 حفظ
               </Button>
             </div>
@@ -211,9 +215,9 @@ export function ContentManager({
       </section>
 
       {/* testimonials */}
-      <section className="rounded-card border border-line bg-white p-4 shadow-card">
+      <section className="border-line rounded-none border bg-white p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg text-teal-900">آراء العملاء</h2>
+          <h2 className="text-ink text-lg">آراء العملاء</h2>
           <Button size="sm" onClick={() => setTestimonial({ ...emptyTestimonial })}>
             <Plus className="size-3.5" /> رأي
           </Button>
@@ -222,11 +226,11 @@ export function ContentManager({
           {testimonials.map((t) => (
             <div
               key={t.id}
-              className="flex items-start justify-between gap-2 rounded-xl border border-line/70 p-2.5"
+              className="border-line/70 flex items-start justify-between gap-2 rounded-none border p-2.5"
             >
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-teal-900">{t.name_ar}</p>
-                <p className="line-clamp-2 text-[11px] text-muted">{t.message_ar}</p>
+                <p className="text-ink text-sm font-semibold">{t.name_ar}</p>
+                <p className="text-muted line-clamp-2 text-[11px]">{t.message_ar}</p>
               </div>
               <div className="flex shrink-0 gap-1">
                 <Button size="iconSm" variant="ghost" onClick={() => setTestimonial(t)}>
@@ -244,44 +248,54 @@ export function ContentManager({
             </div>
           ))}
           {testimonials.length === 0 && (
-            <p className="py-4 text-center text-xs text-muted">لا توجد آراء.</p>
+            <p className="text-muted py-4 text-center text-xs">لا توجد آراء.</p>
           )}
         </div>
 
         {testimonial && (
-          <div className="mt-4 space-y-2 rounded-xl bg-page p-3">
+          <div className="bg-paper mt-4 space-y-2 rounded-none p-3">
             <div className="grid gap-2 sm:grid-cols-2">
               <Input
                 placeholder="الاسم"
                 value={testimonial.name_ar}
-                onChange={(e) => setTestimonial({ ...testimonial, name_ar: e.target.value })}
+                onChange={(e) =>
+                  setTestimonial({ ...testimonial, name_ar: e.target.value })
+                }
               />
               <Input
                 placeholder="Name in English"
                 value={testimonial.name_en ?? ""}
-                onChange={(e) => setTestimonial({ ...testimonial, name_en: e.target.value })}
+                onChange={(e) =>
+                  setTestimonial({ ...testimonial, name_en: e.target.value })
+                }
               />
             </div>
             <Textarea
               placeholder="الرأي بالعربية"
               value={testimonial.message_ar}
-              onChange={(e) => setTestimonial({ ...testimonial, message_ar: e.target.value })}
+              onChange={(e) =>
+                setTestimonial({ ...testimonial, message_ar: e.target.value })
+              }
             />
             <Textarea
               placeholder="Review in English"
               value={testimonial.message_en ?? ""}
-              onChange={(e) => setTestimonial({ ...testimonial, message_en: e.target.value })}
+              onChange={(e) =>
+                setTestimonial({ ...testimonial, message_en: e.target.value })
+              }
             />
             <div className="flex items-center justify-between gap-3">
               <Select2
                 value={String(testimonial.rating)}
                 onChange={(v) => setTestimonial({ ...testimonial, rating: Number(v) })}
               />
-              <label className="flex items-center gap-2 text-xs font-semibold text-teal-900">
+              <label className="text-ink flex items-center gap-2 text-xs font-semibold">
                 مفعّل
                 <Switch
                   checked={testimonial.is_active}
-                  onCheckedChange={(v) => setTestimonial({ ...testimonial, is_active: v })}
+                  onCheckedChange={(v) =>
+                    setTestimonial({ ...testimonial, is_active: v })
+                  }
                 />
               </label>
             </div>
@@ -290,7 +304,11 @@ export function ContentManager({
                 إلغاء
               </Button>
               <Button size="sm" onClick={saveTestimonial} disabled={saving}>
-                {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+                {saving ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Save className="size-3.5" />
+                )}
                 حفظ
               </Button>
             </div>
@@ -301,18 +319,12 @@ export function ContentManager({
   );
 }
 
-function Select2({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
+function Select2({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="h-9 rounded-xl border border-line bg-white px-3 text-xs font-semibold text-teal-900"
+      className="border-line text-ink h-9 rounded-none border bg-white px-3 text-xs font-semibold"
     >
       {[5, 4, 3, 2, 1].map((n) => (
         <option key={n} value={n}>

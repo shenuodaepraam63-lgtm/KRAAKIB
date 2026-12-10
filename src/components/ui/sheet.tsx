@@ -23,21 +23,21 @@ function SheetContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-teal-950/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+      <DialogPrimitive.Overlay className="bg-ink/35 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 backdrop-blur-[2px]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-y-0 z-50 flex h-full w-[88%] max-w-sm flex-col gap-4 border-line bg-page shadow-lift transition data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:duration-300",
+          "border-line bg-paper shadow-lift data-[state=open]:animate-in data-[state=closed]:animate-out fixed inset-y-0 z-50 flex h-full w-[90%] max-w-sm flex-col gap-4 transition data-[state=closed]:duration-200 data-[state=open]:duration-300",
           side === "right"
-            ? "end-0 border-s data-[state=open]:slide-in-from-right rtl:data-[state=open]:slide-in-from-left"
-            : "start-0 border-e data-[state=open]:slide-in-from-left rtl:data-[state=open]:slide-in-from-right",
+            ? "data-[state=open]:slide-in-from-right rtl:data-[state=open]:slide-in-from-left end-0 border-s"
+            : "data-[state=open]:slide-in-from-left rtl:data-[state=open]:slide-in-from-right start-0 border-e",
           className
         )}
         {...props}
       >
         {children}
         {showClose && (
-          <DialogPrimitive.Close className="absolute end-4 top-4 rounded-full p-2 text-teal-900 transition hover:bg-teal-900/5">
-            <X className="size-5" />
+          <DialogPrimitive.Close className="text-ink absolute end-4 top-4 p-2 transition hover:opacity-60">
+            <X className="size-5" strokeWidth={1.5} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}

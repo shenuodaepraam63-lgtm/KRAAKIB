@@ -11,7 +11,6 @@ export function LocaleSwitch({ className }: { className?: string }) {
 
   function switchTo(next: "ar" | "en") {
     if (next === locale) return;
-    // Read the query string on demand so the header stays statically renderable.
     const search = typeof window === "undefined" ? "" : window.location.search;
     const query = Object.fromEntries(new URLSearchParams(search).entries());
     router.replace({ pathname, query }, { locale: next });
@@ -20,27 +19,29 @@ export function LocaleSwitch({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "inline-flex items-center rounded-full border border-teal-900/15 bg-white/70 p-0.5 text-[11px] font-semibold",
+        "inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] uppercase",
         className
       )}
       role="group"
       aria-label="Language"
     >
-      {(["ar", "en"] as const).map((code) => (
-        <button
-          key={code}
-          type="button"
-          onClick={() => switchTo(code)}
-          aria-pressed={locale === code}
-          className={cn(
-            "rounded-full px-2.5 py-1 transition",
-            locale === code
-              ? "bg-teal-900 text-cream"
-              : "text-teal-900 hover:bg-teal-900/5"
-          )}
-        >
-          {code === "ar" ? "ع" : "EN"}
-        </button>
+      {(["en", "ar"] as const).map((code, i) => (
+        <span key={code} className="flex items-center gap-1.5">
+          {i === 1 && <span className="text-line-strong">/</span>}
+          <button
+            type="button"
+            onClick={() => switchTo(code)}
+            aria-pressed={locale === code}
+            className={cn(
+              "transition",
+              locale === code
+                ? "text-ink underline decoration-1 underline-offset-4"
+                : "text-muted hover:text-ink"
+            )}
+          >
+            {code === "ar" ? "ع" : "EN"}
+          </button>
+        </span>
       ))}
     </div>
   );

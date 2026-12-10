@@ -67,10 +67,10 @@ export function ProductGrid({
 
   return (
     <div className="space-y-8">
-      <p className="text-xs font-semibold uppercase tracking-widest text-muted">
+      <p className="text-muted text-[10px] font-semibold tracking-[0.2em] uppercase">
         {t("results", { count: total })}
       </p>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4">
         {products.map((product, i) => (
           <ProductCard
             key={product.id}

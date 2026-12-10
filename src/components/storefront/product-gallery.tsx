@@ -15,35 +15,37 @@ export function ProductGallery({
   const list = images.length ? images : [{ id: "fallback", url: "/images/hero.jpg" }];
 
   return (
-    <div className="space-y-3">
-      <div className="relative aspect-square overflow-hidden rounded-[1.75rem] border border-line bg-cream">
-        <Image
-          src={list[active]?.url}
-          alt={alt}
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover"
-        />
-      </div>
+    <div className="flex flex-col-reverse gap-3 md:flex-row">
       {list.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex gap-2 overflow-x-auto md:w-24 md:flex-col md:overflow-visible">
           {list.map((img, i) => (
             <button
               key={img.id}
               type="button"
               onClick={() => setActive(i)}
-              className={cn(
-                "relative size-20 shrink-0 overflow-hidden rounded-xl border-2 transition",
-                i === active ? "border-teal-900" : "border-transparent opacity-70 hover:opacity-100"
-              )}
               aria-label={`${alt} ${i + 1}`}
+              className={cn(
+                "relative aspect-[4/5] w-16 shrink-0 overflow-hidden border transition md:w-full",
+                i === active
+                  ? "border-ink"
+                  : "border-transparent opacity-60 hover:opacity-100"
+              )}
             >
-              <Image src={img.url} alt="" fill sizes="80px" className="object-cover" />
+              <Image src={img.url} alt="" fill sizes="96px" className="object-cover" />
             </button>
           ))}
         </div>
       )}
+      <div className="relative aspect-[4/5] flex-1 overflow-hidden bg-[#f1ede4]">
+        <Image
+          src={list[active]?.url}
+          alt={alt}
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 45vw"
+          className="object-cover"
+        />
+      </div>
     </div>
   );
 }

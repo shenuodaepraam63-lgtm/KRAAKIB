@@ -1,12 +1,7 @@
 import { cn } from "@/lib/utils";
 
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("animate-pulse rounded-xl bg-teal-900/5", className)}
-      {...props}
-    />
-  );
+  return <div className={cn("bg-ink/[0.06] animate-pulse", className)} {...props} />;
 }
 
 export { Skeleton };

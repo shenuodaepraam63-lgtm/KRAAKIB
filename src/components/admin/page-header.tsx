@@ -12,8 +12,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl text-teal-900 sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+        <h1 className="text-ink text-2xl sm:text-3xl">{title}</h1>
+        {description && <p className="text-muted mt-1 text-sm">{description}</p>}
       </div>
       {action}
     </div>

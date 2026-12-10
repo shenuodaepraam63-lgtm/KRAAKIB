@@ -23,7 +23,12 @@ const GROUPS: { title: string; fields: Field[] }[] = [
   {
     title: "واتساب والتواصل",
     fields: [
-      { key: "whatsapp_number", label: "رقم واتساب للأعمال", hint: "بصيغة دولية بدون + مثال: 201552992003", ltr: true },
+      {
+        key: "whatsapp_number",
+        label: "رقم واتساب للأعمال",
+        hint: "بصيغة دولية بدون + مثال: 201552992003",
+        ltr: true,
+      },
       { key: "contact_phone", label: "رقم التواصل المعروض", ltr: true },
       { key: "contact_email", label: "البريد الإلكتروني", type: "url", ltr: true },
     ],
@@ -34,7 +39,12 @@ const GROUPS: { title: string; fields: Field[] }[] = [
       { key: "shipping_fee", label: "رسوم الشحن (ج.م)", type: "number" },
       { key: "free_shipping_threshold", label: "شحن مجاني فوق (ج.م)", type: "number" },
       { key: "shipping_note", label: "ملاحظة الشحن", type: "textarea", bilingual: true },
-      { key: "delivery_estimate", label: "مدة التوصيل المتوقعة", type: "textarea", bilingual: true },
+      {
+        key: "delivery_estimate",
+        label: "مدة التوصيل المتوقعة",
+        type: "textarea",
+        bilingual: true,
+      },
     ],
   },
   {
@@ -48,8 +58,18 @@ const GROUPS: { title: string; fields: Field[] }[] = [
   {
     title: "المحتوى العام",
     fields: [
-      { key: "announcement_bar", label: "شريط الإعلان أعلى الموقع", type: "textarea", bilingual: true },
-      { key: "brand_story_ar", label: "حكاية العلامة (الرئيسية)", type: "textarea", bilingual: true },
+      {
+        key: "announcement_bar",
+        label: "شريط الإعلان أعلى الموقع",
+        type: "textarea",
+        bilingual: true,
+      },
+      {
+        key: "brand_story_ar",
+        label: "حكاية العلامة (الرئيسية)",
+        type: "textarea",
+        bilingual: true,
+      },
       { key: "about_ar", label: "نص من نحن", type: "textarea", bilingual: true },
     ],
   },
@@ -100,25 +120,33 @@ export function SettingsManager({ settings }: { settings: SiteSetting[] }) {
       {GROUPS.map((group) => (
         <section
           key={group.title}
-          className="rounded-card border border-line bg-white p-4 shadow-card"
+          className="border-line rounded-none border bg-white p-4"
         >
-          <h2 className="mb-3 text-lg text-teal-900">{group.title}</h2>
+          <h2 className="text-ink mb-3 text-lg">{group.title}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {group.fields.map((field) => (
               <div
                 key={field.key}
-                className={field.bilingual || field.type === "textarea" ? "md:col-span-2" : ""}
+                className={
+                  field.bilingual || field.type === "textarea" ? "md:col-span-2" : ""
+                }
               >
                 <Label htmlFor={`${field.key}-ar`}>{field.label}</Label>
                 {field.hint && (
-                  <p className="mb-1 text-[10px] text-muted">{field.hint}</p>
+                  <p className="text-muted mb-1 text-[10px]">{field.hint}</p>
                 )}
-                <div className={field.bilingual ? "mt-1.5 grid gap-2 md:grid-cols-2" : "mt-1.5"}>
+                <div
+                  className={
+                    field.bilingual ? "mt-1.5 grid gap-2 md:grid-cols-2" : "mt-1.5"
+                  }
+                >
                   {field.type === "textarea" ? (
                     <Textarea
                       id={`${field.key}-ar`}
                       value={values[field.key]?.ar ?? ""}
-                      onChange={(e) => set("ar" === "ar" ? field.key : field.key, "ar", e.target.value)}
+                      onChange={(e) =>
+                        set("ar" === "ar" ? field.key : field.key, "ar", e.target.value)
+                      }
                       dir={field.bilingual ? "rtl" : undefined}
                     />
                   ) : (
@@ -153,7 +181,11 @@ export function SettingsManager({ settings }: { settings: SiteSetting[] }) {
 
       <div className="sticky bottom-4 flex justify-end">
         <Button onClick={save} disabled={saving} size="lg">
-          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+          {saving ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <Save className="size-4" />
+          )}
           حفظ الإعدادات
         </Button>
       </div>

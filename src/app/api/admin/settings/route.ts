@@ -17,17 +17,15 @@ export async function PUT(request: Request) {
     await requireAdminApi();
     const { values } = await parseBody(request, settingsSchema);
     const supabase = createAdminClient();
-    const { error } = await supabase
-      .from("site_settings")
-      .upsert(
-        values.map((v) => ({
-          key: v.key,
-          value_ar: v.value_ar ?? null,
-          value_en: v.value_en ?? null,
-          updated_at: new Date().toISOString(),
-        })),
-        { onConflict: "key" }
-      );
+    const { error } = await supabase.from("site_settings").upsert(
+      values.map((v) => ({
+        key: v.key,
+        value_ar: v.value_ar ?? null,
+        value_en: v.value_en ?? null,
+        updated_at: new Date().toISOString(),
+      })),
+      { onConflict: "key" }
+    );
     if (error) throw new Error(error.message);
     return jsonOk({ updated: values.length });
   });

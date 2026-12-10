@@ -44,12 +44,10 @@ export const getCategories = cache(async (): Promise<Category[]> =>
   )
 );
 
-export const getCategoryBySlug = cache(
-  async (slug: string): Promise<Category | null> => {
-    const categories = await getCategories();
-    return categories.find((c) => c.slug === slug) ?? null;
-  }
-);
+export const getCategoryBySlug = cache(async (slug: string): Promise<Category | null> => {
+  const categories = await getCategories();
+  return categories.find((c) => c.slug === slug) ?? null;
+});
 
 export interface ProductQuery {
   categorySlug?: string;

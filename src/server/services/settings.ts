@@ -6,8 +6,14 @@ import type { SettingsMap } from "@/types/db";
 
 export const FALLBACK_SETTINGS: SettingsMap = {
   whatsapp_number: { ar: "201552992003", en: "201552992003" },
-  instagram_url: { ar: "https://instagram.com/kraakib", en: "https://instagram.com/kraakib" },
-  facebook_url: { ar: "https://facebook.com/kraakib", en: "https://facebook.com/kraakib" },
+  instagram_url: {
+    ar: "https://instagram.com/kraakib",
+    en: "https://instagram.com/kraakib",
+  },
+  facebook_url: {
+    ar: "https://facebook.com/kraakib",
+    en: "https://facebook.com/kraakib",
+  },
   tiktok_url: { ar: "https://tiktok.com/@kraakib", en: "https://tiktok.com/@kraakib" },
   contact_email: { ar: "hello@kraakib.com", en: "hello@kraakib.com" },
   contact_phone: { ar: "+20 15 52992003", en: "+20 15 52992003" },

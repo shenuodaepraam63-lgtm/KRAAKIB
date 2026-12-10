@@ -24,7 +24,7 @@ export function LoginForm() {
       <div className="space-y-1.5">
         <Label htmlFor="username">اسم المستخدم</Label>
         <div className="relative">
-          <User className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          <User className="text-muted pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" />
           <Input
             id="username"
             name="username"
@@ -40,7 +40,7 @@ export function LoginForm() {
       <div className="space-y-1.5">
         <Label htmlFor="password">كلمة المرور</Label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          <Lock className="text-muted pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" />
           <Input
             id="password"
             name="password"
@@ -57,7 +57,7 @@ export function LoginForm() {
       {state.error && (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+          className="rounded-none border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
         >
           {ERRORS[state.error] ?? "حدث خطأ غير متوقع."}
         </p>

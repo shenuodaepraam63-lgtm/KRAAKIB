@@ -29,7 +29,7 @@ export default async function AdminContentPage() {
         description="بانرات الصفحة الرئيسية وآراء العملاء."
       />
       {error && (
-        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+        <p className="mb-4 rounded-none border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
           تعذّر الاتصال بقاعدة البيانات من هذه البيئة: {error}
         </p>
       )}

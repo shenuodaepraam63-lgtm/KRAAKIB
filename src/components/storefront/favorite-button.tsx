@@ -9,9 +9,11 @@ import { useEffect, useState } from "react";
 export function FavoriteButton({
   productId,
   className,
+  withLabel = false,
 }: {
   productId: string;
   className?: string;
+  withLabel?: boolean;
 }) {
   const t = useTranslations("product");
   const [mounted, setMounted] = useState(false);
@@ -31,13 +33,15 @@ export function FavoriteButton({
       aria-label={active ? t("unfavorite") : t("favorite")}
       aria-pressed={active}
       className={cn(
-        "inline-flex size-9 items-center justify-center rounded-full border border-line bg-white/90 text-teal-900 shadow-sm backdrop-blur transition hover:bg-pink/40",
+        "text-ink-soft hover:text-ink inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.16em] uppercase transition",
         className
       )}
     >
       <Heart
         className={cn("size-4 transition", active && "fill-teddy text-teddy")}
+        strokeWidth={1.5}
       />
+      {withLabel && (active ? t("unfavorite") : t("favorite"))}
     </button>
   );
 }

@@ -1,10 +1,7 @@
 export type Locale = "ar" | "en";
 
 export type Availability =
-  | "available"
-  | "out_of_stock"
-  | "made_to_order"
-  | "temporarily_unavailable";
+  "available" | "out_of_stock" | "made_to_order" | "temporarily_unavailable";
 
 export type ProductType = "ready_made" | "made_to_order" | "customizable";
 

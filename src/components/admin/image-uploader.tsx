@@ -59,7 +59,10 @@ export function ImageUploader({
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {value.map((url) => (
-          <div key={url} className="relative size-20 overflow-hidden rounded-xl border border-line">
+          <div
+            key={url}
+            className="border-line relative size-20 overflow-hidden rounded-none border"
+          >
             <Image src={url} alt="" fill sizes="80px" className="object-cover" />
             <button
               type="button"
@@ -75,7 +78,7 @@ export function ImageUploader({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex size-20 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-teddy/50 bg-cream/50 text-[10px] font-semibold text-teal-900 transition hover:bg-cream"
+          className="border-teddy/50 bg-cream/50 text-ink hover:bg-cream flex size-20 flex-col items-center justify-center gap-1 rounded-none border border-dashed text-[10px] font-semibold transition"
         >
           {uploading ? (
             <Loader2 className="size-4 animate-spin" />
@@ -88,7 +91,7 @@ export function ImageUploader({
       <button
         type="button"
         onClick={addUrl}
-        className="text-[11px] font-semibold text-teddy hover:underline"
+        className="text-teddy text-[11px] font-semibold hover:underline"
       >
         أو استخدمي رابط صورة
       </button>

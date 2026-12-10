@@ -26,4 +26,9 @@ export type SortOption = (typeof SORT_OPTIONS)[number];
 
 export const IMAGE_BUCKET = "product-images";
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
-export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+export const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+];

@@ -20,10 +20,7 @@ export async function getAdminStats(): Promise<AdminStats> {
       supabase
         .from("whatsapp_clicks")
         .select("created_at")
-        .gte(
-          "created_at",
-          new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString()
-        ),
+        .gte("created_at", new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString()),
     ]);
 
     const rows = products.data ?? [];
@@ -34,8 +31,7 @@ export async function getAdminStats(): Promise<AdminStats> {
       const key = date.toISOString().slice(0, 10);
       week.push({
         day: key,
-        count: clickRows.filter((c) => String(c.created_at).slice(0, 10) === key)
-          .length,
+        count: clickRows.filter((c) => String(c.created_at).slice(0, 10) === key).length,
       });
     }
 

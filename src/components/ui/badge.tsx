@@ -3,19 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap",
+  "inline-flex items-center gap-1 border px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-teal-900 text-cream",
-        turquoise: "border-transparent bg-turquoise/25 text-teal-900",
-        cream: "border-teddy/30 bg-cream text-teal-900",
-        pink: "border-transparent bg-pink/50 text-teal-900",
-        lavender: "border-transparent bg-lavender/35 text-teal-900",
-        outline: "border-line bg-white text-muted",
-        success: "border-emerald-200 bg-emerald-50 text-emerald-700",
-        muted: "border-line bg-page text-muted",
-        danger: "border-red-200 bg-red-50 text-red-700",
+        default: "border-ink bg-ink text-paper",
+        turquoise: "border-teal-900/20 bg-turquoise-soft text-ink",
+        cream: "border-teddy/30 bg-cream text-ink",
+        pink: "border-pink/50 bg-pink-soft text-ink",
+        lavender: "border-lavender/40 bg-lavender-soft text-ink",
+        outline: "border-line-strong bg-transparent text-muted",
+        success: "border-emerald-700/25 bg-emerald-50 text-emerald-800",
+        muted: "border-line bg-paper text-muted",
+        danger: "border-red-700/25 bg-red-50 text-red-700",
       },
     },
     defaultVariants: { variant: "default" },

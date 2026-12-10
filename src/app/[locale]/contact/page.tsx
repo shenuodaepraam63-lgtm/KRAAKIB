@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Instagram, Facebook, Music2, Mail, Phone, Clock, MessageCircle } from "lucide-react";
+import {
+  Instagram,
+  Facebook,
+  Music2,
+  Mail,
+  Phone,
+  Clock,
+  MessageCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/storefront/reveal";
 import { getSettings, settingValue } from "@/server/services/settings";
@@ -33,7 +41,6 @@ export default async function ContactPage({
       body: t("whatsappBody"),
       href: `https://wa.me/${whatsapp.replace(/\D/g, "")}`,
       value: `+${whatsapp}`,
-      tone: "bg-turquoise/25",
       cta: t("startChat"),
     },
     {
@@ -42,7 +49,6 @@ export default async function ContactPage({
       body: t("instagramBody"),
       href: settingValue(settings, "instagram_url", locale),
       value: "@kraakib",
-      tone: "bg-pink/30",
       cta: "Instagram",
     },
     {
@@ -51,7 +57,6 @@ export default async function ContactPage({
       body: t("facebookBody"),
       href: settingValue(settings, "facebook_url", locale),
       value: "KRAAKIB",
-      tone: "bg-lavender/25",
       cta: "Facebook",
     },
     {
@@ -60,35 +65,37 @@ export default async function ContactPage({
       body: t("tiktokBody"),
       href: settingValue(settings, "tiktok_url", locale),
       value: "@kraakib",
-      tone: "bg-cream",
       cta: "TikTok",
     },
   ].filter((c) => Boolean(c.href));
 
   return (
-    <div className="container-page py-10 md:py-16">
-      <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl text-teal-900 sm:text-5xl">{t("title")}</h1>
-        <p className="mt-3 text-sm text-muted sm:text-base">{t("subtitle")}</p>
+    <div>
+      <div className="shell py-12 text-center md:py-16">
+        <p className="eyebrow mb-2">KRAAKIB</p>
+        <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[3.8rem]">
+          {t("title")}
+        </h1>
+        <p className="text-muted mx-auto mt-3 max-w-md text-[13px]">{t("subtitle")}</p>
       </div>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        {channels.map(({ Icon, title, body, href, value, tone, cta }, i) => (
-          <Reveal key={title} delay={i * 0.06}>
+      <div className="shell border-line bg-line grid gap-px border-y sm:grid-cols-2">
+        {channels.map(({ Icon, title, body, href, value, cta }, i) => (
+          <Reveal key={title} delay={i * 0.05}>
             <a
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex h-full items-start gap-4 rounded-card border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
+              className="group bg-paper flex h-full items-start gap-4 p-6 transition hover:bg-white md:p-8"
             >
-              <span className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${tone} text-teal-900`}>
-                <Icon className="size-5" />
-              </span>
+              <Icon className="text-teddy mt-0.5 size-5 shrink-0" strokeWidth={1.4} />
               <div className="min-w-0">
-                <h2 className="text-lg text-teal-900">{title}</h2>
-                <p className="text-sm text-muted">{body}</p>
-                <p className="mt-2 text-xs font-semibold text-teddy">{value}</p>
-                <span className="mt-2 inline-block text-[11px] font-bold uppercase tracking-widest text-teal-800 group-hover:underline">
+                <h2 className="text-ink text-[15px] font-medium">{title}</h2>
+                <p className="text-muted mt-1 text-[12.5px] leading-relaxed">{body}</p>
+                <p className="text-ink-soft mt-3 text-[11px] tracking-[0.16em] uppercase">
+                  {value}
+                </p>
+                <span className="border-ink/30 text-ink group-hover:border-ink mt-2 inline-block border-b pb-0.5 text-[10px] font-semibold tracking-[0.16em] uppercase transition">
                   {cta}
                 </span>
               </div>
@@ -97,48 +104,49 @@ export default async function ContactPage({
         ))}
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        <div className="rounded-card border border-line bg-white p-5">
-          <Phone className="mb-2 size-4 text-teddy" />
-          <h3 className="text-sm font-semibold text-teal-900">{t("phone")}</h3>
-          <p className="mt-1 text-sm text-muted" dir="ltr">
+      <div className="shell border-line bg-line grid gap-px border-b py-0 md:grid-cols-3">
+        <div className="bg-paper p-6 md:p-8">
+          <Phone className="text-teddy mb-2 size-4" strokeWidth={1.4} />
+          <h3 className="eyebrow">{t("phone")}</h3>
+          <p className="text-ink mt-1.5 text-[13px]" dir="ltr">
             {settingValue(settings, "contact_phone", locale)}
           </p>
         </div>
-        <div className="rounded-card border border-line bg-white p-5">
-          <Mail className="mb-2 size-4 text-teddy" />
-          <h3 className="text-sm font-semibold text-teal-900">{t("email")}</h3>
-          <p className="mt-1 break-all text-sm text-muted">
+        <div className="bg-paper p-6 md:p-8">
+          <Mail className="text-teddy mb-2 size-4" strokeWidth={1.4} />
+          <h3 className="eyebrow">{t("email")}</h3>
+          <p className="text-ink mt-1.5 text-[13px] break-all">
             {settingValue(settings, "contact_email", locale)}
           </p>
         </div>
-        <div className="rounded-card border border-line bg-white p-5">
-          <Clock className="mb-2 size-4 text-teddy" />
-          <h3 className="text-sm font-semibold text-teal-900">{t("hours")}</h3>
-          <p className="mt-1 text-sm text-muted">{t("hoursValue")}</p>
+        <div className="bg-paper p-6 md:p-8">
+          <Clock className="text-teddy mb-2 size-4" strokeWidth={1.4} />
+          <h3 className="eyebrow">{t("hours")}</h3>
+          <p className="text-ink mt-1.5 text-[13px]">{t("hoursValue")}</p>
         </div>
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="rounded-card bg-cream p-6">
-          <h2 className="text-xl text-teal-900">{t("shippingTitle")}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-teal-900/75">
+      <div className="shell grid gap-4 py-12 md:grid-cols-2 md:py-16">
+        <div className="border-line border bg-white p-7">
+          <p className="eyebrow mb-2">{t("shippingTitle")}</p>
+          <p className="text-ink-soft text-[13px] leading-relaxed">
             {settingValue(settings, "shipping_note", locale)}
           </p>
-          <p className="mt-2 text-xs text-teal-900/60">
+          <p className="text-muted mt-3 text-[12px]">
             {settingValue(settings, "delivery_estimate", locale)}
           </p>
         </div>
-        <div className="flex flex-col justify-center rounded-card bg-teal-900 p-6 text-cream">
-          <h2 className="text-xl text-cream">{t("ctaTitle")}</h2>
-          <p className="mt-2 text-sm text-cream/70">{t("ctaBody")}</p>
-          <Button asChild variant="accent" className="mt-4 w-fit">
+        <div className="text-cream flex flex-col justify-center bg-teal-900 p-7">
+          <p className="eyebrow !text-turquoise mb-2">{t("ctaTitle")}</p>
+          <h2 className="display-md text-cream">{t("ctaTitle")}</h2>
+          <p className="text-cream/65 mt-2 text-[13px]">{t("ctaBody")}</p>
+          <Button asChild variant="cream" className="mt-5 w-fit">
             <a
               href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <MessageCircle className="size-4" />
+              <MessageCircle className="size-3.5" />
               {t("startChat")}
             </a>
           </Button>

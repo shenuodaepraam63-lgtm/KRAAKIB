@@ -1,9 +1,4 @@
-import {
-  handleRoute,
-  jsonOk,
-  requireAdminApi,
-  parseBody,
-} from "@/server/api-helpers";
+import { handleRoute, jsonOk, requireAdminApi, parseBody } from "@/server/api-helpers";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { productSchema } from "@/server/validators/admin";
 
@@ -33,7 +28,8 @@ export async function POST(request: Request) {
       .select("id")
       .single();
     if (error) {
-      if (error.code === "23505") return jsonOk({ error: "DUPLICATE_SLUG" }, { status: 409 });
+      if (error.code === "23505")
+        return jsonOk({ error: "DUPLICATE_SLUG" }, { status: 409 });
       throw new Error(error.message);
     }
 

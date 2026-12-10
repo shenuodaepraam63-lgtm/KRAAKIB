@@ -20,7 +20,7 @@ export default function LocaleError({
   return (
     <div className="container-page flex min-h-[60vh] flex-col items-center justify-center py-16 text-center">
       <Mascot size={140} floating />
-      <h1 className="mt-6 text-2xl text-teal-900">{t("error")}</h1>
+      <h1 className="text-ink mt-6 text-2xl">{t("error")}</h1>
       <Button onClick={reset} className="mt-5">
         Retry
       </Button>

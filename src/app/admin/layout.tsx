@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
-      <body className="min-h-screen bg-cream-50 text-ink antialiased">
+      <body className="bg-paper text-ink min-h-screen antialiased">
         {children}
         <Toaster position="top-center" />
       </body>

@@ -3,7 +3,15 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { Minus, Plus, Trash2, Loader2, ArrowLeft, ShieldCheck, Truck } from "lucide-react";
+import {
+  Minus,
+  Plus,
+  Trash2,
+  Loader2,
+  ArrowLeft,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -83,8 +91,8 @@ export function CartView({
     return (
       <div className="container-page py-16">
         <div className="mx-auto flex max-w-md flex-col items-center gap-3">
-          <Loader2 className="size-6 animate-spin text-teal-800" />
-          <p className="text-sm text-muted">{tc("loading")}</p>
+          <Loader2 className="text-ink size-6 animate-spin" />
+          <p className="text-muted text-sm">{tc("loading")}</p>
         </div>
       </div>
     );
@@ -93,7 +101,7 @@ export function CartView({
   if (items.length === 0) {
     return (
       <div className="container-page py-14">
-        <h1 className="mb-8 text-3xl text-teal-900 sm:text-4xl">{t("title")}</h1>
+        <h1 className="display-md text-ink mb-8 uppercase">{t("title")}</h1>
         <EmptyState
           title={t("empty")}
           body={t("emptyBody")}
@@ -111,13 +119,13 @@ export function CartView({
     <div className="container-page py-10 md:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl text-teal-900 sm:text-4xl">{t("title")}</h1>
-          <p className="mt-1 text-sm text-muted">{t("items", { count })}</p>
+          <h1 className="display-md text-ink uppercase">{t("title")}</h1>
+          <p className="text-muted mt-1 text-sm">{t("items", { count })}</p>
         </div>
         <button
           type="button"
           onClick={() => clear()}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-teddy hover:underline"
+          className="text-teddy inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
         >
           <Trash2 className="size-3.5" />
           {t("clearCart")}
@@ -131,9 +139,9 @@ export function CartView({
             return (
               <div
                 key={key}
-                className="flex gap-3 rounded-card border border-line bg-white p-3 shadow-card sm:gap-4 sm:p-4"
+                className="border-line flex gap-3 border bg-white p-3 sm:gap-4 sm:p-4"
               >
-                <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-cream sm:size-28">
+                <div className="relative size-24 shrink-0 overflow-hidden rounded-none bg-[#f1ede4] sm:size-28">
                   {item.image && (
                     <Image
                       src={item.image}
@@ -148,7 +156,7 @@ export function CartView({
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/product/${item.slug}`}
-                      className="line-clamp-2 text-sm font-semibold text-teal-900 hover:text-teal-700 sm:text-base"
+                      className="text-ink line-clamp-2 text-sm font-semibold hover:text-teal-700 sm:text-base"
                     >
                       {isAr ? item.nameAr : item.nameEn}
                     </Link>
@@ -156,40 +164,42 @@ export function CartView({
                       type="button"
                       onClick={() => removeItem(key)}
                       aria-label={t("remove")}
-                      className="shrink-0 rounded-full p-1.5 text-muted transition hover:bg-red-50 hover:text-red-600"
+                      className="text-muted shrink-0 rounded-full p-1.5 transition hover:bg-red-50 hover:text-red-600"
                     >
                       <Trash2 className="size-4" />
                     </button>
                   </div>
                   {(item.color || item.size) && (
-                    <p className="text-[11px] text-muted">
+                    <p className="text-muted text-[11px]">
                       {[item.color, item.size].filter(Boolean).join(" · ")}
                     </p>
                   )}
-                  <p className="text-xs font-semibold text-teddy">
+                  <p className="text-teddy text-xs font-semibold">
                     {formatPrice(item.price, locale)}
                   </p>
                   <div className="mt-auto flex items-center justify-between gap-2">
-                    <div className="inline-flex items-center rounded-full border border-line">
+                    <div className="border-line inline-flex items-center rounded-full border">
                       <button
                         type="button"
                         onClick={() => setQuantity(key, item.quantity - 1)}
-                        className="flex size-8 items-center justify-center rounded-full text-teal-900 hover:bg-cream"
+                        className="text-ink flex size-8 items-center justify-center rounded-full hover:bg-[#f1ede4]/50"
                         aria-label="-"
                       >
                         <Minus className="size-3.5" />
                       </button>
-                      <span className="w-8 text-center text-xs font-bold">{item.quantity}</span>
+                      <span className="w-8 text-center text-xs font-bold">
+                        {item.quantity}
+                      </span>
                       <button
                         type="button"
                         onClick={() => setQuantity(key, item.quantity + 1)}
-                        className="flex size-8 items-center justify-center rounded-full text-teal-900 hover:bg-cream"
+                        className="text-ink flex size-8 items-center justify-center rounded-full hover:bg-[#f1ede4]/50"
                         aria-label="+"
                       >
                         <Plus className="size-3.5" />
                       </button>
                     </div>
-                    <span className="text-sm font-bold text-teal-900">
+                    <span className="text-ink text-sm font-bold">
                       {formatPrice(item.price * item.quantity, locale)}
                     </span>
                   </div>
@@ -201,7 +211,7 @@ export function CartView({
           <div className="pt-2">
             <label
               htmlFor="order-notes"
-              className="mb-1.5 block text-xs font-semibold text-teal-900"
+              className="text-ink mb-1.5 block text-xs font-semibold"
             >
               {t("notes")}
             </label>
@@ -215,31 +225,31 @@ export function CartView({
           </div>
         </div>
 
-        <aside className="h-fit space-y-4 rounded-card border border-line bg-white p-5 shadow-card lg:sticky lg:top-28">
-          <h2 className="text-xl text-teal-900">{tch("summary")}</h2>
+        <aside className="border-line h-fit space-y-4 rounded-none border bg-white p-5 lg:sticky lg:top-28">
+          <h2 className="text-ink text-xl">{tch("summary")}</h2>
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between text-muted">
+            <div className="text-muted flex justify-between">
               <dt>{t("subtotal")}</dt>
-              <dd className="font-semibold text-teal-900">{formatPrice(subtotal, locale)}</dd>
+              <dd className="text-ink font-semibold">{formatPrice(subtotal, locale)}</dd>
             </div>
-            <div className="flex justify-between text-muted">
+            <div className="text-muted flex justify-between">
               <dt>{t("shipping")}</dt>
-              <dd className="font-semibold text-teal-900">
+              <dd className="text-ink font-semibold">
                 {freeShipping || effectiveShipping === 0
                   ? t("freeShipping")
                   : formatPrice(effectiveShipping, locale)}
               </dd>
             </div>
-            <div className="flex justify-between border-t border-line pt-2 text-base">
-              <dt className="font-bold text-teal-900">{t("total")}</dt>
-              <dd className="font-bold text-teal-900">
+            <div className="border-line flex justify-between border-t pt-2 text-base">
+              <dt className="text-ink font-bold">{t("total")}</dt>
+              <dd className="text-ink font-bold">
                 {formatPrice(subtotal + effectiveShipping, locale)}
               </dd>
             </div>
           </dl>
 
           {freeShippingThreshold > 0 && !freeShipping && (
-            <p className="rounded-xl bg-cream px-3 py-2 text-[11px] font-medium text-teal-900">
+            <p className="text-ink bg-[#f1ede4]/60 px-3 py-2 text-[11px] font-medium">
               {t("freeShippingHint", { amount: formatPrice(remaining, locale) })}
             </p>
           )}
@@ -249,18 +259,18 @@ export function CartView({
             disabled={loading}
             size="lg"
             className="w-full"
-            variant="accent"
+            variant="solid"
           >
             {loading ? <Loader2 className="size-4 animate-spin" /> : null}
             {loading ? tch("opening") : t("checkout")}
           </Button>
 
-          <p className="rounded-xl bg-teal-900/5 p-3 text-[11px] leading-relaxed text-teal-900/80">
+          <p className="border-line bg-paper text-muted border p-3 text-[11px] leading-relaxed">
             <ShieldCheck className="mb-1 inline size-3.5" /> {t("checkoutNote")}
           </p>
 
-          <p className="flex items-start gap-1.5 text-[11px] text-muted">
-            <Truck className="mt-0.5 size-3.5 shrink-0 text-teddy" />
+          <p className="text-muted flex items-start gap-1.5 text-[11px]">
+            <Truck className="text-teddy mt-0.5 size-3.5 shrink-0" />
             {shippingNote}
           </p>
 

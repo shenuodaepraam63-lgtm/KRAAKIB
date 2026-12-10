@@ -35,9 +35,9 @@ export default async function AdminProductsPage() {
         description="إضافة وتعديل المنتجات، الصور، الأسعار، والتوفر."
       />
       {error && (
-        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          تعذّر الاتصال بقاعدة البيانات من هذه البيئة: {error}. الإدارة بتشتغل
-          بشكل كامل على Vercel أو أي بيئة عندها وصول لـ Supabase.
+        <p className="mb-4 rounded-none border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+          تعذّر الاتصال بقاعدة البيانات من هذه البيئة: {error}. الإدارة بتشتغل بشكل كامل
+          على Vercel أو أي بيئة عندها وصول لـ Supabase.
         </p>
       )}
       <ProductsManager products={products} categories={categories} />

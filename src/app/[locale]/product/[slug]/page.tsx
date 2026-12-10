@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Star, Clock, Tag, ShieldCheck, Truck } from "lucide-react";
+import { MessageCircle, Truck, Clock, Package, ChevronDown } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ProductGallery } from "@/components/storefront/product-gallery";
 import { AddToCartForm } from "@/components/storefront/add-to-cart";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
 import { ProductCard } from "@/components/storefront/product-card";
-import { SectionHeading } from "@/components/storefront/section-heading";
 import {
   getProducts,
   getProductBySlug,
@@ -41,7 +38,12 @@ export async function generateMetadata({
   return {
     title,
     description,
-    openGraph: { title, description, images: image ? [image] : undefined, type: "website" },
+    openGraph: {
+      title,
+      description,
+      images: image ? [image] : undefined,
+      type: "website",
+    },
     alternates: {
       canonical: `/${locale}/product/${product.slug}`,
       languages: {
@@ -77,9 +79,7 @@ export default async function ProductPage({
   const customizationNotes = isAr
     ? product.customization_notes_ar
     : product.customization_notes_en;
-  const discount = product.compare_at_price
-    ? product.compare_at_price - product.price
-    : 0;
+  const onSale = product.compare_at_price && product.compare_at_price > product.price;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const whatsapp = settingValue(settings, "whatsapp_number", locale);
 
@@ -106,113 +106,92 @@ export default async function ProductPage({
   };
 
   return (
-    <div className="container-page py-8 md:py-12">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
-        <Link href="/" className="hover:text-teal-900">{tc("home")}</Link>
-        <span>/</span>
-        <Link href="/shop" className="hover:text-teal-900">{tc("shop")}</Link>
-        {product.categories && (
-          <>
-            <span>/</span>
-            <Link
-              href={`/category/${product.categories.slug}`}
-              className="hover:text-teal-900"
-            >
-              {isAr ? product.categories.name_ar : product.categories.name_en}
-            </Link>
-          </>
-        )}
-      </nav>
+      <div className="shell pt-5">
+        <nav className="text-muted flex flex-wrap items-center gap-2 text-[10px] tracking-[0.16em] uppercase">
+          <Link href="/" className="hover:text-ink">
+            {tc("home")}
+          </Link>
+          <span className="text-line-strong">/</span>
+          <Link href="/shop" className="hover:text-ink">
+            {tc("shop")}
+          </Link>
+          {product.categories && (
+            <>
+              <span className="text-line-strong">/</span>
+              <Link
+                href={`/collections/${product.categories.slug}`}
+                className="hover:text-ink"
+              >
+                {isAr ? product.categories.name_ar : product.categories.name_en}
+              </Link>
+            </>
+          )}
+        </nav>
+      </div>
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="shell grid gap-8 py-8 md:py-12 lg:grid-cols-2 lg:gap-16">
         <ProductGallery
           images={(product.product_images ?? []).map((i) => ({ id: i.id, url: i.url }))}
           alt={name}
         />
 
-        <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="cream">{isAr ? productType.ar : productType.en}</Badge>
-            <Badge variant={product.availability === "available" ? "success" : "muted"}>
-              {isAr ? availability.ar : availability.en}
-            </Badge>
-            {product.is_new_arrival && (
-              <Badge variant="turquoise">{isAr ? "جديد" : "New"}</Badge>
-            )}
-          </div>
+        <div className="lg:pt-2">
+          {product.categories && (
+            <Link
+              href={`/collections/${product.categories.slug}`}
+              className="eyebrow hover:text-ink"
+            >
+              {isAr ? product.categories.name_ar : product.categories.name_en}
+            </Link>
+          )}
+          <h1 className="display-md text-ink mt-2">{name}</h1>
 
-          <div className="flex items-start justify-between gap-3">
-            <h1 className="text-3xl leading-tight text-teal-900 sm:text-4xl">{name}</h1>
-            <FavoriteButton productId={product.id} className="mt-1 shrink-0" />
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex gap-0.5" aria-hidden>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="size-3.5 fill-teddy text-teddy" />
-              ))}
-            </div>
-            <span className="text-[11px] text-muted">
-              {isAr ? "محبوب من عملائنا" : "Loved by our customers"}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-3 border-y border-line py-4">
-            <span className="text-3xl font-bold text-teal-900">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <span className="text-ink text-[17px] font-semibold">
               {formatPrice(product.price, locale)}
             </span>
-            {product.compare_at_price && product.compare_at_price > product.price && (
+            {onSale && (
               <>
-                <span className="text-base text-muted line-through">
-                  {formatPrice(product.compare_at_price, locale)}
+                <span className="text-muted text-[13px] line-through">
+                  {formatPrice(product.compare_at_price!, locale)}
                 </span>
-                <Badge variant="pink">{t("save", { amount: formatPrice(discount, locale) })}</Badge>
+                <span className="bg-ink text-paper px-2 py-1 text-[9px] font-semibold tracking-[0.16em] uppercase">
+                  {isAr ? "خصم" : "Sale"}
+                </span>
               </>
             )}
+            <span className="text-teddy ms-auto text-[10px] tracking-[0.16em] uppercase">
+              {isAr ? availability.ar : availability.en}
+            </span>
           </div>
 
           {description && (
-            <p className="whitespace-pre-line text-sm leading-relaxed text-muted">
+            <p className="text-ink-soft mt-5 text-[13.5px] leading-loose whitespace-pre-line">
               {description}
             </p>
           )}
 
+          <div className="border-line mt-6 border-y py-5">
+            <AddToCartForm product={product} locale={locale} />
+          </div>
+
           {customizationNotes && (
-            <div className="rounded-2xl border border-lavender/40 bg-lavender/15 p-4 text-xs leading-relaxed text-teal-900">
-              <p className="mb-1 font-bold">{t("customization")}</p>
+            <div className="border-lavender/40 bg-lavender-soft/40 text-ink mt-5 border p-4 text-[12px] leading-relaxed">
+              <p className="mb-1 font-semibold tracking-[0.14em] uppercase">
+                {t("customization")}
+              </p>
               {customizationNotes}
             </div>
           )}
 
-          <AddToCartForm product={product} locale={locale} />
-
-          <div className="grid gap-2 rounded-2xl border border-line bg-white p-4 text-xs text-muted">
-            {product.production_days && (
-              <p className="flex items-center gap-2">
-                <Clock className="size-3.5 text-teddy" />
-                {t("productionTime")}: {t("days", { count: product.production_days })}
-              </p>
-            )}
-            <p className="flex items-center gap-2">
-              <Tag className="size-3.5 text-teddy" />
-              {t("sku")}: {product.id.slice(0, 8).toUpperCase()}
-            </p>
-            <p className="flex items-center gap-2">
-              <Truck className="size-3.5 text-teddy" />
-              {settingValue(settings, "delivery_estimate", locale)}
-            </p>
-            <p className="flex items-center gap-2">
-              <ShieldCheck className="size-3.5 text-teddy" />
-              {isAr ? "الدفع عند الاستلام متاح" : "Cash on delivery available"}
-            </p>
-          </div>
-
-          <Button asChild variant="accent" size="lg" className="w-full">
+          <div className="mt-5 flex items-center justify-between">
+            <FavoriteButton productId={product.id} withLabel />
             <a
               href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
                 isAr
@@ -221,17 +200,75 @@ export default async function ProductPage({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
+              className="text-ink-soft hover:text-ink inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.16em] uppercase transition"
             >
+              <MessageCircle className="size-4" strokeWidth={1.5} />
               {t("buyOnWhatsApp")}
             </a>
-          </Button>
+          </div>
+
+          {/* accordions */}
+          <div className="divide-line border-line mt-8 divide-y border-y">
+            <Accordion
+              title={t("details")}
+              icon={<Package className="size-3.5" strokeWidth={1.5} />}
+              defaultOpen
+            >
+              <dl className="text-ink-soft space-y-1.5 text-[12.5px]">
+                <Row label={t("category")}>
+                  {isAr
+                    ? product.categories?.name_ar
+                    : (product.categories?.name_en ?? "—")}
+                </Row>
+                <Row label={t("availability")}>
+                  {isAr ? availability.ar : availability.en}
+                </Row>
+                <Row label="Type">{isAr ? productType.ar : productType.en}</Row>
+                {product.production_days && (
+                  <Row label={t("productionTime")}>
+                    {t("days", { count: product.production_days })}
+                  </Row>
+                )}
+                <Row label={t("sku")}>{product.id.slice(0, 8).toUpperCase()}</Row>
+              </dl>
+            </Accordion>
+            <Accordion
+              title={isAr ? "الشحن والتوصيل" : "Shipping & delivery"}
+              icon={<Truck className="size-3.5" strokeWidth={1.5} />}
+            >
+              <p className="text-ink-soft text-[12.5px] leading-relaxed">
+                {settingValue(settings, "shipping_note", locale)}
+              </p>
+              <p className="text-muted mt-2 text-[12px]">
+                {settingValue(settings, "delivery_estimate", locale)}
+              </p>
+            </Accordion>
+            <Accordion
+              title={isAr ? "الدفع والتأكيد" : "Payment & confirmation"}
+              icon={<Clock className="size-3.5" strokeWidth={1.5} />}
+            >
+              <p className="text-ink-soft text-[12.5px] leading-relaxed">
+                {isAr
+                  ? "الدفع عند الاستلام. الطلب بيتم تأكيده بعد مراجعة رحيل على واتساب، وبعد الاتفاق على تفاصيل الشحن."
+                  : "Cash on delivery. Your order is confirmed only after Raheel reviews it on WhatsApp and shipping details are agreed."}
+              </p>
+            </Accordion>
+          </div>
         </div>
       </div>
 
       {related.length > 0 && (
-        <section className="mt-16">
-          <SectionHeading title={t("related")} />
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <section className="shell pb-16 md:pb-24">
+          <div className="border-line mb-8 flex items-end justify-between border-b pb-4">
+            <h2 className="display-md text-ink uppercase">{t("related")}</h2>
+            <Link
+              href="/shop"
+              className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+            >
+              {tc("viewAll")}
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} locale={locale} />
             ))}
@@ -239,5 +276,42 @@ export default async function ProductPage({
         </section>
       )}
     </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="border-line/50 flex justify-between gap-4 border-b pb-1.5">
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-ink text-end font-medium">{children}</dd>
+    </div>
+  );
+}
+
+function Accordion({
+  title,
+  icon,
+  children,
+  defaultOpen = false,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}) {
+  return (
+    <details open={defaultOpen} className="group py-4">
+      <summary className="text-ink flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold tracking-[0.18em] uppercase">
+        <span className="flex items-center gap-2">
+          {icon}
+          {title}
+        </span>
+        <ChevronDown
+          className="size-4 transition group-open:rotate-180"
+          strokeWidth={1.5}
+        />
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
   );
 }

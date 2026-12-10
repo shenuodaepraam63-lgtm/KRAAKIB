@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Minus, Plus, ShoppingBag, Check } from "lucide-react";
+import { Minus, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useCartStore } from "@/stores/cart";
 import { toCartItem } from "@/lib/cart-item";
@@ -10,13 +10,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/db";
 
-export function AddToCartForm({
-  product,
-  locale,
-}: {
-  product: Product;
-  locale: string;
-}) {
+export function AddToCartForm({ product, locale }: { product: Product; locale: string }) {
   const t = useTranslations("product");
   const addItem = useCartStore((s) => s.addItem);
   const [quantity, setQuantity] = useState(1);
@@ -38,11 +32,11 @@ export function AddToCartForm({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {product.colors?.length > 0 && (
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted">
-            {t("color")}
+          <p className="eyebrow mb-2.5">
+            {t("color")} — <span className="text-ink">{color}</span>
           </p>
           <div className="flex flex-wrap gap-2">
             {product.colors.map((c) => (
@@ -52,10 +46,10 @@ export function AddToCartForm({
                 onClick={() => setColor(c)}
                 aria-pressed={color === c}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition",
+                  "border px-3.5 py-2 text-[11.5px] font-medium transition",
                   color === c
-                    ? "border-teal-900 bg-teal-900 text-cream"
-                    : "border-line bg-white text-teal-900 hover:bg-cream"
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line-strong text-ink-soft hover:border-ink bg-transparent"
                 )}
               >
                 {c}
@@ -67,8 +61,8 @@ export function AddToCartForm({
 
       {product.sizes?.length > 0 && (
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted">
-            {t("size")}
+          <p className="eyebrow mb-2.5">
+            {t("size")} — <span className="text-ink">{size}</span>
           </p>
           <div className="flex flex-wrap gap-2">
             {product.sizes.map((s) => (
@@ -78,10 +72,10 @@ export function AddToCartForm({
                 onClick={() => setSize(s)}
                 aria-pressed={size === s}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition",
+                  "border px-3.5 py-2 text-[11.5px] font-medium transition",
                   size === s
-                    ? "border-teal-900 bg-teal-900 text-cream"
-                    : "border-line bg-white text-teal-900 hover:bg-cream"
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line-strong text-ink-soft hover:border-ink bg-transparent"
                 )}
               >
                 {s}
@@ -91,40 +85,37 @@ export function AddToCartForm({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="inline-flex items-center rounded-full border border-line bg-white">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="border-ink/25 flex h-[3.25rem] items-center border">
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="flex size-10 items-center justify-center rounded-full text-teal-900 transition hover:bg-cream"
+            className="text-ink hover:bg-ink/5 flex h-full w-11 items-center justify-center transition"
             aria-label="-"
           >
-            <Minus className="size-4" />
+            <Minus className="size-3.5" />
           </button>
-          <span className="w-10 text-center text-sm font-bold text-teal-900">{quantity}</span>
+          <span className="text-ink w-9 text-center text-[13px] font-semibold">
+            {quantity}
+          </span>
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-            className="flex size-10 items-center justify-center rounded-full text-teal-900 transition hover:bg-cream"
+            className="text-ink hover:bg-ink/5 flex h-full w-11 items-center justify-center transition"
             aria-label="+"
           >
-            <Plus className="size-4" />
+            <Plus className="size-3.5" />
           </button>
         </div>
 
-        <Button
-          size="lg"
-          onClick={handleAdd}
-          disabled={unavailable}
-          className="flex-1 min-w-44"
-        >
-          {justAdded ? <Check className="size-4" /> : <ShoppingBag className="size-4" />}
+        <Button size="lg" onClick={handleAdd} disabled={unavailable} className="flex-1">
+          {justAdded && <Check className="size-4" />}
           {unavailable ? t("outOfStock") : justAdded ? t("added") : t("addToCart")}
         </Button>
       </div>
 
       {unavailable && (
-        <p className="rounded-xl bg-cream px-4 py-2.5 text-xs font-medium text-teal-900">
+        <p className="border-line bg-cream/60 text-ink border px-4 py-3 text-[11.5px] leading-relaxed">
           {locale === "ar"
             ? "المنتج ده مش متوفر دلوقتي — كلمينا على واتساب ونبلغك أول ما يرجع."
             : "This piece is unavailable right now — message us on WhatsApp and we'll let you know when it's back."}
