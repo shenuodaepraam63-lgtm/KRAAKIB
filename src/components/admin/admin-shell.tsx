@@ -16,6 +16,7 @@ import {
   Type,
   MessageSquareQuote,
   FolderOpen,
+  ShieldCheck,
 } from "lucide-react";
 import { signOutAdmin } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ const NAV = [
   { href: "/admin/content/testimonials", label: "آراء العملاء", Icon: MessageSquareQuote },
   { href: "/admin/content/media", label: "مكتبة الصور", Icon: FolderOpen },
   { href: "/admin/settings", label: "الإعدادات", Icon: Settings },
+  { href: "/admin/security", label: "الأمان", Icon: ShieldCheck },
 ];
 
 export function AdminShell({
