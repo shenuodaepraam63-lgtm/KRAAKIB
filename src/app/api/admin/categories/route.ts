@@ -1,3 +1,4 @@
+import { revalidateSite } from "@/server/revalidate";
 import { handleRoute, jsonOk, parseBody, requireAdminApi } from "@/server/api-helpers";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { categorySchema } from "@/server/validators/admin";
@@ -11,6 +12,7 @@ export async function GET() {
       .select("*")
       .order("sort_order");
     if (error) throw new Error(error.message);
+    await revalidateSite();
     return jsonOk({ items: data ?? [] });
   });
 }
@@ -26,6 +28,7 @@ export async function POST(request: Request) {
       .select("id")
       .single();
     if (error) throw new Error(error.message);
+    await revalidateSite();
     return jsonOk({ id: data.id }, { status: 201 });
   });
 }

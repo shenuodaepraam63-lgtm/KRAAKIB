@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/storefront/reveal";
 import { getSettings, settingValue } from "@/server/services/settings";
+import { img, txt } from "@/lib/content";
 
 export async function generateMetadata({
   params,
@@ -31,12 +32,12 @@ export default async function AboutPage({
   const tc = await getTranslations({ locale, namespace: "common" });
   const settings = await getSettings();
   const whatsapp = settingValue(settings, "whatsapp_number", locale);
+  const T = (key: string, fallback = "") => txt(settings, key, locale, fallback);
 
-  const steps = [
-    { title: t("process1"), body: t("process1Body") },
-    { title: t("process2"), body: t("process2Body") },
-    { title: t("process3"), body: t("process3Body") },
-  ];
+  const steps = [1, 2, 3].map((i) => ({
+    title: T(`about_process${i}`),
+    body: T(`about_process${i}_body`),
+  }));
 
   return (
     <div>
@@ -69,8 +70,8 @@ export default async function AboutPage({
           <Reveal>
             <div className="relative aspect-[4/5] overflow-hidden">
               <Image
-                src="/images/editorial-2.jpg"
-                alt={t("storyTitle")}
+                src={img(settings, "about_image", "/images/editorial-2.jpg")}
+                alt={T("about_story", t("storyTitle"))}
                 fill
                 sizes="(max-width: 768px) 100vw, 45vw"
                 className="object-cover"
@@ -102,8 +103,8 @@ export default async function AboutPage({
           <Reveal>
             <div className="relative size-40 overflow-hidden md:size-52">
               <Image
-                src="/images/editorial-1.jpg"
-                alt={t("ownerTitle")}
+                src={img(settings, "owner_image", "/images/editorial-1.jpg")}
+                alt={T("owner_name", t("ownerTitle"))}
                 fill
                 sizes="208px"
                 className="object-cover"

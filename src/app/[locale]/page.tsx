@@ -13,9 +13,18 @@ import {
   getProducts,
   getTestimonials,
 } from "@/server/services/catalog";
-import { getSettings, settingValue } from "@/server/services/settings";
+import { getSettings } from "@/server/services/settings";
+import {
+  bannerButton,
+  bannerSubtitle,
+  bannerTitle,
+  img,
+  num,
+  placement,
+  txt,
+} from "@/lib/content";
 
-export const revalidate = 300;
+export const revalidate = 120;
 
 export default async function HomePage({
   params,
@@ -24,41 +33,42 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("home");
   const tc = await getTranslations("common");
   const isAr = locale === "ar";
+  const s = await getSettings();
+  const T = (key: string, fallback = "") => txt(s, key, locale, fallback);
 
-  const [
-    categories,
-    featured,
-    newArrivals,
-    bestSellers,
-    testimonials,
-    banners,
-    settings,
-  ] = await Promise.all([
-    getCategories(),
-    getProducts({ onlyFeatured: true, limit: 8 }),
-    getProducts({ onlyNew: true, limit: 4 }),
-    getProducts({ onlyBestSeller: true, limit: 4 }),
-    getTestimonials(),
-    getBanners(),
-    getSettings(),
-  ]);
+  const [categories, featured, newArrivals, bestSellers, testimonials, banners] =
+    await Promise.all([
+      getCategories(),
+      getProducts({ onlyFeatured: true, limit: 8 }),
+      getProducts({ onlyNew: true, limit: 4 }),
+      getProducts({ onlyBestSeller: true, limit: 4 }),
+      getTestimonials(),
+      getBanners(),
+    ]);
 
-  const banner = banners[0];
-  const instagram = settingValue(settings, "instagram_url", locale);
+  const hero = placement(banners, "hero")[0];
+  const editorial = placement(banners, "editorial");
+  const collectionBanners = placement(banners, "collection");
+  const instagram = T("instagram_url");
   const lookPieces = featured.items.slice(0, 4);
   const gridItems = featured.items.slice(0, 7);
+  const showcaseCount = Math.max(3, Math.min(6, num(s, "instagram_count", 6)));
+
+  const why = [1, 2, 3, 4].map((i) => ({
+    title: T(`why${i}_title`),
+    body: T(`why${i}_body`),
+  }));
 
   return (
     <>
-      {/* ───────── HERO ───────── */}
+      {/* ───────── HERO (banner: placement = hero) ───────── */}
       <section className="relative">
         <div className="relative h-[68vh] min-h-[520px] w-full overflow-hidden md:h-[82vh]">
           <Image
-            src={banner?.image_url || "/images/hero-editorial.jpg"}
-            alt={isAr ? (banner?.title_ar ?? "") : (banner?.title_en ?? "")}
+            src={hero?.image_url || "/images/hero-editorial.jpg"}
+            alt={bannerTitle(hero, locale)}
             fill
             priority
             sizes="100vw"
@@ -70,22 +80,22 @@ export default async function HomePage({
         <div className="shell absolute inset-0 flex items-center">
           <div className="max-w-xl">
             <Reveal>
-              <p className="eyebrow mb-5">{t("heroKicker")}</p>
+              <p className="eyebrow mb-5">{T("hero_kicker")}</p>
               <h1 className="display-xl text-ink">
-                {t("heroTitleLine1")}
+                {T("hero_title")}
                 <br />
-                <em className="text-ink not-italic">{t("heroTitleLine2")}</em>
+                <em className="text-teal-800 not-italic">{T("hero_title_accent")}</em>
               </h1>
               <p className="text-ink-soft mt-6 max-w-md text-[14px] leading-relaxed">
-                {t("heroDesc")}
+                {T("hero_desc")}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Button asChild size="lg">
-                  <Link href="/shop">{t("heroCta")}</Link>
+                  <Link href={T("hero_cta_link", "/shop")}>{T("hero_cta")}</Link>
                 </Button>
                 <Button asChild variant="link" size="lg">
-                  <Link href="/about">
-                    {t("heroCta2")}
+                  <Link href={T("hero_secondary_link", "/about")}>
+                    {T("hero_secondary_cta")}
                     <ArrowRight className="size-3.5 rtl:-scale-x-100" />
                   </Link>
                 </Button>
@@ -101,10 +111,10 @@ export default async function HomePage({
           <div className="border-line mb-9 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
             <div>
               <p className="eyebrow mb-2">{tc("categories")}</p>
-              <h2 className="display-md text-ink uppercase">{t("catTitle")}</h2>
+              <h2 className="display-md text-ink uppercase">{T("cat_title")}</h2>
             </div>
             <p className="text-muted max-w-sm text-[12.5px] leading-relaxed">
-              {t("catSubtitle")}
+              {T("cat_subtitle")}
             </p>
           </div>
         </Reveal>
@@ -124,14 +134,14 @@ export default async function HomePage({
             <div>
               <p className="eyebrow mb-2">KRAAKIB</p>
               <h2 className="display-md text-ink max-w-xl uppercase">
-                {t("allProductsTitle")}
+                {T("products_title")}
               </h2>
             </div>
             <Link
               href="/shop"
               className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
             >
-              {t("allProductsCta")}
+              {T("products_cta")}
             </Link>
           </div>
         </Reveal>
@@ -140,9 +150,9 @@ export default async function HomePage({
           <Reveal>
             <AllProductsCard
               locale={locale}
-              label={`— ${t("allProductsLabel")}`}
-              title={t("allProductsTitle")}
-              cta={t("allProductsCta")}
+              label={`— ${T("products_cta")}`}
+              title={T("products_title")}
+              cta={T("products_cta")}
             />
           </Reveal>
           {gridItems.map((product, i) => (
@@ -155,7 +165,7 @@ export default async function HomePage({
         <div className="mt-10 flex justify-center">
           <Button asChild variant="outline" size="lg">
             <Link href="/shop">
-              {t("allProductsCta")}
+              {T("products_cta")}
               <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
             </Link>
           </Button>
@@ -168,9 +178,9 @@ export default async function HomePage({
           <Reveal>
             <div className="mb-8 max-w-lg">
               <p className="eyebrow mb-2">Edit</p>
-              <h2 className="display-md text-ink uppercase">{t("lookTitle")}</h2>
+              <h2 className="display-md text-ink uppercase">{T("look_title")}</h2>
               <p className="text-muted mt-3 text-[13px] leading-relaxed">
-                {t("lookSubtitle")}
+                {T("look_subtitle")}
               </p>
             </div>
           </Reveal>
@@ -178,15 +188,15 @@ export default async function HomePage({
           <Reveal>
             <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[21/9]">
               <Image
-                src="/images/shop-the-look.jpg"
-                alt={t("lookTitle")}
+                src={img(s, "look_image", "/images/shop-the-look.jpg")}
+                alt={T("look_title")}
                 fill
                 sizes="100vw"
                 className="object-cover"
               />
               <div className="from-ink/50 absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t to-transparent p-5 md:p-7">
                 <p className="text-paper text-[10px] font-semibold tracking-[0.24em] uppercase">
-                  {String(lookPieces.length).padStart(2, "0")} {t("lookPiecesLabel")}
+                  {String(lookPieces.length).padStart(2, "0")} {T("look_pieces_label")}
                 </p>
                 <Link
                   href="/shop"
@@ -227,7 +237,7 @@ export default async function HomePage({
                       {product.price} {tc("currency")}
                     </p>
                   </div>
-                  <span className="border-line-strong text-ink group-hover:border-ink group-hover:bg-ink group-hover:text-paper flex size-6 shrink-0 items-center justify-center border transition">
+                  <span className="border-line-strong group-hover:border-ink group-hover:bg-ink group-hover:text-paper text-ink flex size-6 shrink-0 items-center justify-center border transition">
                     <Plus className="size-3" />
                   </span>
                 </Link>
@@ -237,125 +247,97 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ───────── EDITORIAL GALLERY ───────── */}
-      <section className="shell py-16 md:py-24">
-        <Reveal>
-          <h2 className="display-md text-ink mx-auto max-w-2xl text-center">
-            {t("editorialTitle")}
-          </h2>
-        </Reveal>
+      {/* ───────── EDITORIAL GALLERY (banners: placement = editorial) ───────── */}
+      {editorial.length > 0 && (
+        <section className="shell py-16 md:py-24">
+          <Reveal>
+            <h2 className="display-md text-ink mx-auto max-w-2xl text-center">
+              {T("editorial_title")}
+            </h2>
+          </Reveal>
 
-        <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
-          {[
-            {
-              src: "/images/editorial-1.jpg",
-              label: t("editorial1"),
-              span: "md:col-span-1",
-            },
-            {
-              src: "/images/editorial-2.jpg",
-              label: t("editorial2"),
-              span: "md:col-span-1",
-            },
-            {
-              src: "/images/editorial-3.jpg",
-              label: t("editorial3"),
-              span: "col-span-2 md:col-span-1",
-            },
-          ].map((item, i) => (
-            <Reveal key={item.src} delay={i * 0.07} className={item.span}>
-              <div className="group relative aspect-[4/5] overflow-hidden">
-                <Image
-                  src={item.src}
-                  alt={item.label}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 33vw"
-                  className="object-cover transition duration-700 group-hover:scale-[1.03]"
+          <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
+            {editorial.map((banner, i) => (
+              <Reveal
+                key={banner.id}
+                delay={i * 0.07}
+                className={i === 2 ? "col-span-2 md:col-span-1" : ""}
+              >
+                <Link href={banner.link_url || "/shop"} className="group block">
+                  <div className="relative aspect-[4/5] overflow-hidden">
+                    {banner.image_url && (
+                      <Image
+                        src={banner.image_url}
+                        alt={bannerTitle(banner, locale)}
+                        fill
+                        sizes="(max-width: 768px) 50vw, 33vw"
+                        className="object-cover transition duration-700 group-hover:scale-[1.03]"
+                      />
+                    )}
+                    <p className="text-paper absolute inset-x-4 bottom-4 text-[10px] font-semibold tracking-[0.22em] uppercase drop-shadow">
+                      {bannerTitle(banner, locale)}
+                    </p>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ───────── COLLECTION BANNERS (placement = collection) ───────── */}
+      {collectionBanners.length > 0 && (
+        <section className="space-y-3">
+          {collectionBanners.map((banner, i) => (
+            <Reveal key={banner.id}>
+              <div className="relative h-[62vh] min-h-[420px] w-full overflow-hidden">
+                {banner.image_url && (
+                  <Image
+                    src={banner.image_url}
+                    alt={bannerTitle(banner, locale)}
+                    fill
+                    sizes="100vw"
+                    className="object-cover"
+                  />
+                )}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      i % 2 === 0
+                        ? "linear-gradient(to right, rgba(250,248,244,0.94) 0%, rgba(250,248,244,0.6) 42%, rgba(250,248,244,0) 70%)"
+                        : "linear-gradient(to left, rgba(250,248,244,0.94) 0%, rgba(250,248,244,0.6) 42%, rgba(250,248,244,0) 70%)",
+                  }}
                 />
-                <p className="text-paper absolute inset-x-4 bottom-4 text-[10px] font-semibold tracking-[0.22em] uppercase drop-shadow">
-                  {item.label}
-                </p>
+                <div
+                  className={`shell absolute inset-0 flex items-center ${
+                    i % 2 === 0 ? "justify-start" : "justify-end"
+                  }`}
+                >
+                  <div className={`max-w-md ${i % 2 === 1 ? "text-end" : ""}`}>
+                    <p className="eyebrow mb-3">{bannerSubtitle(banner, locale)}</p>
+                    <h2 className="display-md text-ink uppercase">
+                      {bannerTitle(banner, locale)}
+                    </h2>
+                    <p className="text-ink-soft mt-3 text-[13px] leading-relaxed">
+                      {bannerSubtitle(banner, locale)}
+                    </p>
+                    <Button asChild className="mt-6">
+                      <Link href={banner.link_url || "/shop"}>
+                        {bannerButton(banner, locale) || T("products_cta")}
+                        <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+                <span className="text-ink/40 absolute end-5 top-5 text-[10px] font-semibold tracking-[0.3em] uppercase">
+                  0{i + 1}
+                </span>
               </div>
             </Reveal>
           ))}
-        </div>
-      </section>
-
-      {/* ───────── COLLECTION BANNERS ───────── */}
-      <section className="space-y-3">
-        {[
-          {
-            image: "/images/banner-collection-1.jpg",
-            kicker: t("seasonalKicker"),
-            title: t("seasonalTitle"),
-            desc: t("seasonalDesc"),
-            cta: t("seasonalCta"),
-            href: "/shop?sort=newest",
-            align: "start",
-          },
-          {
-            image: "/images/shop-the-look.jpg",
-            kicker: t("boldKicker"),
-            title: t("boldTitle"),
-            desc: t("boldDesc"),
-            cta: t("boldCta"),
-            href: "/collections/gifts",
-            align: "end",
-          },
-          {
-            image: "/images/cat-gifts.jpg",
-            kicker: t("stapleKicker"),
-            title: t("stapleTitle"),
-            desc: t("stapleDesc"),
-            cta: t("stapleCta"),
-            href: "/collections/home",
-            align: "start",
-          },
-        ].map((block, i) => (
-          <Reveal key={block.title}>
-            <div className="relative h-[62vh] min-h-[420px] w-full overflow-hidden">
-              <Image
-                src={block.image}
-                alt={block.title}
-                fill
-                sizes="100vw"
-                className="object-cover"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    block.align === "start"
-                      ? "linear-gradient(to right, rgba(250,248,244,0.94) 0%, rgba(250,248,244,0.6) 42%, rgba(250,248,244,0) 70%)"
-                      : "linear-gradient(to left, rgba(250,248,244,0.94) 0%, rgba(250,248,244,0.6) 42%, rgba(250,248,244,0) 70%)",
-                }}
-              />
-              <div
-                className={`shell absolute inset-0 flex items-center ${
-                  block.align === "start" ? "justify-start" : "justify-end"
-                }`}
-              >
-                <div className={`max-w-md ${block.align === "end" ? "text-end" : ""}`}>
-                  <p className="eyebrow mb-3">{block.kicker}</p>
-                  <h2 className="display-md text-ink uppercase">{block.title}</h2>
-                  <p className="text-ink-soft mt-3 text-[13px] leading-relaxed">
-                    {block.desc}
-                  </p>
-                  <Button asChild className="mt-6">
-                    <Link href={block.href}>
-                      {block.cta}
-                      <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-              <span className="text-ink/40 absolute end-5 top-5 text-[10px] font-semibold tracking-[0.3em] uppercase">
-                0{i + 1}
-              </span>
-            </div>
-          </Reveal>
-        ))}
-      </section>
+        </section>
+      )}
 
       {/* ───────── NEW + BEST ───────── */}
       <section className="shell py-16 md:py-24">
@@ -363,7 +345,8 @@ export default async function HomePage({
           <div className="border-line mb-9 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
             <div>
               <p className="eyebrow mb-2">✧</p>
-              <h2 className="display-md text-ink uppercase">{t("newTitle")}</h2>
+              <h2 className="display-md text-ink uppercase">{T("new_title")}</h2>
+              <p className="text-muted mt-1 text-[12.5px]">{T("new_subtitle")}</p>
             </div>
             <Link
               href="/shop?sort=newest"
@@ -385,7 +368,8 @@ export default async function HomePage({
           <div className="border-line mt-16 mb-9 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
             <div>
               <p className="eyebrow mb-2">★</p>
-              <h2 className="display-md text-ink uppercase">{t("bestTitle")}</h2>
+              <h2 className="display-md text-ink uppercase">{T("best_title")}</h2>
+              <p className="text-muted mt-1 text-[12.5px]">{T("best_subtitle")}</p>
             </div>
             <Link
               href="/shop"
@@ -410,8 +394,8 @@ export default async function HomePage({
           <Reveal>
             <div className="relative aspect-[4/5] w-full overflow-hidden">
               <Image
-                src="/images/editorial-2.jpg"
-                alt={t("storyTitle")}
+                src={img(s, "story_image", "/images/editorial-2.jpg")}
+                alt={T("story_title")}
                 fill
                 sizes="(max-width: 768px) 100vw, 45vw"
                 className="object-cover"
@@ -419,16 +403,16 @@ export default async function HomePage({
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="eyebrow mb-3">{t("storyTitle")}</p>
-            <h2 className="display-md text-ink">{t("storyTitle")}</h2>
+            <p className="eyebrow mb-3">{T("story_title")}</p>
+            <h2 className="display-md text-ink">{T("story_title")}</h2>
             <p className="text-ink-soft mt-4 text-[13.5px] leading-loose">
-              {t("storyBody")}
+              {T("story_body")}
             </p>
             <blockquote className="border-teddy text-ink mt-6 border-s-2 ps-4 text-[14px] italic">
               <Quote className="text-teddy mb-1 size-4" />
-              {t("storyQuote")}
+              {T("story_quote")}
               <footer className="text-muted mt-2 text-[10px] font-semibold tracking-[0.2em] uppercase not-italic">
-                {t("storyAuthor")}
+                {T("story_author")}
               </footer>
             </blockquote>
             <Button asChild variant="outline" className="mt-7">
@@ -440,20 +424,20 @@ export default async function HomePage({
 
       {/* ───────── WHY ───────── */}
       <section className="shell py-16 md:py-20">
+        <Reveal>
+          <h2 className="eyebrow mb-6">{T("why_title")}</h2>
+        </Reveal>
         <div className="border-line grid gap-8 border-t pt-10 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            [t("why1Title"), t("why1Body")],
-            [t("why2Title"), t("why2Body")],
-            [t("why3Title"), t("why3Body")],
-            [t("why4Title"), t("why4Body")],
-          ].map(([title, body], i) => (
-            <Reveal key={title} delay={i * 0.06}>
+          {why.map((item, i) => (
+            <Reveal key={item.title} delay={i * 0.06}>
               <div>
                 <span className="text-teddy text-[10px] font-semibold tracking-[0.24em] uppercase">
                   0{i + 1}
                 </span>
-                <h3 className="text-ink mt-2 text-[15px] font-medium">{title}</h3>
-                <p className="text-muted mt-1.5 text-[12.5px] leading-relaxed">{body}</p>
+                <h3 className="text-ink mt-2 text-[15px] font-medium">{item.title}</h3>
+                <p className="text-muted mt-1.5 text-[12.5px] leading-relaxed">
+                  {item.body}
+                </p>
               </div>
             </Reveal>
           ))}
@@ -461,40 +445,42 @@ export default async function HomePage({
       </section>
 
       {/* ───────── TESTIMONIALS ───────── */}
-      <section className="text-cream bg-teal-900 py-16 md:py-24">
-        <div className="shell">
-          <Reveal>
-            <div className="mb-10 max-w-lg">
-              <p className="eyebrow !text-turquoise mb-2">{t("testimonialsTitle")}</p>
-              <h2 className="display-md text-cream uppercase">
-                {t("testimonialsTitle")}
-              </h2>
-              <p className="text-cream/60 mt-3 text-[13px]">
-                {t("testimonialsSubtitle")}
-              </p>
+      {testimonials.length > 0 && (
+        <section className="text-cream bg-teal-900 py-16 md:py-24">
+          <div className="shell">
+            <Reveal>
+              <div className="mb-10 max-w-lg">
+                <p className="eyebrow !text-turquoise mb-2">{T("testimonials_title")}</p>
+                <h2 className="display-md text-cream uppercase">
+                  {T("testimonials_title")}
+                </h2>
+                <p className="text-cream/60 mt-3 text-[13px]">
+                  {T("testimonials_subtitle")}
+                </p>
+              </div>
+            </Reveal>
+            <div className="bg-cream/15 grid gap-px md:grid-cols-3">
+              {testimonials.map((item, i) => (
+                <Reveal key={item.id} delay={i * 0.07}>
+                  <figure className="flex h-full flex-col gap-3 bg-teal-900 p-6">
+                    <div className="text-turquoise flex gap-0.5">
+                      {Array.from({ length: item.rating }).map((_, star) => (
+                        <span key={star}>★</span>
+                      ))}
+                    </div>
+                    <blockquote className="text-cream/80 flex-1 text-[13.5px] leading-relaxed">
+                      “{isAr ? item.message_ar : (item.message_en ?? item.message_ar)}”
+                    </blockquote>
+                    <figcaption className="border-cream/15 text-cream/60 border-t pt-3 text-[10px] font-semibold tracking-[0.2em] uppercase">
+                      {isAr ? item.name_ar : (item.name_en ?? item.name_ar)}
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
             </div>
-          </Reveal>
-          <div className="bg-cream/15 grid gap-px md:grid-cols-3">
-            {testimonials.map((item, i) => (
-              <Reveal key={item.id} delay={i * 0.07}>
-                <figure className="flex h-full flex-col gap-3 bg-teal-900 p-6">
-                  <div className="text-turquoise flex gap-0.5">
-                    {Array.from({ length: item.rating }).map((_, s) => (
-                      <span key={s}>★</span>
-                    ))}
-                  </div>
-                  <blockquote className="text-cream/80 flex-1 text-[13.5px] leading-relaxed">
-                    “{isAr ? item.message_ar : (item.message_en ?? item.message_ar)}”
-                  </blockquote>
-                  <figcaption className="border-cream/15 text-cream/60 border-t pt-3 text-[10px] font-semibold tracking-[0.2em] uppercase">
-                    {isAr ? item.name_ar : (item.name_en ?? item.name_ar)}
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ───────── INSTAGRAM ───────── */}
       <section className="shell py-16 md:py-20">
@@ -502,15 +488,19 @@ export default async function HomePage({
           <div className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-5">
             <div>
               <p className="eyebrow mb-2">@kraakib</p>
-              <h2 className="display-md text-ink uppercase">{t("instagramTitle")}</h2>
-              <p className="text-muted mt-2 max-w-sm text-[13px]">{t("instagramBody")}</p>
+              <h2 className="display-md text-ink uppercase">{T("instagram_title")}</h2>
+              <p className="text-muted mt-2 max-w-sm text-[13px]">
+                {T("instagram_body")}
+              </p>
             </div>
-            <Button asChild variant="outline">
-              <a href={instagram} target="_blank" rel="noopener noreferrer">
-                <Instagram className="size-3.5" />
-                {t("instagramCta")}
-              </a>
-            </Button>
+            {instagram && (
+              <Button asChild variant="outline">
+                <a href={instagram} target="_blank" rel="noopener noreferrer">
+                  <Instagram className="size-3.5" />
+                  {T("instagram_title")}
+                </a>
+              </Button>
+            )}
           </div>
         </Reveal>
         <div className="mt-6 grid grid-cols-3 gap-2 md:grid-cols-6">
@@ -521,26 +511,28 @@ export default async function HomePage({
             "/images/p-candle.jpg",
             "/images/p-coasters.jpg",
             "/images/p-pouch.jpg",
-          ].map((src) => (
-            <a
-              key={src}
-              href={instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative aspect-square overflow-hidden"
-            >
-              <Image
-                src={src}
-                alt=""
-                fill
-                sizes="(max-width: 768px) 33vw, 16vw"
-                className="object-cover transition duration-700 group-hover:scale-105"
-              />
-              <span className="bg-ink/0 text-paper group-hover:bg-ink/30 absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
-                <Instagram className="size-5" strokeWidth={1.5} />
-              </span>
-            </a>
-          ))}
+          ]
+            .slice(0, showcaseCount)
+            .map((src) => (
+              <a
+                key={src}
+                href={instagram || "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative aspect-square overflow-hidden"
+              >
+                <Image
+                  src={src}
+                  alt=""
+                  fill
+                  sizes="(max-width: 768px) 33vw, 16vw"
+                  className="object-cover transition duration-700 group-hover:scale-105"
+                />
+                <span className="bg-ink/0 group-hover:bg-ink/30 text-paper absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+                  <Instagram className="size-5" strokeWidth={1.5} />
+                </span>
+              </a>
+            ))}
         </div>
       </section>
 
@@ -556,18 +548,18 @@ export default async function HomePage({
           />
           <div className="bg-paper/88 absolute inset-0" />
           <div className="shell relative py-16 text-center md:py-24">
-            <p className="eyebrow mb-3">{t("newsletterTitle")}</p>
+            <p className="eyebrow mb-3">{T("newsletter_title")}</p>
             <h2 className="display-md text-ink mx-auto max-w-xl uppercase">
-              {t("newsletterTitle")}
+              {T("newsletter_title")}
             </h2>
             <p className="text-muted mx-auto mt-3 max-w-md text-[13px] leading-relaxed">
-              {t("newsletterBody")}
+              {T("newsletter_body")}
             </p>
             <div className="mx-auto mt-7 max-w-md">
               <NewsletterForm
-                placeholder={t("newsletterPlaceholder")}
-                cta={t("newsletterCta")}
-                note={t("newsletterNote")}
+                placeholder={isAr ? "بريدك الإلكتروني" : "Your email address"}
+                cta={isAr ? "اشتراك" : "Subscribe"}
+                note={T("newsletter_note")}
                 successLabel={isAr ? "تم! هنتواصل معاك قريب." : "Subscribed — talk soon."}
               />
             </div>

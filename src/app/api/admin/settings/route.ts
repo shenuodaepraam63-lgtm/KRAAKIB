@@ -1,3 +1,4 @@
+import { revalidateSite } from "@/server/revalidate";
 import { handleRoute, jsonOk, parseBody, requireAdminApi } from "@/server/api-helpers";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { settingsSchema } from "@/server/validators/admin";
@@ -27,6 +28,7 @@ export async function PUT(request: Request) {
       { onConflict: "key" }
     );
     if (error) throw new Error(error.message);
+    await revalidateSite();
     return jsonOk({ updated: values.length });
   });
 }

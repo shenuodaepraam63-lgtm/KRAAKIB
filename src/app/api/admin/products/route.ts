@@ -1,3 +1,4 @@
+import { revalidateSite } from "@/server/revalidate";
 import { handleRoute, jsonOk, requireAdminApi, parseBody } from "@/server/api-helpers";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { productSchema } from "@/server/validators/admin";
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
       );
     }
 
+    await revalidateSite();
     return jsonOk({ id: data.id }, { status: 201 });
   });
 }

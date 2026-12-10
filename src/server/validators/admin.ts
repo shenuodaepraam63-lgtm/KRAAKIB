@@ -53,6 +53,9 @@ export const categorySchema = z.object({
 });
 
 export const bannerSchema = z.object({
+  placement: z.enum(["hero", "editorial", "collection"]).default("hero"),
+  button_label_ar: z.string().trim().max(80).nullable().optional(),
+  button_label_en: z.string().trim().max(80).nullable().optional(),
   title_ar: z.string().trim().max(160).nullable().optional(),
   title_en: z.string().trim().max(160).nullable().optional(),
   subtitle_ar: z.string().trim().max(300).nullable().optional(),
