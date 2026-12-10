@@ -42,7 +42,7 @@ export function LoginForm() {
             spellCheck={false}
             dir="ltr"
             required
-            placeholder="kraakib033@gmail.com"
+            placeholder="name@example.com"
             className="ps-10 text-start"
           />
         </div>

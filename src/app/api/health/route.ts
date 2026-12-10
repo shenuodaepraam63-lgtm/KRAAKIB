@@ -17,7 +17,10 @@ export async function GET() {
     publishable_key_set: Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
     secret_key_set: Boolean(process.env.SUPABASE_SECRET_KEY),
     site_url: process.env.NEXT_PUBLIC_SITE_URL ?? null,
-    admin_emails: (process.env.ADMIN_EMAILS ?? "kraakib033@gmail.com").split(","),
+    // Never expose admin addresses on a public endpoint — presence is enough.
+    admin_allowlist_count: (process.env.ADMIN_EMAILS ?? "")
+      .split(",")
+      .filter((v) => v.trim()).length,
     admin_session_secret_set: Boolean(process.env.ADMIN_SESSION_SECRET),
     admin_session_secret_ok: (process.env.ADMIN_SESSION_SECRET ?? "").length >= 32,
     admin_session_fingerprint: sessionSecretFingerprint(),

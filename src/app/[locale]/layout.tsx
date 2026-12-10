@@ -20,6 +20,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { getCategories } from "@/server/services/catalog";
 import { WhatsAppFab } from "@/components/storefront/whatsapp-fab";
+import { VisitTracker } from "@/components/storefront/visit-tracker";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -96,6 +97,7 @@ export default async function LocaleLayout({
             {children}
           </main>
           <SiteFooter locale={locale} settings={settings} whatsapp={whatsapp} />
+          <VisitTracker locale={locale} />
           <WhatsAppFab
             number={whatsapp}
             label={locale === "ar" ? "اطلبي على واتساب" : "Order on WhatsApp"}
