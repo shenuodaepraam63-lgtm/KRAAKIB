@@ -1,0 +1,94 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ProductCard } from "./product-card";
+import { EmptyState } from "./empty-state";
+import { Link } from "@/i18n/navigation";
+import type { Product } from "@/types/db";
+
+interface ProductGridProps {
+  initialProducts: Product[];
+  total: number;
+  locale: string;
+  query: Record<string, string | string[]>;
+  resetHref?: string;
+}
+
+export function ProductGrid({
+  initialProducts,
+  total,
+  locale,
+  query,
+  resetHref,
+}: ProductGridProps) {
+  const t = useTranslations("shop");
+  const tc = useTranslations("common");
+  const [products, setProducts] = useState(initialProducts);
+  const [loading, setLoading] = useState(false);
+  const [, startTransition] = useTransition();
+
+  async function loadMore() {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      Object.entries(query).forEach(([key, value]) => {
+        if (Array.isArray(value)) value.forEach((v) => params.append(key, v));
+        else params.set(key, value);
+      });
+      params.set("offset", String(products.length));
+      params.set("limit", "12");
+      const res = await fetch(`/api/products?${params.toString()}`);
+      if (!res.ok) throw new Error("failed");
+      const data = (await res.json()) as { items: Product[] };
+      startTransition(() => setProducts((prev) => [...prev, ...data.items]));
+    } catch {
+      /* keep current list */
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (products.length === 0) {
+    return (
+      <EmptyState
+        title={t("noResults")}
+        body={t("noResultsBody")}
+        action={
+          <Button asChild variant="outline">
+            <Link href={resetHref ?? "/shop"}>{t("resetFilters")}</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      <p className="text-xs font-semibold uppercase tracking-widest text-muted">
+        {t("results", { count: total })}
+      </p>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {products.map((product, i) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            locale={locale}
+            priority={i < 4}
+          />
+        ))}
+      </div>
+      {products.length < total && (
+        <div className="flex justify-center">
+          <Button onClick={loadMore} disabled={loading} variant="outline" size="lg">
+            {loading && <Loader2 className="size-4 animate-spin" />}
+            {loading ? t("loadingMore") : t("loadMore")}
+          </Button>
+        </div>
+      )}
+      <span className="sr-only">{tc("loading")}</span>
+    </div>
+  );
+}

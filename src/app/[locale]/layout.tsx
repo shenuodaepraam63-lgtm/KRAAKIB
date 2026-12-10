@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { notFound } from "next/navigation";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Toaster } from "sonner";
+import "@fontsource/lateef/400.css";
+import "@fontsource/lateef/700.css";
+import "@fontsource/cairo/400.css";
+import "@fontsource/cairo/600.css";
+import "@fontsource/cairo/700.css";
+import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource-variable/manrope";
+import "../globals.css";
+import { routing } from "@/i18n/routing";
+import { getSettings, settingValue } from "@/server/services/settings";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { getCategories } from "@/server/services/catalog";
+import { WhatsAppFab } from "@/components/storefront/whatsapp-fab";
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "common" });
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: `${t("brandLatin")} — ${t("tagline")}`,
+      template: `%s · ${t("brandLatin")}`,
+    },
+    description: t("tagline"),
+    icons: { icon: "/images/mascot.png" },
+    openGraph: {
+      type: "website",
+      siteName: "KRAAKIB",
+      images: ["/images/hero.jpg"],
+      locale: locale === "ar" ? "ar_EG" : "en_EG",
+    },
+    twitter: { card: "summary_large_image" },
+    alternates: {
+      canonical: `${siteUrl}/${locale}`,
+      languages: { ar: `${siteUrl}/ar`, en: `${siteUrl}/en` },
+    },
+  };
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
+  const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  const announcement = settingValue(settings, "announcement_bar", locale);
+  const whatsapp = settingValue(settings, "whatsapp_number", locale);
+
+  return (
+    <html lang={locale} dir={dir} suppressHydrationWarning>
+      <body className="min-h-screen flex flex-col bg-page antialiased">
+        <NextIntlClientProvider>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-teal-900 focus:px-4 focus:py-2 focus:text-cream"
+          >
+            Skip to content
+          </a>
+          <SiteHeader
+            locale={locale}
+            announcement={announcement}
+            categories={categories.map((c) => ({
+              slug: c.slug,
+              name: locale === "ar" ? c.name_ar : c.name_en,
+            }))}
+          />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter locale={locale} settings={settings} whatsapp={whatsapp} />
+          <WhatsAppFab
+            number={whatsapp}
+            label={locale === "ar" ? "اطلبي على واتساب" : "Order on WhatsApp"}
+          />
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              style: {
+                borderRadius: "1rem",
+                border: "1px solid #e7e3d8",
+                color: "#12292d",
+              },
+            }}
+          />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

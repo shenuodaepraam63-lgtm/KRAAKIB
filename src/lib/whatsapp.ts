@@ -1,29 +1,83 @@
-import { CartItem } from "./types";
-import { formatPrice } from "./utils";
+import type { CartItem } from "@/lib/cart-item";
+import type { Locale } from "@/types/db";
 
-const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201552992003";
+export interface OrderMessageInput {
+  items: CartItem[];
+  subtotal: number;
+  shippingFee: number;
+  locale: Locale;
+  siteUrl: string;
+  note?: string;
+}
 
-export function buildWhatsAppOrderUrl(items: CartItem[], total: number) {
-  const lines = [
-    "🛍️ *طلب جديد من KRAAKIB STORE*",
-    "",
-    "*المنتجات:*",
-  ];
+export function buildOrderMessage({
+  items,
+  subtotal,
+  shippingFee,
+  locale,
+  note,
+}: OrderMessageInput): string {
+  const isAr = locale === "ar";
+  const total = subtotal + shippingFee;
+  const lines: string[] = [];
+
+  lines.push(isAr ? "🧸 *طلب جديد من كراكيب*" : "🧸 *New KRAAKIB order*");
+  lines.push(
+    isAr
+      ? "مرحباً رحيل! عايزة أأكد الطلب ده 👇"
+      : "Hi Raheel! I'd like to confirm this order 👇"
+  );
+  lines.push("");
 
   items.forEach((item, index) => {
+    const name = isAr ? item.nameAr : item.nameEn;
+    const options = [item.color && `${isAr ? "اللون" : "Color"}: ${item.color}`, item.size && `${isAr ? "المقاس" : "Size"}: ${item.size}`]
+      .filter(Boolean)
+      .join(" | ");
+    lines.push(`${index + 1}. ${name}`);
+    lines.push(`   ${isAr ? "الكود" : "ID"}: ${item.productId.slice(0, 8)}`);
+    if (options) lines.push(`   ${options}`);
     lines.push(
-      `${index + 1}. ${item.product.nameAr} × ${item.quantity} = ${formatPrice(
-        item.product.price * item.quantity
-      )}`
+      `   ${isAr ? "الكمية" : "Qty"}: ${item.quantity} × ${item.price} ${
+        isAr ? "ج.م" : "EGP"
+      } = ${item.quantity * item.price} ${isAr ? "ج.م" : "EGP"}`
     );
+    lines.push("");
   });
 
+  lines.push(`${isAr ? "المجموع الفرعي" : "Subtotal"}: ${subtotal} ${isAr ? "ج.م" : "EGP"}`);
+  lines.push(
+    `${isAr ? "الشحن (تقديري)" : "Shipping (estimated)"}: ${shippingFee} ${
+      isAr ? "ج.م" : "EGP"
+    }`
+  );
+  lines.push(`*${isAr ? "الإجمالي التقديري" : "Estimated total"}: ${total} ${isAr ? "ج.م" : "EGP"}*`);
   lines.push("");
-  lines.push(`*الإجمالي: ${formatPrice(total)}*`);
+  lines.push(
+    isAr
+      ? "الدفع: عند الاستلام 💵"
+      : "Payment: Cash on delivery 💵"
+  );
+  if (note?.trim()) {
+    lines.push("");
+    lines.push(`${isAr ? "ملاحظات" : "Notes"}: ${note.trim()}`);
+  }
   lines.push("");
-  lines.push("من فضلك أكد الطلب وأرسل العنوان 🙏");
+  lines.push(
+    isAr
+      ? "اللغة المختارة: العربية"
+      : "Selected language: English"
+  );
+  lines.push(
+    isAr
+      ? "من فضلك أرسلي العنوان بالتفصيل وأكدّي التوفّر والسعر النهائي للشحن 🙏"
+      : "Please share the full address and confirm availability plus final shipping fees 🙏"
+  );
 
-  const text = encodeURIComponent(lines.join("\n"));
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+  return lines.join("\n");
+}
+
+export function buildWhatsAppUrl(number: string, message: string) {
+  const clean = number.replace(/[^\d]/g, "");
+  return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
 }
