@@ -59,8 +59,8 @@ export function ContentEditor({ settings }: { settings: SiteSetting[] }) {
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       toast.success("تم الحفظ — التغييرات ظاهرة على الموقع");
       router.refresh();
-    } catch {
-      toast.error("فشل الحفظ — تأكد من الاتصال بقاعدة البيانات");
+    } catch (error) {
+      toast.error((error as Error).message);
     } finally {
       setSaving(false);
     }
@@ -255,8 +255,8 @@ function ValueImage({
       const data = (await res.json()) as { url: string };
       onChange(data.url);
       toast.success("تم رفع الصورة");
-    } catch {
-      toast.error("فشل رفع الصورة");
+    } catch (error) {
+      toast.error((error as Error).message);
     } finally {
       setUploading(false);
     }

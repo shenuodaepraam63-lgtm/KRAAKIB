@@ -132,8 +132,8 @@ export function BannersManager({ banners }: { banners: Banner[] }) {
       toast.success(form.id ? "تم تحديث البانر" : "تم إضافة البانر");
       setForm(null);
       router.refresh();
-    } catch {
-      toast.error("فشل الحفظ — تأكد من الاتصال بقاعدة البيانات");
+    } catch (error) {
+      toast.error((error as Error).message);
     } finally {
       setSaving(false);
     }
@@ -161,8 +161,8 @@ export function BannersManager({ banners }: { banners: Banner[] }) {
       if (!res.ok) throw new Error(await failMessage(res));
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       router.refresh();
-    } catch {
-      toast.error("فشل التحديث");
+    } catch (error) {
+      toast.error((error as Error).message);
     }
   }
 
@@ -174,8 +174,8 @@ export function BannersManager({ banners }: { banners: Banner[] }) {
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       toast.success("تم الحذف");
       router.refresh();
-    } catch {
-      toast.error("فشل الحذف");
+    } catch (error) {
+      toast.error((error as Error).message);
     }
   }
 

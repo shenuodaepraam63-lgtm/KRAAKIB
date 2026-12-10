@@ -55,8 +55,8 @@ export function TestimonialsManager({ testimonials }: { testimonials: Testimonia
       toast.success("تم الحفظ");
       setForm(null);
       router.refresh();
-    } catch {
-      toast.error("فشل الحفظ");
+    } catch (error) {
+      toast.error((error as Error).message);
     } finally {
       setSaving(false);
     }
@@ -72,8 +72,8 @@ export function TestimonialsManager({ testimonials }: { testimonials: Testimonia
       if (!res.ok) throw new Error(await failMessage(res));
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       router.refresh();
-    } catch {
-      toast.error("فشل التحديث");
+    } catch (error) {
+      toast.error((error as Error).message);
     }
   }
 
@@ -85,8 +85,8 @@ export function TestimonialsManager({ testimonials }: { testimonials: Testimonia
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       toast.success("تم الحذف");
       router.refresh();
-    } catch {
-      toast.error("فشل الحذف");
+    } catch (error) {
+      toast.error((error as Error).message);
     }
   }
 

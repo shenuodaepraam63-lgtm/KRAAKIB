@@ -91,8 +91,8 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
       if (!res.ok) throw new Error(await failMessage(res));
       toast.success("تم الحذف");
       router.refresh();
-    } catch {
-      toast.error("فشل الحذف");
+    } catch (error) {
+      toast.error((error as Error).message);
     }
   }
 
