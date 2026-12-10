@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/server/integrations/supabase/server";
 import { rateLimit } from "@/lib/rate-limit";
+import { verifyPasswordOffline } from "@/server/auth/password-fallback";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { ADMIN_USERNAME_PATTERN, usernameToEmail } from "./constants";
 
 const loginSchema = z.object({
@@ -17,6 +19,30 @@ const loginSchema = z.object({
 });
 
 export type LoginState = { error?: string; detail?: string };
+
+/** Records that login had to bypass GoTrue, so the outage is visible later. */
+async function auditFallbackLogin(userId: string, username: string, reason: string) {
+  try {
+    const supabase = createAdminClient();
+    await supabase.from("auth_fallback_log").insert({
+      user_id: userId,
+      username,
+      reason: reason.slice(0, 300),
+    });
+  } catch {
+    // Logging must never block the owner from getting in.
+  }
+}
+
+/**
+ * GoTrue returns 500 `Database error querying schema` when its own database role
+ * is misconfigured — the credentials were fine, the auth service is broken.
+ */
+function isAuthServiceOutage(error: { status?: number; message?: string } | null) {
+  if (!error) return false;
+  if ((error.status ?? 0) >= 500) return true;
+  return /database error|querying schema|unexpected_failure/i.test(error.message ?? "");
+}
 
 /** GoTrue error codes that mean "the credentials are wrong". */
 const BAD_CREDENTIALS_CODES = new Set([

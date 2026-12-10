@@ -16,6 +16,8 @@ const ERRORS: Record<string, string> = {
   server_config:
     "إعدادات الاتصال بقاعدة البيانات ناقصة على السيرفر. تأكد من متغيّرات البيئة NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
   server_error: "حصل خطأ في السيرفر أثناء تسجيل الدخول. جرّب تاني.",
+  auth_service_down:
+    "خدمة تسجيل الدخول في Supabase مش قادرة تقرأ قاعدة بياناتها (خطأ من جهة Supabase مش منك). الباسورد سليم — استخدم زر الدخول الآمن تحت، أو أعد ضبط كلمة المرور من لوحة Supabase.",
 };
 
 export function LoginForm() {
