@@ -1,4 +1,12 @@
-import { Instagram, Facebook, MessageCircle, Music2 } from "lucide-react";
+import {
+  Instagram,
+  Facebook,
+  MessageCircle,
+  Music2,
+  Truck,
+  ShieldCheck,
+  Clock,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { settingValue } from "@/server/services/settings";
@@ -56,9 +64,10 @@ export async function SiteFooter({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="border-line-strong text-ink-soft hover:text-cream inline-flex size-9 items-center justify-center border transition hover:border-teal-900 hover:bg-teal-900"
+                title={label}
+                className="border-line-strong text-ink-soft hover:text-cream hover:shadow-soft inline-flex size-10 items-center justify-center border transition hover:-translate-y-0.5 hover:border-teal-900 hover:bg-teal-900"
               >
-                <Icon className="size-[15px]" strokeWidth={1.5} />
+                <Icon className="size-[17px]" strokeWidth={1.7} />
               </a>
             ))}
           </div>
@@ -118,17 +127,37 @@ export async function SiteFooter({
             href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="link-underline text-ink-soft text-[13px]"
+            className="link-underline text-ink inline-flex items-center gap-1.5 text-[13px] font-semibold"
             dir="ltr"
           >
-            +{whatsapp}
+            <MessageCircle className="size-3.5 text-[#25d366]" />+{whatsapp}
           </a>
           <p className="text-ink-soft mt-2 text-[13px]">
             {settingValue(settings, "contact_email", locale)}
           </p>
-          <p className="text-muted mt-5 max-w-[14rem] text-[12px] leading-relaxed">
-            {settingValue(settings, "shipping_note", locale)}
-          </p>
+
+          <ul className="text-muted mt-5 space-y-2.5 text-[12px] leading-relaxed">
+            <li className="flex items-start gap-2">
+              <Truck className="text-gold mt-0.5 size-3.5 shrink-0" />
+              <span>{settingValue(settings, "shipping_note", locale)}</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Clock className="text-gold mt-0.5 size-3.5 shrink-0" />
+              <span>
+                {locale === "ar"
+                  ? "التوصيل من 2 لـ 5 أيام عمل"
+                  : "Delivery in 2–5 business days"}
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <ShieldCheck className="text-gold mt-0.5 size-3.5 shrink-0" />
+              <span>
+                {locale === "ar"
+                  ? "الدفع عند الاستلام متاح"
+                  : "Cash on delivery available"}
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
 

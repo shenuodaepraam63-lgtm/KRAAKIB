@@ -1,7 +1,11 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, cn } from "@/lib/utils";
 import { AVAILABILITY_LABELS } from "@/lib/constants";
+import { QuickView } from "@/components/storefront/quick-view";
 import type { Product } from "@/types/db";
 
 export function ProductCard({
@@ -15,47 +19,56 @@ export function ProductCard({
   priority?: boolean;
   className?: string;
 }) {
+  const [quickView, setQuickView] = useState(false);
+
   const name = locale === "ar" ? product.name_ar : product.name_en;
   const images = product.product_images ?? [];
   const primary = images[0]?.url ?? "/images/hero.jpg";
   const secondary = images[1]?.url ?? primary;
   const availability = AVAILABILITY_LABELS[product.availability];
-  const onSale = product.compare_at_price && product.compare_at_price > product.price;
+  const onSale =
+    Boolean(product.compare_at_price) && product.compare_at_price! > product.price;
   const soldOut =
     product.availability === "out_of_stock" ||
     product.availability === "temporarily_unavailable";
 
+  const percentOff = onSale
+    ? Math.round((1 - product.price / product.compare_at_price!) * 100)
+    : 0;
+
   return (
     <article className={cn("group relative", className)}>
-      <Link href={`/product/${product.slug}`} className="block">
+      <div className="block">
         <div className="card-media relative aspect-[4/5] overflow-hidden bg-[#f1ede4]">
-          <Image
-            src={primary}
-            alt={name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            priority={priority}
-            className={cn(
-              "primary object-cover",
-              soldOut && "opacity-80 saturate-[0.85]"
-            )}
-          />
-          {secondary !== primary && (
+          <Link href={`/product/${product.slug}`} className="absolute inset-0 z-0">
             <Image
-              src={secondary}
-              alt=""
+              src={primary}
+              alt={name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="secondary object-cover"
-              aria-hidden
+              priority={priority}
+              className={cn(
+                "primary object-cover",
+                soldOut && "opacity-80 saturate-[0.85]"
+              )}
             />
-          )}
+            {secondary !== primary && (
+              <Image
+                src={secondary}
+                alt=""
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                className="secondary object-cover"
+                aria-hidden
+              />
+            )}
+          </Link>
 
           {/* corner labels */}
-          <div className="absolute start-3 top-3 flex flex-col items-start gap-1">
+          <div className="pointer-events-none absolute start-3 top-3 flex flex-col items-start gap-1">
             {onSale && (
-              <span className="bg-ink text-paper px-2 py-1 text-[9px] font-semibold tracking-[0.18em] uppercase">
-                {locale === "ar" ? "خصم" : "Sale"}
+              <span className="bg-gold text-paper px-2 py-1 text-[9px] font-bold tracking-[0.16em] uppercase">
+                {locale === "ar" ? `خصم ${percentOff}%` : `${percentOff}% off`}
               </span>
             )}
             {product.is_new_arrival && !onSale && (
@@ -70,18 +83,24 @@ export function ProductCard({
             )}
           </div>
 
-          {/* quick view */}
-          <span className="border-ink/10 bg-paper/95 text-ink pointer-events-none absolute inset-x-3 bottom-3 translate-y-2 border py-2.5 text-center text-[10px] font-semibold tracking-[0.2em] uppercase opacity-0 backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          {/* Quick view — a real button now, not a decorative label. */}
+          <button
+            type="button"
+            onClick={() => setQuickView(true)}
+            className="border-ink/10 bg-paper/95 text-ink hover:bg-ink hover:text-paper absolute inset-x-3 bottom-3 z-10 translate-y-2 border py-2.5 text-center text-[10px] font-semibold tracking-[0.2em] uppercase opacity-0 backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+          >
             {locale === "ar" ? "نظرة سريعة" : "Quick view"}
-          </span>
+          </button>
         </div>
 
         <div className="pt-3.5">
-          <h3 className="text-ink truncate text-[15px] leading-snug font-medium">
-            {name}
-          </h3>
-          <div className="mt-1 flex items-baseline gap-2 text-[13px]">
-            <span className={cn("font-semibold", onSale ? "text-ink" : "text-ink-soft")}>
+          <Link href={`/product/${product.slug}`}>
+            <h3 className="text-ink truncate text-[15px] leading-snug font-medium transition-colors group-hover:text-teal-800">
+              {name}
+            </h3>
+          </Link>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13px]">
+            <span className={cn("font-bold", onSale ? "text-gold" : "text-ink")}>
               {formatPrice(product.price, locale)}
             </span>
             {onSale && (
@@ -96,7 +115,15 @@ export function ProductCard({
             </p>
           )}
         </div>
-      </Link>
+      </div>
+
+      {quickView && (
+        <QuickView
+          product={product}
+          locale={locale}
+          onClose={() => setQuickView(false)}
+        />
+      )}
     </article>
   );
 }

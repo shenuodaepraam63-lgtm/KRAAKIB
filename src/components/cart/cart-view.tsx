@@ -11,6 +11,8 @@ import {
   ArrowLeft,
   ShieldCheck,
   Truck,
+  MessageCircle,
+  ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
@@ -254,6 +256,30 @@ export function CartView({
             </p>
           )}
 
+          {items.length > 0 && (
+            <details className="border-line group border">
+              <summary className="text-ink flex cursor-pointer items-center justify-between px-3 py-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase">
+                {isAr ? "هيبعت إيه على واتساب؟" : "What gets sent on WhatsApp?"}
+                <ChevronDown className="size-3.5 transition group-open:rotate-180" />
+              </summary>
+              <ul className="border-line text-muted space-y-1 border-t px-3 py-2.5 text-[11.5px]">
+                {items.map((line) => (
+                  <li key={cartLineKey(line)} className="flex justify-between gap-2">
+                    <span className="truncate">
+                      {isAr ? line.nameAr : line.nameEn} × {line.quantity}
+                    </span>
+                    <span className="text-ink shrink-0 font-medium">
+                      {formatPrice(line.price * line.quantity, locale)}
+                    </span>
+                  </li>
+                ))}
+                {note.trim() && (
+                  <li className="text-muted pt-1 italic">“{note.trim().slice(0, 80)}”</li>
+                )}
+              </ul>
+            </details>
+          )}
+
           <Button
             onClick={handleCheckout}
             disabled={loading}
@@ -261,7 +287,11 @@ export function CartView({
             className="w-full"
             variant="solid"
           >
-            {loading ? <Loader2 className="size-4 animate-spin" /> : null}
+            {loading ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <MessageCircle className="size-4" />
+            )}
             {loading ? tch("opening") : t("checkout")}
           </Button>
 

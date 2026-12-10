@@ -8,6 +8,7 @@ import { Reveal, RevealLine, RevealMedia } from "@/components/storefront/reveal"
 import { ProductCard, AllProductsCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
+import { TestimonialsCarousel } from "@/components/storefront/testimonials-carousel";
 import {
   getBanners,
   getCategories,
@@ -66,7 +67,7 @@ export default async function HomePage({
     <>
       {/* ───────── HERO (banner: placement = hero) ───────── */}
       <section className="relative">
-        <div className="relative h-[74vh] min-h-[540px] w-full overflow-hidden md:h-[86vh]">
+        <div className="relative h-[68vh] min-h-[480px] w-full overflow-hidden md:h-[82vh]">
           <div
             className="reveal-media absolute inset-0"
             style={{ "--d": "0.05s" } as CSSProperties}
@@ -77,10 +78,14 @@ export default async function HomePage({
               fill
               priority
               sizes="100vw"
-              className="animate-slow-zoom object-cover object-[70%_center]"
+              className="animate-slow-zoom object-cover object-[70%_center] rtl:object-[30%_center]"
             />
           </div>
-          <div className="from-paper via-paper/55 md:from-paper md:via-paper/60 absolute inset-0 bg-gradient-to-t to-transparent md:bg-gradient-to-r md:to-transparent md:rtl:bg-gradient-to-l" />
+
+          {/* Legibility scrim: strong at the text edge, clear over the product.
+              Two layers so the photo stays vivid instead of being washed out. */}
+          <div className="from-paper/95 via-paper/60 md:from-paper/90 md:via-paper/35 absolute inset-0 bg-gradient-to-t to-transparent md:bg-gradient-to-r md:to-transparent md:rtl:bg-gradient-to-l" />
+          <div className="absolute inset-0 bg-[radial-gradient(120%_100%_at_0%_100%,rgba(0,38,44,0.28)_0%,transparent_55%)] rtl:bg-[radial-gradient(120%_100%_at_100%_100%,rgba(0,38,44,0.28)_0%,transparent_55%)]" />
         </div>
 
         <div className="shell absolute inset-0 flex items-end pb-14 md:items-center md:pb-0">
@@ -107,7 +112,7 @@ export default async function HomePage({
             </p>
 
             <div
-              className="reveal-now mt-7 flex flex-wrap items-center gap-3 md:mt-8"
+              className="reveal-now mt-6 flex flex-wrap items-center gap-3 md:mt-7"
               style={{ "--d": "0.9s" } as CSSProperties}
             >
               <Button asChild size="lg">
@@ -132,9 +137,9 @@ export default async function HomePage({
       </section>
 
       {/* ───────── CATEGORIES ───────── */}
-      <section className="shell py-16 md:py-24">
+      <section className="shell py-12 md:py-16">
         <Reveal>
-          <div className="border-line mb-9 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+          <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
             <div>
               <p className="eyebrow mb-2">{tc("categories")}</p>
               <h2 className="display-md text-ink uppercase">{T("cat_title")}</h2>
@@ -154,9 +159,9 @@ export default async function HomePage({
       </section>
 
       {/* ───────── PRODUCT GRID ───────── */}
-      <section className="shell pb-16 md:pb-24">
+      <section className="shell pb-12 md:pb-16">
         <Reveal>
-          <div className="mb-9 flex flex-wrap items-end justify-between gap-3">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="eyebrow mb-2">KRAAKIB</p>
               <h2 className="display-md text-ink max-w-xl uppercase">
@@ -172,7 +177,7 @@ export default async function HomePage({
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4">
           <Reveal>
             <AllProductsCard
               locale={locale}
@@ -199,7 +204,7 @@ export default async function HomePage({
       </section>
 
       {/* ───────── SHOP THE LOOK ───────── */}
-      <section className="bg-[#f3efe6] py-16 md:py-24">
+      <section className="bg-[#f3efe6] py-12 md:py-16">
         <div className="shell">
           <Reveal>
             <div className="mb-8 max-w-lg">
@@ -275,14 +280,14 @@ export default async function HomePage({
 
       {/* ───────── EDITORIAL GALLERY (banners: placement = editorial) ───────── */}
       {editorial.length > 0 && (
-        <section className="shell py-16 md:py-24">
+        <section className="shell py-12 md:py-16">
           <Reveal>
             <h2 className="display-md text-ink mx-auto max-w-2xl text-center">
               {T("editorial_title")}
             </h2>
           </Reveal>
 
-          <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
             {editorial.map((banner, i) => (
               <Reveal
                 key={banner.id}
@@ -300,7 +305,8 @@ export default async function HomePage({
                         className="object-cover transition duration-700 group-hover:scale-[1.03]"
                       />
                     )}
-                    <p className="text-paper absolute inset-x-4 bottom-4 text-[10px] font-semibold tracking-[0.22em] uppercase drop-shadow">
+                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
+                    <p className="text-paper absolute inset-x-4 bottom-4 text-[10px] font-semibold tracking-[0.22em] uppercase">
                       {bannerTitle(banner, locale)}
                     </p>
                   </div>
@@ -326,13 +332,15 @@ export default async function HomePage({
                     className="object-cover"
                   />
                 )}
+                {/* Readable over the text, vivid over the product. The old
+                    0.94 overlay erased the photograph; this keeps it. */}
                 <div
                   className="absolute inset-0"
                   style={{
                     background:
                       i % 2 === 0
-                        ? "linear-gradient(to right, rgba(250,248,244,0.94) 0%, rgba(250,248,244,0.6) 42%, rgba(250,248,244,0) 70%)"
-                        : "linear-gradient(to left, rgba(250,248,244,0.94) 0%, rgba(250,248,244,0.6) 42%, rgba(250,248,244,0) 70%)",
+                        ? "linear-gradient(to right, rgba(250,248,244,0.92) 0%, rgba(250,248,244,0.55) 38%, rgba(250,248,244,0.08) 62%, rgba(250,248,244,0) 78%)"
+                        : "linear-gradient(to left, rgba(250,248,244,0.92) 0%, rgba(250,248,244,0.55) 38%, rgba(250,248,244,0.08) 62%, rgba(250,248,244,0) 78%)",
                   }}
                 />
                 <div
@@ -341,7 +349,9 @@ export default async function HomePage({
                   }`}
                 >
                   <div className={`max-w-md ${i % 2 === 1 ? "text-end" : ""}`}>
-                    <p className="eyebrow mb-3">{bannerSubtitle(banner, locale)}</p>
+                    <p className="eyebrow mb-3">
+                      {String(i + 1).padStart(2, "0")} — KRAAKIB
+                    </p>
                     <h2 className="display-md text-ink uppercase">
                       {bannerTitle(banner, locale)}
                     </h2>
@@ -366,9 +376,9 @@ export default async function HomePage({
       )}
 
       {/* ───────── NEW + BEST ───────── */}
-      <section className="shell py-16 md:py-24">
+      <section className="shell py-12 md:py-16">
         <Reveal>
-          <div className="border-line mb-9 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+          <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
             <div>
               <p className="eyebrow mb-2">✧</p>
               <h2 className="display-md text-ink uppercase">{T("new_title")}</h2>
@@ -382,7 +392,7 @@ export default async function HomePage({
             </Link>
           </div>
         </Reveal>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
           {newArrivals.items.map((product, i) => (
             <Reveal key={product.id} delay={i * 0.05}>
               <ProductCard product={product} locale={locale} />
@@ -391,7 +401,7 @@ export default async function HomePage({
         </div>
 
         <Reveal>
-          <div className="border-line mt-16 mb-9 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+          <div className="border-line mt-12 mb-8 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
             <div>
               <p className="eyebrow mb-2">★</p>
               <h2 className="display-md text-ink uppercase">{T("best_title")}</h2>
@@ -405,7 +415,7 @@ export default async function HomePage({
             </Link>
           </div>
         </Reveal>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
           {bestSellers.items.map((product, i) => (
             <Reveal key={product.id} delay={i * 0.05}>
               <ProductCard product={product} locale={locale} />
@@ -416,7 +426,7 @@ export default async function HomePage({
 
       {/* ───────── BRAND STORY ───────── */}
       <section className="border-line border-y bg-[#f3efe6]">
-        <div className="shell grid items-center gap-10 py-16 md:grid-cols-2 md:py-24">
+        <div className="shell grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
           <Reveal>
             <div className="relative aspect-[4/5] w-full overflow-hidden">
               <Image
@@ -449,7 +459,7 @@ export default async function HomePage({
       </section>
 
       {/* ───────── WHY ───────── */}
-      <section className="shell py-16 md:py-20">
+      <section className="shell py-12 md:py-14">
         <Reveal>
           <h2 className="eyebrow mb-6">{T("why_title")}</h2>
         </Reveal>
@@ -472,11 +482,13 @@ export default async function HomePage({
 
       {/* ───────── TESTIMONIALS ───────── */}
       {testimonials.length > 0 && (
-        <section className="text-cream bg-teal-900 py-16 md:py-24">
+        <section className="text-cream bg-teal-900 py-14 md:py-20">
           <div className="shell">
             <Reveal>
               <div className="mb-10 max-w-lg">
-                <p className="eyebrow !text-turquoise mb-2">{T("testimonials_title")}</p>
+                <p className="eyebrow !text-turquoise mb-2">
+                  {isAr ? "آراء" : "Reviews"}
+                </p>
                 <h2 className="display-md text-cream uppercase">
                   {T("testimonials_title")}
                 </h2>
@@ -485,31 +497,13 @@ export default async function HomePage({
                 </p>
               </div>
             </Reveal>
-            <div className="bg-cream/15 grid gap-px md:grid-cols-3">
-              {testimonials.map((item, i) => (
-                <Reveal key={item.id} delay={i * 0.07}>
-                  <figure className="flex h-full flex-col gap-3 bg-teal-900 p-6">
-                    <div className="text-turquoise flex gap-0.5">
-                      {Array.from({ length: item.rating }).map((_, star) => (
-                        <span key={star}>★</span>
-                      ))}
-                    </div>
-                    <blockquote className="text-cream/80 flex-1 text-[13.5px] leading-relaxed">
-                      “{isAr ? item.message_ar : (item.message_en ?? item.message_ar)}”
-                    </blockquote>
-                    <figcaption className="border-cream/15 text-cream/60 border-t pt-3 text-[10px] font-semibold tracking-[0.2em] uppercase">
-                      {isAr ? item.name_ar : (item.name_en ?? item.name_ar)}
-                    </figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
+            <TestimonialsCarousel testimonials={testimonials} locale={locale} />
           </div>
         </section>
       )}
 
       {/* ───────── INSTAGRAM ───────── */}
-      <section className="shell py-16 md:py-20">
+      <section className="shell py-12 md:py-14">
         <Reveal>
           <div className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-5">
             <div>

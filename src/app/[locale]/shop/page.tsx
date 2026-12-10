@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Search } from "lucide-react";
 import { ShopFilters } from "@/components/storefront/shop-filters";
 import { ProductGrid } from "@/components/storefront/product-grid";
 import { getCategories, getProducts } from "@/server/services/catalog";
@@ -72,6 +73,18 @@ export default async function ShopPage({
             {heading}
           </h1>
           <p className="text-muted mt-3 text-[13px] leading-relaxed">{t("subtitle")}</p>
+
+          {/* Make it obvious that search is live, and what it matched. */}
+          {q && (
+            <p className="text-ink bg-gold-tint mt-4 inline-flex flex-wrap items-center gap-2 px-3 py-2 text-[12px]">
+              <Search className="size-3.5 shrink-0" />
+              {locale === "ar" ? "نتايج البحث عن" : "Results for"}{" "}
+              <span className="font-bold">“{q}”</span>
+              <span className="text-muted">
+                — {count} {locale === "ar" ? "قطعة" : count === 1 ? "piece" : "pieces"}
+              </span>
+            </p>
+          )}
         </div>
       </div>
 
