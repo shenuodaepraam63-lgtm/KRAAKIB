@@ -4,19 +4,7 @@ import { createPublicClient } from "@/server/integrations/supabase/public";
 import { canUseLiveData, withTimeout } from "@/server/services/fallback";
 import { checkoutSchema } from "@/server/validators/checkout";
 import { prepareCheckout } from "@/server/services/checkout";
-
-const hits = new Map<string, { count: number; reset: number }>();
-
-function rateLimit(key: string, limit = 12, windowMs = 60_000) {
-  const now = Date.now();
-  const entry = hits.get(key);
-  if (!entry || entry.reset < now) {
-    hits.set(key, { count: 1, reset: now + windowMs });
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= limit;
-}
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 async function logClick(itemCount: number, subtotal: number, locale: string) {
   if (!canUseLiveData()) return;
@@ -37,9 +25,12 @@ async function logClick(itemCount: number, subtotal: number, locale: string) {
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!rateLimit(ip)) {
-    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
+  const limited = rateLimit(clientKey(request, "checkout"), 12, 60_000);
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSeconds) } }
+    );
   }
 
   let payload: unknown;

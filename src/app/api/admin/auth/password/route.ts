@@ -1,6 +1,13 @@
 import { z } from "zod";
-import { handleRoute, jsonOk, parseBody, requireAdminApi } from "@/server/api-helpers";
+import {
+  ApiError,
+  handleRoute,
+  jsonOk,
+  parseBody,
+  requireAdminApi,
+} from "@/server/api-helpers";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
   password: z
@@ -17,6 +24,10 @@ const schema = z.object({
 export async function PUT(request: Request) {
   return handleRoute(async () => {
     const session = await requireAdminApi();
+
+    const limited = rateLimit(clientKey(request, "password"), 5, 10 * 60_000);
+    if (!limited.ok) throw new ApiError("RATE_LIMITED", 429);
+
     const { password } = await parseBody(request, schema);
 
     const supabase = createAdminClient();
