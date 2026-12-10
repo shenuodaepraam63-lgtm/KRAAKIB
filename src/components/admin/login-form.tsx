@@ -8,9 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const ERRORS: Record<string, string> = {
-  invalid_credentials: "بيانات الدخول غير صحيحة.",
+  invalid_credentials: "اسم المستخدم أو كلمة المرور غير صحيحة.",
   not_authorized: "الحساب ده مش مصرح له بالدخول للوحة الإدارة.",
-  rate_limited: "محاولات كتير جداً. حاول تاني بعد شوية.",
+  rate_limited: "محاولات كتير جداً. حاول تاني بعد 5 دقايق.",
+  network:
+    "تعذّر الوصول لسيرفر قاعدة البيانات (Supabase) — الباسورد سليم، المشكلة في الاتصال. جرّب تاني بعد لحظات.",
+  server_config:
+    "إعدادات الاتصال بقاعدة البيانات ناقصة على السيرفر. تأكد من متغيّرات البيئة NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
+  server_error: "حصل خطأ في السيرفر أثناء تسجيل الدخول. جرّب تاني.",
 };
 
 export function LoginForm() {
@@ -60,6 +65,11 @@ export function LoginForm() {
           className="rounded-none border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
         >
           {ERRORS[state.error] ?? "حدث خطأ غير متوقع."}
+          {state.detail && (
+            <span className="mt-1 block font-mono text-[10px] opacity-70" dir="ltr">
+              {state.detail}
+            </span>
+          )}
         </p>
       )}
 

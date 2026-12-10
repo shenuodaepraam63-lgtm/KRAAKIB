@@ -118,3 +118,23 @@ npm run start   # serve production build
 When Supabase is unreachable (e.g. offline sandbox preview), the storefront
 falls back to a local mirror of the seeded catalog (`src/lib/fallback-data.ts`)
 so pages still render. Admin writes always require a live database.
+
+## تشخيص مشاكل الدخول للوحة الإدارة
+
+لو ظهرت رسالة «بيانات الدخول غير صحيحة» وهي فعلاً صح:
+
+1. **الأغلب أن السيرفر مش قادر يوصل Supabase** — الرسالة بقت بتفرّق بين الحالتين.
+   لو ظهر «تعذّر الوصول لسيرفر قاعدة البيانات» فالباسورد سليم والمشكلة في الشبكة،
+   والسطر الصغير تحت الرسالة بيوضح السبب (`fetch failed`, `ENOTFOUND`, …).
+2. تأكد إن `NEXT_PUBLIC_SUPABASE_URL` على Vercel هو رابط المشروع نفسه
+   (`https://jxvdxzlytxfsojsitqde.supabase.co`) مش رابط الموقع، وإن
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` موجود، وبعدها اعمل **Redeploy**
+   (متغيّرات `NEXT_PUBLIC_*` بتتقرأ وقت البناء).
+3. في Supabase → Authentication → Users تأكد إن الحساب `raheel@login.kraakib.app`
+   مش محظور ومؤكد الإيميل.
+
+### تغيير باسورد الأدمن بأمان
+استخدم الـ endpoint `/api/admin/auth/password` (متاح بعد الدخول)، أو من
+Supabase Dashboard → Authentication → Users → Reset password.
+عمود `auth.users.encrypted_password` مش بيتمس مباشرة لأن الهاشات القديمة
+بتفضل صالحة والـ GoTrue بيعمل cache.
