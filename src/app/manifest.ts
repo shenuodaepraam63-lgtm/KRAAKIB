@@ -2,15 +2,24 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "KRAAKIB — Handmade with love",
+    name: "KRAAKIB — كراكيب",
     short_name: "KRAAKIB",
-    description: "منتجات يدوية بحب — كراكيب",
+    description: "قطع يدوية مصرية — ديكور وهدايا وقطع صغيرة معمولة بحب.",
     start_url: "/ar",
     display: "standalone",
-    background_color: "#FFF0CC",
-    theme_color: "#00343C",
+    background_color: "#f8f5ef",
+    theme_color: "#12292d",
+    lang: "ar",
+    dir: "rtl",
     icons: [
-      { src: "/images/mascot.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      {
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ],
   };
 }
