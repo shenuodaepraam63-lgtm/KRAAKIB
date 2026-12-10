@@ -143,7 +143,7 @@ export function SiteHeader({ locale, announcement, categories }: HeaderProps) {
           </div>
 
           <Link
-            href={`/${locale}`}
+            href="/"
             aria-label="KRAAKIB — home"
             className="flex flex-col items-center"
           >
