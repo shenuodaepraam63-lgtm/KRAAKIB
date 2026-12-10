@@ -85,12 +85,18 @@ Tables: `products`, `categories`, `product_images`, `site_settings`, `banners`,
 
 Owner account:
 
-- username: `raheel`
+- email: `kraakib033@gmail.com` (a real Supabase Auth user)
 - password: **never committed.** The owner sets it in Supabase
   (Authentication → Users → Reset password) or from `/admin/security`.
   This repository is public, so no credential may live in the docs.
+- `public.admin_profiles` row with `role = 'owner'` — being a Supabase user is
+  not enough on its own; the profile row is what grants admin access.
 
-Login is username-based; the app maps it to `<username>@login.kraakib.app`.
+Login takes email + password. Verification is done by
+`public.verify_admin_credentials()` (bcrypt in Postgres), which joins
+`auth.users` to `admin_profiles`, so it only ever returns a real admin. The
+session is a signed `HttpOnly` cookie (`ADMIN_SESSION_SECRET`), so `/admin`
+keeps working even when Supabase Auth is unavailable.
 
 ## WhatsApp checkout flow
 
@@ -132,7 +138,7 @@ so pages still render. Admin writes always require a live database.
    (`https://jxvdxzlytxfsojsitqde.supabase.co`) مش رابط الموقع، وإن
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` موجود، وبعدها اعمل **Redeploy**
    (متغيّرات `NEXT_PUBLIC_*` بتتقرأ وقت البناء).
-3. في Supabase → Authentication → Users تأكد إن الحساب `raheel@login.kraakib.app`
+3. في Supabase → Authentication → Users تأكد إن الحساب `kraakib033@gmail.com`
    مش محظور ومؤكد الإيميل.
 
 ### تغيير باسورد الأدمن بأمان

@@ -11,53 +11,30 @@ import {
   setFallbackSession,
   verifyAdminPassword,
 } from "@/server/auth/password-fallback";
-import { ADMIN_USERNAME_PATTERN, usernameToEmail } from "./constants";
 
 const loginSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(ADMIN_USERNAME_PATTERN, "invalid_username"),
+  email: z.string().trim().toLowerCase().email(),
   password: z.string().min(6).max(128),
 });
 
 export type LoginState = { error?: string; detail?: string };
 
-/** GoTrue error codes that mean "the credentials are wrong". */
-const BAD_CREDENTIALS_CODES = new Set([
-  "invalid_credentials",
-  "invalid_grant",
-  "invalid_login_credentials",
-]);
-
-function isNetworkFailure(
-  error: { name?: string; status?: number; message?: string } | null
-) {
-  if (!error) return false;
-  if (error.name === "AuthRetryableFetchError") return true;
-  if (error.status === 0) return true;
-  return /fetch failed|failed to fetch|network|ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN/i.test(
-    error.message ?? ""
-  );
-}
-
 /**
- * Two layers: per-username (one account being hammered) and per-IP (credential
- * stuffing across usernames). 8 tries / 5 minutes.
+ * Two layers: per-account (one address being hammered) and per-IP (credential
+ * stuffing across addresses). 8 tries / 5 minutes per account.
  */
-function tooManyAttempts(username: string, ip: string) {
-  const byUser = rateLimit(`login:user:${username}`, 8, 5 * 60_000);
+function tooManyAttempts(email: string, ip: string) {
+  const byAccount = rateLimit(`login:acct:${email}`, 8, 5 * 60_000);
   const byIp = rateLimit(`login:ip:${ip}`, 20, 5 * 60_000);
-  return !byUser.ok || !byIp.ok;
+  return !byAccount.ok || !byIp.ok;
 }
 
-async function auditFallbackLogin(userId: string, username: string, reason: string) {
+async function auditBypassLogin(userId: string, email: string, reason: string) {
   try {
     const supabase = createAdminClient();
     await supabase.from("auth_fallback_log").insert({
       user_id: userId,
-      username,
+      username: email,
       reason: reason.slice(0, 300),
     });
   } catch {
@@ -70,7 +47,7 @@ export async function signInAdmin(
   formData: FormData
 ): Promise<LoginState> {
   const parsed = loginSchema.safeParse({
-    username: formData.get("username"),
+    email: formData.get("email"),
     password: formData.get("password"),
   });
 
@@ -82,40 +59,43 @@ export async function signInAdmin(
     headerList.get("x-real-ip") ||
     "unknown";
 
-  if (tooManyAttempts(parsed.data.username, ip)) return { error: "rate_limited" };
+  if (tooManyAttempts(parsed.data.email, ip)) return { error: "rate_limited" };
 
-  // 1) Verify the password against auth.users bcrypt directly. This is the
-  //    authoritative check and keeps working while GoTrue is down.
-  const check = await verifyAdminPassword(parsed.data.username, parsed.data.password);
+  // Authoritative check: bcrypt against auth.users, joined to admin_profiles so
+  // only real admins pass. Pulses no GoTrue admin endpoint, which is what keeps
+  // breaking (`Database error finding users`).
+  const check = await verifyAdminPassword(parsed.data.email, parsed.data.password);
 
   if (check.status === "rejected") return { error: "invalid_credentials" };
 
-  if (check.status === "verified") {
-    const signedCookie = await setFallbackSession(check.userId, check.email);
-    if (!signedCookie) {
-      return {
-        error: "missing_session_secret",
-        detail: "ADMIN_SESSION_SECRET must be at least 32 characters",
-      };
-    }
-
-    // 2) Best effort: also obtain a GoTrue session so Supabase-backed admin
-    //    features keep their RLS identity. Failure here is not fatal.
-    try {
-      const supabase = await createServerSupabaseClient();
-      await supabase.auth.signInWithPassword({
-        email: usernameToEmail(parsed.data.username),
-        password: parsed.data.password,
-      });
-    } catch {
-      await auditFallbackLogin(check.userId, parsed.data.username, "gotrue-unavailable");
-    }
-
-    redirect("/admin");
+  if (check.status === "unavailable") {
+    return { error: "server_error", detail: check.reason };
   }
 
-  // 3) The offline check itself failed (database unreachable / bad secret).
-  return { error: "server_error", detail: check.reason };
+  const cookieSet = await setFallbackSession(check.userId, check.email);
+  if (!cookieSet) {
+    return {
+      error: "missing_session_secret",
+      detail: "ADMIN_SESSION_SECRET must be at least 32 characters",
+    };
+  }
+
+  // Best effort: also obtain a GoTrue session so Supabase-backed admin features
+  // keep their RLS identity. A failure here is not fatal.
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+    if (error) {
+      await auditBypassLogin(check.userId, parsed.data.email, error.message);
+    }
+  } catch (e) {
+    await auditBypassLogin(check.userId, parsed.data.email, (e as Error).message);
+  }
+
+  redirect("/admin");
 }
 
 export async function signOutAdmin() {
