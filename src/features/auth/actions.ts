@@ -12,6 +12,7 @@ import {
   verifyAdminPassword,
 } from "@/server/auth/password-fallback";
 import { checkLockout, recordAttempt } from "@/server/auth/lockout";
+import { reportError } from "@/server/errors";
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -77,6 +78,13 @@ export async function signInAdmin(
   }
 
   if (check.status === "unavailable") {
+    // Our problem, not the owner's: log it for the error inbox.
+    await reportError({
+      code: "DATABASE_DOWN",
+      error: new Error(String(check.reason ?? "admin credential check unavailable")),
+      status: 503,
+      context: { route: "/admin/login", method: "POST" },
+    });
     return { error: "server_error" };
   }
 
@@ -84,6 +92,12 @@ export async function signInAdmin(
 
   const cookieSet = await setFallbackSession(check.userId, check.email);
   if (!cookieSet) {
+    await reportError({
+      code: "SERVER_ERROR",
+      error: new Error("ADMIN_SESSION_SECRET missing or shorter than 32 chars"),
+      status: 500,
+      context: { route: "/admin/login", method: "POST" },
+    });
     return { error: "missing_session_secret" };
   }
 

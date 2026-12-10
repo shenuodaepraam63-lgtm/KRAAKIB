@@ -259,5 +259,16 @@
   "empty": {
     "cartMascot": "The little bear is waiting",
     "cartMascotBody": "Your cart is empty… let's pick something cute together."
+  },
+  "errorPage": {
+    "title": "Something broke on our side",
+    "body": "That one is on us — the Karakeeb team has been notified. Please try again in a moment, or message us on WhatsApp.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "That link may be old, or the piece has moved. Let's find something else.",
+    "cta": "Browse the shop"
   }
 }

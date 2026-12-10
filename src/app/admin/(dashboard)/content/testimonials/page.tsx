@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/admin/page-header";
+import { DataWarning } from "@/components/admin/data-warning";
 import { TestimonialsManager } from "@/components/admin/testimonials-manager";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import type { Testimonial } from "@/types/db";
@@ -19,12 +20,11 @@ export default async function AdminTestimonialsPage() {
 
   return (
     <div>
-      <PageHeader title="آراء العملاء" description="الآراء اللي بتظهر في الصفحة الرئيسية." />
-      {error && (
-        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          تعذّر الاتصال بقاعدة البيانات: {error}
-        </p>
-      )}
+      <PageHeader
+        title="آراء العملاء"
+        description="الآراء اللي بتظهر في الصفحة الرئيسية."
+      />
+      {error && <DataWarning what="آراء العملاء" detail={error} />}
       <TestimonialsManager testimonials={testimonials} />
     </div>
   );

@@ -24,7 +24,7 @@ export async function PATCH(
     if (error) throw new Error(error.message);
     await revalidateSite();
     return jsonOk({ id });
-  });
+  }, { route: "/api/admin/categories/[id]", request });
 }
 
 export async function DELETE(
@@ -40,5 +40,5 @@ export async function DELETE(
     if (error) throw new Error(error.message);
     await revalidateSite();
     return jsonOk({ id });
-  });
+  }, { route: "/api/admin/categories/[id]", request: _request });
 }

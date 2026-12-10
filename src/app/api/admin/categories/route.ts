@@ -14,7 +14,7 @@ export async function GET() {
     if (error) throw new Error(error.message);
     await revalidateSite();
     return jsonOk({ items: data ?? [] });
-  });
+  }, { route: "/api/admin/categories" });
 }
 
 export async function POST(request: Request) {
@@ -30,5 +30,5 @@ export async function POST(request: Request) {
     if (error) throw new Error(error.message);
     await revalidateSite();
     return jsonOk({ id: data.id }, { status: 201 });
-  });
+  }, { route: "/api/admin/categories", request });
 }

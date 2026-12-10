@@ -7,17 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+/**
+ * Only the owner ever sees this screen, so we can be specific when the cause
+ * is something she can fix (wrong password, a missing server variable).
+ */
 const ERRORS: Record<string, string> = {
-  invalid_credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  invalid_credentials: "الإيميل أو كلمة المرور مش مظبوطين — راجعي الحرف الكبير والصغير.",
   not_authorized: "الحساب ده مش مصرّح له بالدخول للوحة الإدارة.",
-  rate_limited: "محاولات كتير جداً. حاول تاني بعد 5 دقايق.",
+  rate_limited: "محاولات كتير جداً — استني 5 دقايق وجرّبي تاني.",
   network:
-    "تعذّر الوصول لقاعدة البيانات (Supabase) — المشكلة في الاتصال مش في بياناتك. جرّب تاني بعد لحظات.",
+    "معرفناش نوصل لقاعدة البيانات — المشكلة في الاتصال مش في بياناتك. جرّبي بعد لحظات.",
   server_config:
-    "إعدادات الاتصال بقاعدة البيانات ناقصة على السيرفر. تأكد من متغيّرات البيئة NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
-  server_error: "حصل خطأ في السيرفر أثناء تسجيل الدخول. جرّب تاني.",
+    "إعدادات الاتصال بقاعدة البيانات ناقصة على السيرفر (NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).",
+  server_error:
+    "خدمة الدخول وقعت دلوقتي — الخطأ اتسجل في «مشاكل الموقع» وهنصلحه. جرّبي بعد دقايق.",
   missing_session_secret:
-    "المتغيّر ADMIN_SESSION_SECRET ناقص على السيرفر — لازم يكون 32 حرف على الأقل.",
+    "المتغيّر ADMIN_SESSION_SECRET ناقص أو أقصر من 32 حرف على السيرفر.",
 };
 
 export function LoginForm() {

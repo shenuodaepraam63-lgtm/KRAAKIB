@@ -50,7 +50,7 @@ export async function PATCH(
     await revalidateSite();
 
     return jsonOk({ id });
-  });
+  }, { route: "/api/admin/products/[id]", request });
 }
 
 export async function DELETE(
@@ -67,5 +67,5 @@ export async function DELETE(
     if (error) throw new Error(error.message);
     await revalidateSite();
     return jsonOk({ id });
-  });
+  }, { route: "/api/admin/products/[id]", request: _request });
 }

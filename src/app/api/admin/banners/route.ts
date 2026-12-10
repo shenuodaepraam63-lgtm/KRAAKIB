@@ -12,7 +12,7 @@ export async function GET() {
       .order("sort_order");
     if (error) throw new Error(error.message);
     return jsonOk({ items: data ?? [] });
-  });
+  }, { route: "/api/admin/banners" });
 }
 
 export async function POST(request: Request) {
@@ -27,5 +27,5 @@ export async function POST(request: Request) {
       .single();
     if (error) throw new Error(error.message);
     return jsonOk({ id: data.id }, { status: 201 });
-  });
+  }, { route: "/api/admin/banners", request });
 }

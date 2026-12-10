@@ -84,5 +84,5 @@ export async function POST(request: Request) {
 
     const { data } = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path);
     return jsonOk({ url: data.publicUrl, path }, { status: 201 });
-  });
+  }, { route: "/api/admin/upload", request });
 }

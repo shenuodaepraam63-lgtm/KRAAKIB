@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Pencil, Trash2, Loader2, Save, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
-import { describeApiError } from "@/lib/api-error";
+import { readApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -84,11 +84,8 @@ function toForm(b: Banner): Form {
 }
 
 async function failMessage(res: Response, fallback = "فشل الحفظ") {
-  const data = (await res.json().catch(() => ({}))) as {
-    error?: string;
-    details?: unknown;
-  };
-  return describeApiError(data.error, data.details) || fallback;
+  const message = await readApiError(res);
+  return message || fallback;
 }
 
 export function BannersManager({ banners }: { banners: Banner[] }) {

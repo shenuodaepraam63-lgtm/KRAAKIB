@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Loader2, Save, Upload, Link2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
-import { describeApiError } from "@/lib/api-error";
+import { readApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,11 +17,8 @@ import type { SiteSetting } from "@/types/db";
 type Values = Record<string, { ar: string; en: string }>;
 
 async function failMessage(res: Response, fallback = "فشل الحفظ") {
-  const data = (await res.json().catch(() => ({}))) as {
-    error?: string;
-    details?: unknown;
-  };
-  return describeApiError(data.error, data.details) || fallback;
+  const message = await readApiError(res);
+  return message || fallback;
 }
 
 export function ContentEditor({ settings }: { settings: SiteSetting[] }) {

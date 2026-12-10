@@ -13,7 +13,7 @@ export async function GET() {
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return jsonOk({ items: data ?? [] });
-  });
+  }, { route: "/api/admin/products" });
 }
 
 export async function POST(request: Request) {
@@ -48,5 +48,5 @@ export async function POST(request: Request) {
 
     await revalidateSite();
     return jsonOk({ id: data.id }, { status: 201 });
-  });
+  }, { route: "/api/admin/products", request });
 }

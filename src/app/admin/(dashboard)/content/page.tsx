@@ -41,16 +41,16 @@ export default function AdminContentPage() {
           <Link
             key={href}
             href={href}
-            className="group flex flex-col gap-3 rounded-xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-soft"
+            className="group border-line hover:shadow-soft flex flex-col gap-3 rounded-xl border bg-white p-5 transition hover:-translate-y-0.5"
           >
-            <span className="bg-turquoise-soft flex size-10 items-center justify-center rounded-xl text-ink">
+            <span className="bg-turquoise-soft text-ink flex size-10 items-center justify-center rounded-xl">
               <Icon className="size-5" />
             </span>
             <div>
-              <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
-              <p className="mt-1 text-[12px] leading-relaxed text-muted">{body}</p>
+              <h2 className="text-ink text-[15px] font-semibold">{title}</h2>
+              <p className="text-muted mt-1 text-[12px] leading-relaxed">{body}</p>
             </div>
-            <span className="mt-auto text-[11px] font-semibold uppercase tracking-widest text-teddy group-hover:underline">
+            <span className="text-teddy mt-auto text-[11px] font-semibold tracking-widest uppercase group-hover:underline">
               افتح
             </span>
           </Link>

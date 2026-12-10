@@ -22,7 +22,7 @@ export async function PATCH(
     const { error } = await supabase.from("testimonials").update(input).eq("id", id);
     if (error) throw new Error(error.message);
     return jsonOk({ id });
-  });
+  }, { route: "/api/admin/testimonials/[id]", request });
 }
 
 export async function DELETE(
@@ -37,5 +37,5 @@ export async function DELETE(
     const { error } = await supabase.from("testimonials").delete().eq("id", id);
     if (error) throw new Error(error.message);
     return jsonOk({ id });
-  });
+  }, { route: "/api/admin/testimonials/[id]", request: _request });
 }

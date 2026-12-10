@@ -10,7 +10,7 @@ export async function GET() {
     const { data, error } = await supabase.from("site_settings").select("*").order("key");
     if (error) throw new Error(error.message);
     return jsonOk({ items: data ?? [] });
-  });
+  }, { route: "/api/admin/settings" });
 }
 
 export async function PUT(request: Request) {
@@ -30,5 +30,5 @@ export async function PUT(request: Request) {
     if (error) throw new Error(error.message);
     await revalidateSite();
     return jsonOk({ updated: values.length });
-  });
+  }, { route: "/api/admin/settings", request });
 }

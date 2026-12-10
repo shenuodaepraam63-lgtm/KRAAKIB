@@ -18,6 +18,7 @@ import {
   FolderOpen,
   ShieldCheck,
   Eye,
+  AlertTriangle,
 } from "lucide-react";
 import { signOutAdmin } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ const NAV = [
     Icon: MessageSquareQuote,
   },
   { href: "/admin/content/media", label: "مكتبة الصور", Icon: FolderOpen },
+  { href: "/admin/errors", label: "مشاكل الموقع", Icon: AlertTriangle },
   { href: "/admin/visits", label: "الزيارات", Icon: Eye },
   { href: "/admin/settings", label: "الإعدادات", Icon: Settings },
   { href: "/admin/security", label: "الأمان", Icon: ShieldCheck },

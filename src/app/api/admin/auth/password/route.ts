@@ -37,5 +37,5 @@ export async function PUT(request: Request) {
     if (error) throw new Error(error.message);
 
     return jsonOk({ updated: true, email: session.email });
-  });
+  }, { route: "/api/admin/auth/password", request });
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
-import { describeApiError } from "@/lib/api-error";
+import { readApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -77,11 +77,8 @@ const GROUPS: { title: string; fields: Field[] }[] = [
 ];
 
 async function failMessage(res: Response, fallback = "فشل الحفظ") {
-  const data = (await res.json().catch(() => ({}))) as {
-    error?: string;
-    details?: unknown;
-  };
-  return describeApiError(data.error, data.details) || fallback;
+  const message = await readApiError(res);
+  return message || fallback;
 }
 
 export function SettingsManager({ settings }: { settings: SiteSetting[] }) {

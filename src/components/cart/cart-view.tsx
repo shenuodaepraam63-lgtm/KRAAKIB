@@ -23,6 +23,7 @@ import { useCartStore, selectSubtotal } from "@/stores/cart";
 import { useCartReady } from "@/stores/cart-hydration";
 import { cartLineKey } from "@/lib/cart-item";
 import { requestCheckout } from "@/lib/checkout-client";
+import { MESSAGES } from "@/lib/messages";
 import { formatPrice } from "@/lib/utils";
 import type { Locale } from "@/types/db";
 
@@ -76,14 +77,13 @@ export function CartView({
         duration: 8000,
       });
     } catch (error) {
-      const message = (error as Error).message;
-      toast.error(
-        message === "UNAVAILABLE"
-          ? isAr
-            ? "القطع اللي في سلتك مش متوفرة دلوقتي."
-            : "The pieces in your cart are unavailable."
-          : tch("error")
-      );
+      // requestCheckout always throws with a sentence already written for the
+      // visitor (see lib/messages.ts) — never a raw status code.
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : MESSAGES.SERVER_ERROR[locale];
+      toast.error(message, { duration: 9000 });
     } finally {
       setLoading(false);
     }
