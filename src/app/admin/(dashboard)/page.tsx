@@ -11,8 +11,11 @@ import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { getAdminSession } from "@/server/auth";
 import { getAdminStats } from "@/server/services/admin-stats";
+import { WHATSAPP_SOURCE_LABELS as SOURCE_LABELS } from "@/lib/whatsapp-sources";
 
 export const dynamic = "force-dynamic";
+
+const NUMBER = new Intl.NumberFormat("ar-EG");
 
 export default async function AdminOverviewPage() {
   const [session, stats] = await Promise.all([getAdminSession(), getAdminStats()]);
@@ -43,14 +46,15 @@ export default async function AdminOverviewPage() {
       tone: "bg-lavender/25",
     },
     {
-      label: "نقرات واتساب (30 يوم)",
-      value: stats.clicks30d,
+      label: "نقرات واتساب (النهاردة)",
+      value: stats.clicksToday,
       Icon: MessageCircle,
       tone: "bg-cream",
     },
   ];
 
   const max = Math.max(1, ...stats.clicksWeek.map((d) => d.count));
+  const totalWeek = stats.clicksWeek.reduce((sum, d) => sum + d.count, 0);
 
   return (
     <div>
@@ -86,9 +90,25 @@ export default async function AdminOverviewPage() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="border-line rounded-none border bg-white p-5">
-          <h2 className="text-ink text-lg">نقرات واتساب — آخر ٧ أيام</h2>
-          {stats.clicksWeek.length === 0 ? (
-            <p className="text-muted mt-6 text-sm">لا توجد بيانات بعد.</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-ink text-lg">نقرات واتساب — آخر ٧ أيام</h2>
+            <span className="text-muted text-[11px]">
+              {NUMBER.format(stats.clicks30d)} نقرة في 30 يوم
+            </span>
+          </div>
+          {!stats.live ? (
+            <p className="text-muted mt-6 text-sm leading-relaxed">
+              مش قادرين نقرا النقرات دلوقتي — الأرقام دي مش حقيقية، متعتمديش عليها.
+            </p>
+          ) : totalWeek === 0 ? (
+            <div className="border-line bg-cream/50 mt-4 rounded-xl border border-dashed p-4">
+              <p className="text-ink text-sm font-medium">مفيش نقرات مسجّلة الأسبوع ده.</p>
+              <p className="text-muted mt-1 text-[12px] leading-relaxed">
+                العدّاد بقى بيتسجل من كل مكان فيه زرار واتساب: الزرار العايم، الفوتر، وصفحة
+                المنتج، والسلة، وصفحة «اتصلي بنا». جرّبي تدوسي على أي واحد منهم من الموقع
+                وهتلاقي الرقم اتحرك هنا فورًا.
+              </p>
+            </div>
           ) : (
             <div className="mt-6 flex h-40 items-end gap-2">
               {stats.clicksWeek.map((d) => (
@@ -101,6 +121,19 @@ export default async function AdminOverviewPage() {
                   <span className="text-muted text-[9px]">{d.day.slice(5)}</span>
                 </div>
               ))}
+            </div>
+          )}
+          {totalWeek > 0 && stats.bySource.length > 0 && (
+            <div className="border-line mt-4 border-t pt-4">
+              <p className="text-muted mb-2 text-[11px] font-semibold">جايين منين</p>
+              <ul className="space-y-1">
+                {stats.bySource.slice(0, 6).map(({ source, count }) => (
+                  <li key={source} className="flex justify-between gap-3 text-[12px]">
+                    <span className="text-muted">{SOURCE_LABELS[source] ?? source}</span>
+                    <span className="text-ink font-bold">{NUMBER.format(count)}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>

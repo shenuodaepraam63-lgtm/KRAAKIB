@@ -7,6 +7,7 @@ import { ProductGallery } from "@/components/storefront/product-gallery";
 import { AddToCartForm } from "@/components/storefront/add-to-cart";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
 import { ProductCard } from "@/components/storefront/product-card";
+import { WhatsappLink } from "@/components/storefront/whatsapp-link";
 import {
   getProducts,
   getProductBySlug,
@@ -192,19 +193,19 @@ export default async function ProductPage({
 
           <div className="mt-5 flex items-center justify-between">
             <FavoriteButton productId={product.id} withLabel />
-            <a
-              href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
+            <WhatsappLink
+              number={whatsapp}
+              source="product"
+              message={
                 isAr
                   ? `مرحباً كراكيب! عايزة أسأل عن ${product.name_ar} (${product.id.slice(0, 8)})`
                   : `Hi Karakeeb! I'd like to ask about ${product.name_en} (${product.id.slice(0, 8)})`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              }
               className="text-ink-soft hover:text-ink inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.16em] uppercase transition"
             >
               <MessageCircle className="size-4" strokeWidth={1.5} />
               {t("buyOnWhatsApp")}
-            </a>
+            </WhatsappLink>
           </div>
 
           {/* accordions */}

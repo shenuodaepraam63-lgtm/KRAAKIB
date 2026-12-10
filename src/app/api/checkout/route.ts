@@ -1,30 +1,10 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
-import { createPublicClient } from "@/server/integrations/supabase/public";
-import { canUseLiveData, withTimeout } from "@/server/services/fallback";
+import { recordWhatsappClick } from "@/server/services/whatsapp";
 import { checkoutSchema } from "@/server/validators/checkout";
 import { prepareCheckout } from "@/server/services/checkout";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { ApiError, handleRoute, parseBody } from "@/server/api-helpers";
 import { MESSAGES } from "@/lib/messages";
-
-async function logClick(itemCount: number, subtotal: number, locale: string) {
-  if (!canUseLiveData()) return;
-  try {
-    const client = process.env.SUPABASE_SECRET_KEY
-      ? createAdminClient()
-      : createPublicClient();
-    await withTimeout(
-      client
-        .from("whatsapp_clicks")
-        .insert({ item_count: itemCount, subtotal, locale })
-        .then((res) => res),
-      2500
-    );
-  } catch {
-    // analytics must never block checkout
-  }
-}
 
 export async function POST(request: Request) {
   return handleRoute(
@@ -56,8 +36,19 @@ export async function POST(request: Request) {
         );
       }
 
+      // The cart hand-off is the most valuable click to know about: someone who
+      // built a bag and actually went to message. Recorded here, on the server,
+      // so popup blockers cannot lose it.
       const itemCount = payload.items.reduce((s, i) => s + i.quantity, 0);
-      await logClick(itemCount, result.subtotal, payload.locale);
+      await recordWhatsappClick(
+        {
+          source: "cart",
+          itemCount,
+          subtotal: result.subtotal,
+          locale: payload.locale,
+        },
+        request.headers.get("user-agent")
+      );
 
       return NextResponse.json({
         url: result.url,

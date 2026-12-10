@@ -2,6 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { MessageCircle, Truck } from "lucide-react";
+import { reportWhatsappClick } from "@/lib/whatsapp-click";
 
 export function WhatsAppFab({ number, label }: { number: string; label: string }) {
   const locale = useLocale();
@@ -16,6 +17,7 @@ export function WhatsAppFab({ number, label }: { number: string; label: string }
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
+      onClick={() => reportWhatsappClick("fab")}
       className="group fixed end-4 bottom-4 z-30 flex items-center gap-0 rounded-full bg-[#25d366] px-3.5 py-3.5 text-white shadow-[0_14px_34px_-12px_rgba(37,211,102,0.75)] transition-all duration-300 hover:gap-2.5 hover:bg-[#1fbe5b] hover:pe-5 sm:end-6 sm:bottom-6"
     >
       <MessageCircle className="size-5 shrink-0" strokeWidth={1.8} />
