@@ -114,8 +114,8 @@ export function SettingsManager({ settings }: { settings: SiteSetting[] }) {
       if (!res.ok) throw new Error(await failMessage(res));
       toast.success("تم حفظ الإعدادات");
       router.refresh();
-    } catch {
-      toast.error("فشل الحفظ — تحقق من إعدادات Supabase");
+    } catch (error) {
+      toast.error((error as Error).message);
     } finally {
       setSaving(false);
     }
