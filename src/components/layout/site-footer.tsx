@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { settingValue } from "@/server/services/settings";
 import { txt } from "@/lib/content";
 import type { SettingsMap } from "@/types/db";
+import { WhatsappLink } from "@/components/storefront/whatsapp-link";
 
 export async function SiteFooter({
   locale,
@@ -57,19 +58,37 @@ export async function SiteFooter({
             {t("about")}
           </p>
           <div className="mt-6 flex gap-2">
-            {socials.map(({ href, label, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                title={label}
-                className="border-line-strong text-ink-soft hover:text-cream hover:shadow-soft inline-flex size-10 items-center justify-center border transition hover:-translate-y-0.5 hover:border-teal-900 hover:bg-teal-900"
-              >
-                <Icon className="size-[17px]" strokeWidth={1.7} />
-              </a>
-            ))}
+            {socials.map(({ href, label, Icon }) => {
+              const iconClass =
+                "border-line-strong text-ink-soft hover:text-cream hover:shadow-soft inline-flex size-10 items-center justify-center border transition hover:-translate-y-0.5 hover:border-teal-900 hover:bg-teal-900";
+              // WhatsApp is the one channel worth counting, so it is tracked.
+              if (label === "WhatsApp") {
+                return (
+                  <WhatsappLink
+                    key={label}
+                    number={whatsapp}
+                    source="footer"
+                    ariaLabel={label}
+                    className={iconClass}
+                  >
+                    <Icon className="size-[17px]" strokeWidth={1.7} />
+                  </WhatsappLink>
+                );
+              }
+              return (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className={iconClass}
+                >
+                  <Icon className="size-[17px]" strokeWidth={1.7} />
+                </a>
+              );
+            })}
           </div>
         </div>
 
@@ -123,15 +142,14 @@ export async function SiteFooter({
 
         <div>
           <h3 className="eyebrow mb-4">{t("follow")}</h3>
-          <a
-            href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
-            target="_blank"
-            rel="noopener noreferrer"
+          <WhatsappLink
+            number={whatsapp}
+            source="footer"
             className="link-underline text-ink inline-flex items-center gap-1.5 text-[13px] font-semibold"
             dir="ltr"
           >
             <MessageCircle className="size-3.5 text-[#25d366]" />+{whatsapp}
-          </a>
+          </WhatsappLink>
           <p className="text-ink-soft mt-2 text-[13px]">
             {settingValue(settings, "contact_email", locale)}
           </p>

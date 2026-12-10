@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
+import { WhatsappLink } from "@/components/storefront/whatsapp-link";
 import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/storefront/reveal";
 import { getSettings, settingValue } from "@/server/services/settings";
@@ -118,13 +119,9 @@ export default async function AboutPage({
               {t("ownerBody")}
             </p>
             <Button asChild className="mt-6">
-              <a
-                href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <WhatsappLink number={whatsapp} source="about">
                 {tc("contact")}
-              </a>
+              </WhatsappLink>
             </Button>
           </Reveal>
         </div>

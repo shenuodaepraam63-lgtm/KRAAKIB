@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/storefront/reveal";
 import { getSettings, settingValue } from "@/server/services/settings";
 import { txt } from "@/lib/content";
+import { WhatsappLink } from "@/components/storefront/whatsapp-link";
 
 export async function generateMetadata({
   params,
@@ -44,6 +45,7 @@ export default async function ContactPage({
       href: `https://wa.me/${whatsapp.replace(/\D/g, "")}`,
       value: `+${whatsapp}`,
       cta: t("startChat"),
+      source: "contact" as const,
     },
     {
       Icon: Instagram,
@@ -82,14 +84,11 @@ export default async function ContactPage({
       </div>
 
       <div className="shell border-line bg-line grid gap-px border-y sm:grid-cols-2">
-        {channels.map(({ Icon, title, body, href, value, cta }, i) => (
-          <Reveal key={title} delay={i * 0.05}>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group bg-paper flex h-full items-start gap-4 p-6 transition hover:bg-white md:p-8"
-            >
+        {channels.map(({ Icon, title, body, href, value, cta, source }, i) => {
+          const cardClass =
+            "group bg-paper flex h-full items-start gap-4 p-6 transition hover:bg-white md:p-8";
+          const inner = (
+            <>
               <Icon className="text-teddy mt-0.5 size-5 shrink-0" strokeWidth={1.4} />
               <div className="min-w-0">
                 <h2 className="text-ink text-[15px] font-medium">{title}</h2>
@@ -101,9 +100,27 @@ export default async function ContactPage({
                   {cta}
                 </span>
               </div>
-            </a>
-          </Reveal>
-        ))}
+            </>
+          );
+          return (
+            <Reveal key={title} delay={i * 0.05}>
+              {source === "contact" ? (
+                <WhatsappLink number={whatsapp} source="contact" className={cardClass}>
+                  {inner}
+                </WhatsappLink>
+              ) : (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cardClass}
+                >
+                  {inner}
+                </a>
+              )}
+            </Reveal>
+          );
+        })}
       </div>
 
       <div className="shell border-line bg-line grid gap-px border-b py-0 md:grid-cols-3">
@@ -143,14 +160,10 @@ export default async function ContactPage({
           <h2 className="display-md text-cream">{t("ctaTitle")}</h2>
           <p className="text-cream/65 mt-2 text-[13px]">{t("ctaBody")}</p>
           <Button asChild variant="cream" className="mt-5 w-fit">
-            <a
-              href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <WhatsappLink number={whatsapp} source="contact">
               <MessageCircle className="size-3.5" />
               {t("startChat")}
-            </a>
+            </WhatsappLink>
           </Button>
         </div>
       </div>
