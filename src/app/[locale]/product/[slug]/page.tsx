@@ -17,7 +17,7 @@ import {
   getRelatedProducts,
 } from "@/server/services/catalog";
 import { getSettings, settingValue } from "@/server/services/settings";
-import { AVAILABILITY_LABELS, PRODUCT_TYPE_LABELS } from "@/lib/constants";
+import { availabilityOf, PRODUCT_TYPE_LABELS } from "@/lib/constants";
 import { formatPrice } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -104,7 +104,7 @@ export default async function ProductPage({
   ]);
 
   const isAr = locale === "ar";
-  const availability = AVAILABILITY_LABELS[product.availability];
+  const availability = availabilityOf(product);
   const productType = PRODUCT_TYPE_LABELS[product.product_type];
   const name = isAr ? product.name_ar : product.name_en;
   const description = isAr ? product.description_ar : product.description_en;
@@ -129,10 +129,14 @@ export default async function ProductPage({
       "@type": "Offer",
       priceCurrency: "EGP",
       price: product.price,
+      // Structured data has to agree with the button: an `available` piece
+      // with nothing on the shelf is OutOfStock, not InStock.
       availability:
-        product.availability === "available"
+        availability.key === "available"
           ? "https://schema.org/InStock"
-          : "https://schema.org/PreOrder",
+          : availability.key === "out_of_stock"
+            ? "https://schema.org/OutOfStock"
+            : "https://schema.org/PreOrder",
       url: `${siteUrl}/${locale}/product/${product.slug}`,
     },
   };
