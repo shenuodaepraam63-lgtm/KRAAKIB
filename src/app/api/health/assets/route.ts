@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireDiagnostics } from "@/server/diagnostics";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,13 @@ export const dynamic = "force-dynamic";
  * cannot be used as an open proxy.
  */
 export async function GET(request: Request) {
+  if (!(await requireDiagnostics())) {
+    return NextResponse.json(
+      { error: "NOT_FOUND" },
+      { status: 404, headers: { "cache-control": "no-store" } }
+    );
+  }
+
   const origin = new URL(request.url).origin;
 
   const paths = new Set<string>();
