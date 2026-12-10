@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/server/integrations/supabase/env";
+import { sessionSecretFingerprint } from "@/server/auth/password-fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,9 @@ export async function GET() {
     secret_key_set: Boolean(process.env.SUPABASE_SECRET_KEY),
     site_url: process.env.NEXT_PUBLIC_SITE_URL ?? null,
     admin_emails: (process.env.ADMIN_EMAILS ?? "raheel@login.kraakib.app").split(","),
+    admin_session_secret_set: Boolean(process.env.ADMIN_SESSION_SECRET),
+    admin_session_secret_ok: (process.env.ADMIN_SESSION_SECRET ?? "").length >= 32,
+    admin_session_fingerprint: sessionSecretFingerprint(),
   };
 
   let reachable: boolean | null = null;
@@ -40,7 +44,12 @@ export async function GET() {
 
   return NextResponse.json(
     {
-      ok: Boolean(checks.publishable_key_set && checks.secret_key_set && reachable),
+      ok: Boolean(
+        checks.publishable_key_set &&
+        checks.secret_key_set &&
+        checks.admin_session_secret_ok &&
+        reachable
+      ),
       checks,
       supabase_reachable: reachable,
       reason,

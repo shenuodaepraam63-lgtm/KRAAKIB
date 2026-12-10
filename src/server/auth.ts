@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/server/integrations/supabase/server";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { getFallbackSession } from "@/server/auth/password-fallback";
 
 export interface AdminSession {
   userId: string;
@@ -9,26 +11,67 @@ export interface AdminSession {
   role: "admin" | "owner";
 }
 
-/** Reads the current admin session and verifies the admin_profiles entry. */
+/**
+ * Resolves the admin session from, in order:
+ *  1. the signed HttpOnly admin cookie (works without GoTrue), then
+ *  2. a Supabase session, so existing logins keep working.
+ */
 export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
-  const supabase = await createServerSupabaseClient();
-  const { data: userData } = await supabase.auth.getUser();
-  const user = userData.user;
-  if (!user) return null;
+  // 1) Signed cookie — independent of GoTrue availability.
+  const fallback = await getFallbackSession();
+  if (fallback) {
+    return {
+      userId: fallback.userId,
+      email: fallback.email,
+      role: await resolveRole(fallback.userId),
+    };
+  }
 
-  const { data: profile } = await supabase
-    .from("admin_profiles")
-    .select("id, email, role")
-    .eq("id", user.id)
-    .maybeSingle();
+  // 2) Supabase session.
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { data: userData } = await supabase.auth.getUser();
+    const user = userData.user;
+    if (!user) return null;
 
-  if (!profile) return null;
-  return {
-    userId: profile.id,
-    email: profile.email ?? user.email ?? "",
-    role: (profile.role as "admin" | "owner") ?? "admin",
-  };
+    const { data: profile } = await supabase
+      .from("admin_profiles")
+      .select("id, email, role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!profile) {
+      const allowed = (process.env.ADMIN_EMAILS ?? "raheel@login.kraakib.app")
+        .split(",")
+        .map((value) => value.trim().toLowerCase())
+        .filter(Boolean);
+      if (!allowed.includes((user.email ?? "").toLowerCase())) return null;
+      return { userId: user.id, email: user.email ?? "", role: "admin" };
+    }
+
+    return {
+      userId: profile.id,
+      email: profile.email ?? user.email ?? "",
+      role: (profile.role as "admin" | "owner") ?? "admin",
+    };
+  } catch {
+    return null;
+  }
 });
+
+async function resolveRole(userId: string): Promise<"admin" | "owner"> {
+  try {
+    const supabase = createAdminClient();
+    const { data } = await supabase
+      .from("admin_profiles")
+      .select("role")
+      .eq("id", userId)
+      .maybeSingle();
+    return (data?.role as "admin" | "owner") ?? "owner";
+  } catch {
+    return "owner";
+  }
+}
 
 /** Server-side authorization gate for admin pages and API routes. */
 export async function requireAdmin(): Promise<AdminSession> {

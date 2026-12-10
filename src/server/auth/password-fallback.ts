@@ -1,75 +1,120 @@
 import "server-only";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { ADMIN_LOGIN_DOMAIN } from "@/features/auth/constants";
-import { createClient } from "@supabase/supabase-js";
 
 /**
- * Emergency sign-in path.
+ * Owner sign-in that does not depend on GoTrue.
  *
- * GoTrue can fail with `Database error querying schema` when its own database
- * role loses a privilege (e.g. USAGE on the `extensions` schema, which is where
- * pgcrypto's crypt()/gen_salt() live). That is a Supabase-side fault, but it
- * presents as "wrong password" and locks the owner out of their own store.
+ * GoTrue can return 500 `Database error querying schema` when its own internal
+ * database role/state is wrong. That is Supabase-side, outside our reach, and it
+ * locked the owner out of their own store. Admin authentication is therefore done
+ * here: bcrypt is verified by `public.verify_admin_password()`, and the session is
+ * a signed, HttpOnly cookie that only this server can mint.
  *
- * `public.verify_admin_password()` runs the same bcrypt comparison inside a
- * SECURITY DEFINER function with an explicit search_path, so it keeps working
- * while GoTrue is broken. It is service-role only and returns a single boolean.
+ * Storefront/buyer flows are untouched — there is no customer auth by design.
  */
-export type FallbackResult =
-  | { status: "verified"; userId: string }
-  | { status: "rejected" }
-  | { status: "unavailable" };
 
-const PROJECT_REF = /^https:\/\/([a-z0-9]+)\.supabase\.co$/;
+export const ADMIN_COOKIE = "kraakib_admin";
+const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
 
-/**
- * Mints a Supabase-compatible access token for the admin user.
- *
- * Only possible when SUPABASE_JWT_SECRET is configured. Without it the fallback
- * still verifies the password but reports `unavailable`, and the caller asks the
- * owner to reset the password from the Supabase dashboard instead of pretending
- * the credentials were wrong.
- */
-function signAccessToken(userId: string, email: string): string | null {
-  const secret = process.env.SUPABASE_JWT_SECRET;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!secret || !url) return null;
-
-  const ref = url.replace(/\/$/, "").match(PROJECT_REF)?.[1];
-  if (!ref) return null;
-
-  const header = { alg: "HS256", typ: "JWT" };
-  const now = Math.floor(Date.now() / 1000);
-  const payload = {
-    iss: `https://${ref}.supabase.co/auth/v1`,
-    sub: userId,
-    aud: "authenticated",
-    role: "authenticated",
-    email,
-    iat: now,
-    exp: now + 60 * 60,
-    session_id: crypto.randomUUID(),
-  };
-
-  const b64 = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const body = `${b64(header)}.${b64(payload)}`;
-
-  const signature = require("node:crypto")
-    .createHmac("sha256", secret)
-    .update(body)
-    .digest("base64url");
-
-  return `${body}.${signature}`;
+export interface FallbackSession {
+  userId: string;
+  email: string;
+  expiresAt: number;
 }
 
-/** Verifies the password without touching GoTrue. */
-export async function verifyPasswordOffline(
+function secret(): string | null {
+  const value = process.env.ADMIN_SESSION_SECRET;
+  // A short/absent secret must never silently weaken the signature.
+  return value && value.length >= 32 ? value : null;
+}
+
+function sign(payload: string): string | null {
+  const key = secret();
+  if (!key) return null;
+  return createHmac("sha256", key).update(payload).digest("base64url");
+}
+
+export function createSessionToken(userId: string, email: string): string | null {
+  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
+  const payload = Buffer.from(JSON.stringify({ userId, email, expiresAt })).toString(
+    "base64url"
+  );
+  const signature = sign(payload);
+  if (!signature) return null;
+  return `${payload}.${signature}`;
+}
+
+export function readSessionToken(token: string | undefined): FallbackSession | null {
+  if (!token) return null;
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature) return null;
+
+  const expected = sign(payload);
+  if (!expected) return null;
+
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(payload, "base64url").toString()
+    ) as FallbackSession;
+    if (!parsed.userId || !parsed.expiresAt) return null;
+    if (parsed.expiresAt * 1000 < Date.now()) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+/** Reads the signed admin cookie (server-only). */
+export async function getFallbackSession(): Promise<FallbackSession | null> {
+  const store = await cookies();
+  return readSessionToken(store.get(ADMIN_COOKIE)?.value);
+}
+
+export async function setFallbackSession(
+  userId: string,
+  email: string
+): Promise<boolean> {
+  const token = createSessionToken(userId, email);
+  if (!token) return false;
+  const store = await cookies();
+  store.set(ADMIN_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_TTL_SECONDS,
+  });
+  return true;
+}
+
+export async function clearFallbackSession(): Promise<void> {
+  const store = await cookies();
+  store.delete(ADMIN_COOKIE);
+}
+
+export type VerifyResult =
+  | { status: "verified"; userId: string; email: string }
+  | { status: "rejected" }
+  | { status: "unavailable"; reason: string };
+
+/**
+ * Verifies an admin password directly against `auth.users` bcrypt, then checks
+ * authorization. Never throws.
+ */
+export async function verifyAdminPassword(
   username: string,
   password: string
-): Promise<FallbackResult> {
+): Promise<VerifyResult> {
   const email = `${username.trim().toLowerCase()}@${ADMIN_LOGIN_DOMAIN}`;
 
-  let verified = false;
+  let verified: boolean;
   let userId: string | null = null;
 
   try {
@@ -78,22 +123,21 @@ export async function verifyPasswordOffline(
       p_email: email,
       p_password: password,
     });
-    if (error) return { status: "unavailable" };
+    if (error) return { status: "unavailable", reason: error.message };
     verified = data === true;
 
-    if (verified) {
-      const { data: user } = await supabase.auth.admin.listUsers().then((res) => ({
-        data: res.data?.users.find((u) => u.email?.toLowerCase() === email) ?? null,
-      }));
-      userId = user?.id ?? null;
-    }
-  } catch {
-    return { status: "unavailable" };
+    if (!verified) return { status: "rejected" };
+
+    const { data: list, error: listError } = await supabase.auth.admin.listUsers();
+    if (listError) return { status: "unavailable", reason: listError.message };
+    userId = list?.users.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
+  } catch (e) {
+    return { status: "unavailable", reason: (e as Error).message };
   }
 
-  if (!verified || !userId) return { status: "rejected" };
+  if (!userId) return { status: "rejected" };
 
-  // Confirm the account is still an admin before issuing anything.
+  // Authorization: must be a registered admin (or explicitly allow-listed).
   try {
     const supabase = createAdminClient();
     const { data: profile } = await supabase
@@ -108,25 +152,20 @@ export async function verifyPasswordOffline(
       .filter(Boolean);
 
     if (!profile && !allowed.includes(email)) return { status: "rejected" };
-  } catch {
-    return { status: "unavailable" };
+  } catch (e) {
+    return { status: "unavailable", reason: (e as Error).message };
   }
 
-  const token = signAccessToken(userId, email);
-  if (!token) return { status: "unavailable" };
+  return { status: "verified", userId, email };
+}
 
-  // Hand the token to the SSR client so it writes the same cookies a normal
-  // sign-in would, keeping getAdminSession() unchanged.
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } }
-  );
-  const { error: sessionError } = await supabase.auth.setSession({
-    access_token: token,
-    refresh_token: "",
-  });
-  if (sessionError) return { status: "unavailable" };
+/** Non-secret fingerprint so /api/health can prove the secret is configured. */
+export function sessionSecretFingerprint(): string | null {
+  const key = secret();
+  if (!key) return null;
+  return createHmac("sha256", key).update("fingerprint").digest("hex").slice(0, 8);
+}
 
-  return { status: "verified", userId };
+export function newSessionId(): string {
+  return randomUUID();
 }
