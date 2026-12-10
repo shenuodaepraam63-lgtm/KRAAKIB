@@ -1,9 +1,10 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowUpRight, ArrowRight, Instagram, Plus, Quote } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { Reveal } from "@/components/storefront/reveal";
+import { Reveal, RevealLine, RevealMedia } from "@/components/storefront/reveal";
 import { ProductCard, AllProductsCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
@@ -65,43 +66,68 @@ export default async function HomePage({
     <>
       {/* ───────── HERO (banner: placement = hero) ───────── */}
       <section className="relative">
-        <div className="relative h-[68vh] min-h-[520px] w-full overflow-hidden md:h-[82vh]">
-          <Image
-            src={hero?.image_url || "/images/hero-editorial.jpg"}
-            alt={bannerTitle(hero, locale)}
-            fill
-            priority
-            sizes="100vw"
-            className="animate-slow-zoom object-cover object-[70%_center]"
-          />
-          <div className="from-paper/95 via-paper/60 absolute inset-0 bg-gradient-to-r to-transparent rtl:bg-gradient-to-l" />
+        <div className="relative h-[74vh] min-h-[540px] w-full overflow-hidden md:h-[86vh]">
+          <div
+            className="reveal-media absolute inset-0"
+            style={{ "--d": "0.05s" } as CSSProperties}
+          >
+            <Image
+              src={hero?.image_url || "/images/hero-editorial.jpg"}
+              alt={bannerTitle(hero, locale)}
+              fill
+              priority
+              sizes="100vw"
+              className="animate-slow-zoom object-cover object-[70%_center]"
+            />
+          </div>
+          <div className="from-paper via-paper/55 md:from-paper md:via-paper/60 absolute inset-0 bg-gradient-to-t to-transparent md:bg-gradient-to-r md:to-transparent md:rtl:bg-gradient-to-l" />
         </div>
 
-        <div className="shell absolute inset-0 flex items-center">
+        <div className="shell absolute inset-0 flex items-end pb-14 md:items-center md:pb-0">
           <div className="max-w-xl">
-            <Reveal>
-              <p className="eyebrow mb-5">{T("hero_kicker")}</p>
-              <h1 className="display-xl text-ink">
-                {T("hero_title")}
-                <br />
-                <em className="text-teal-800 not-italic">{T("hero_title_accent")}</em>
-              </h1>
-              <p className="text-ink-soft mt-6 max-w-md text-[14px] leading-relaxed">
-                {T("hero_desc")}
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button asChild size="lg">
-                  <Link href={T("hero_cta_link", "/shop")}>{T("hero_cta")}</Link>
-                </Button>
-                <Button asChild variant="link" size="lg">
-                  <Link href={T("hero_secondary_link", "/about")}>
-                    {T("hero_secondary_cta")}
-                    <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                  </Link>
-                </Button>
-              </div>
-            </Reveal>
+            <p
+              className="eyebrow reveal-now mb-4 md:mb-5"
+              style={{ "--d": "0.35s" } as CSSProperties}
+            >
+              {T("hero_kicker")}
+            </p>
+
+            <h1 className="display-xl text-ink">
+              <RevealLine delay={0.44}>{T("hero_title")}</RevealLine>
+              <RevealLine delay={0.6} className="text-teal-800 italic">
+                {T("hero_title_accent")}
+              </RevealLine>
+            </h1>
+
+            <p
+              className="reveal-now text-ink-soft mt-5 max-w-md text-[13.5px] leading-relaxed md:mt-6 md:text-[14px]"
+              style={{ "--d": "0.78s" } as CSSProperties}
+            >
+              {T("hero_desc")}
+            </p>
+
+            <div
+              className="reveal-now mt-7 flex flex-wrap items-center gap-3 md:mt-8"
+              style={{ "--d": "0.9s" } as CSSProperties}
+            >
+              <Button asChild size="lg">
+                <Link href={T("hero_cta_link", "/shop")}>{T("hero_cta")}</Link>
+              </Button>
+              <Button asChild variant="link" size="lg">
+                <Link href={T("hero_secondary_link", "/about")}>
+                  {T("hero_secondary_cta")}
+                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                </Link>
+              </Button>
+            </div>
           </div>
+        </div>
+
+        <div
+          className="text-ink/50 absolute inset-x-0 bottom-5 hidden justify-center md:flex"
+          style={{ "--d": "1.4s" } as CSSProperties}
+        >
+          <span className="scroll-cue" />
         </div>
       </section>
 
