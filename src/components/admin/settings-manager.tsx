@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
+import { describeApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -75,6 +76,14 @@ const GROUPS: { title: string; fields: Field[] }[] = [
   },
 ];
 
+async function failMessage(res: Response, fallback = "فشل الحفظ") {
+  const data = (await res.json().catch(() => ({}))) as {
+    error?: string;
+    details?: unknown;
+  };
+  return describeApiError(data.error, data.details) || fallback;
+}
+
 export function SettingsManager({ settings }: { settings: SiteSetting[] }) {
   const router = useRouter();
   const [values, setValues] = useState<Record<string, { ar: string; en: string }>>(() => {
@@ -105,7 +114,7 @@ export function SettingsManager({ settings }: { settings: SiteSetting[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ values: payload }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await failMessage(res));
       toast.success("تم حفظ الإعدادات");
       router.refresh();
     } catch {

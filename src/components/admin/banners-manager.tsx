@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Pencil, Trash2, Loader2, Save, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { describeApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -82,6 +83,14 @@ function toForm(b: Banner): Form {
   };
 }
 
+async function failMessage(res: Response, fallback = "فشل الحفظ") {
+  const data = (await res.json().catch(() => ({}))) as {
+    error?: string;
+    details?: unknown;
+  };
+  return describeApiError(data.error, data.details) || fallback;
+}
+
 export function BannersManager({ banners }: { banners: Banner[] }) {
   const router = useRouter();
   const [tab, setTab] = useState<BannerPlacement>("hero");
@@ -121,7 +130,7 @@ export function BannersManager({ banners }: { banners: Banner[] }) {
           body: JSON.stringify(payload),
         }
       );
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await failMessage(res));
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       toast.success(form.id ? "تم تحديث البانر" : "تم إضافة البانر");
       setForm(null);
@@ -152,7 +161,7 @@ export function BannersManager({ banners }: { banners: Banner[] }) {
           sort_order: banner.sort_order,
         }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await failMessage(res));
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       router.refresh();
     } catch {
@@ -164,7 +173,7 @@ export function BannersManager({ banners }: { banners: Banner[] }) {
     if (!window.confirm("تأكيد حذف البانر؟")) return;
     try {
       const res = await fetch(`/api/admin/banners/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await failMessage(res));
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       toast.success("تم الحذف");
       router.refresh();

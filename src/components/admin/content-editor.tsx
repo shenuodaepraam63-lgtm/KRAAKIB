@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Loader2, Save, Upload, Link2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import { describeApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +15,14 @@ import { cn } from "@/lib/utils";
 import type { SiteSetting } from "@/types/db";
 
 type Values = Record<string, { ar: string; en: string }>;
+
+async function failMessage(res: Response, fallback = "فشل الحفظ") {
+  const data = (await res.json().catch(() => ({}))) as {
+    error?: string;
+    details?: unknown;
+  };
+  return describeApiError(data.error, data.details) || fallback;
+}
 
 export function ContentEditor({ settings }: { settings: SiteSetting[] }) {
   const router = useRouter();
@@ -49,7 +58,7 @@ export function ContentEditor({ settings }: { settings: SiteSetting[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ values: payload }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await failMessage(res));
       await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
       toast.success("تم الحفظ — التغييرات ظاهرة على الموقع");
       router.refresh();
@@ -245,7 +254,7 @@ function ValueImage({
       body.append("file", file);
       body.append("folder", "banners");
       const res = await fetch("/api/admin/upload", { method: "POST", body });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await failMessage(res));
       const data = (await res.json()) as { url: string };
       onChange(data.url);
       toast.success("تم رفع الصورة");
