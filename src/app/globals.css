@@ -249,6 +249,175 @@
   opacity: 0;
 }
 
+/* ───────────────────────────────────────────────────────────────────────────
+   MOTION SYSTEM
+   Everything here is pure CSS. Nothing is hidden behind a JS animation, so a
+   slow phone, a blocked script or a JS error can never leave the page blank.
+   All of them play on load with a stagger, so the entrance is identical on
+   every browser and nothing can be stranded invisible.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 30px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-in-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes line-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0) rotate(1.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes media-unveil {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes curtain-lift {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cue-drop {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@keyframes shimmer-sweep {
+  from {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-12deg);
+  }
+}
+
+/* Base reveal — visible end state is the default, animation only decorates it.
+   Plays on load (not on a scroll timeline): a reveal that depends on a
+   scroll-linked timeline can be stranded at opacity 0 and leave the page
+   blank, which is precisely the bug this replaces. */
+.reveal {
+  animation: reveal-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* Above-the-fold / hero blocks animate on load, never on scroll. */
+.reveal-now {
+  animation: reveal-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  /* Arabic descenders (ـج ـي ـق) must not be clipped by the mask. */
+  padding-block-end: 0.14em;
+  margin-block-end: -0.14em;
+}
+
+.reveal-line > span {
+  display: block;
+  animation: line-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+.reveal-media {
+  animation: media-unveil 1.3s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* First-paint curtain: lifts once the stylesheet is live, so the hero is
+   always revealed by motion instead of popping in. */
+.intro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: var(--color-paper);
+  transform-origin: bottom;
+  animation: curtain-lift 0.85s 0.12s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.scroll-cue {
+  display: block;
+  width: 1px;
+  height: 44px;
+  background: currentColor;
+  animation: cue-drop 2.2s ease-in-out 1.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-now,
+  .reveal-line > span,
+  .reveal-media,
+  .scroll-cue {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  /* The curtain is an overlay: if it cannot animate it must not paint. */
+  .intro-curtain {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

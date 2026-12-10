@@ -75,6 +75,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <body className="bg-paper flex min-h-screen flex-col antialiased">
+        {/* Pure-CSS intro curtain: paints before hydration, lifts on first frame. */}
+        <div className="intro-curtain" aria-hidden />
         <NextIntlClientProvider>
           <a
             href="#main"

@@ -1,30 +1,74 @@
-"use client";
+import type { CSSProperties, ReactNode } from "react";
 
-import { motion, useReducedMotion } from "framer-motion";
-import type { ReactNode } from "react";
-
+/**
+ * Entrance wrapper.
+ *
+ * Deliberately NOT a client component and NOT driven by JS: the markup ships
+ * fully opaque and the CSS owns the animation. A blocked script, a slow phone
+ * or a JS error can no longer leave the storefront blank — this exact failure
+ * is what made the hero render empty on mobile.
+ */
 export function Reveal({
   children,
   delay = 0,
   className,
-  y = 24,
+  y,
+  immediate = false,
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
+  /** Kept for API compatibility; the CSS keyframe owns the distance. */
   y?: number;
+  /** Above-the-fold blocks: play on load instead of on scroll. */
+  immediate?: boolean;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const style = { "--d": `${delay}s` } as CSSProperties;
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      className={[immediate ? "reveal-now" : "reveal", className]
+        .filter(Boolean)
+        .join(" ")}
+      style={style}
     >
       {children}
-    </motion.div>
+    </div>
+  );
+}
+
+/** Masked line that rises into place — used for editorial headlines. */
+export function RevealLine({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <span className={["reveal-line", className].filter(Boolean).join(" ")}>
+      <span style={{ "--d": `${delay}s` } as CSSProperties}>{children}</span>
+    </span>
+  );
+}
+
+/** Image wrapper that unveils with a clip-path wipe. */
+export function RevealMedia({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      className={["reveal-media", className].filter(Boolean).join(" ")}
+      style={{ "--d": `${delay}s` } as CSSProperties}
+    >
+      {children}
+    </div>
   );
 }
