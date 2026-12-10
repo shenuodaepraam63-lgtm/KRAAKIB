@@ -203,7 +203,7 @@ export default async function HomePage({
         <div className="shell">
           <Reveal>
             <div className="mb-8 max-w-lg">
-              <p className="eyebrow mb-2">Edit</p>
+              <p className="eyebrow mb-2">{isAr ? "تنسيق" : "Styling"}</p>
               <h2 className="display-md text-ink uppercase">{T("look_title")}</h2>
               <p className="text-muted mt-3 text-[13px] leading-relaxed">
                 {T("look_subtitle")}
