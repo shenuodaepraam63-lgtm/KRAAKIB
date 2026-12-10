@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { MESSAGES, type Locale } from "@/lib/messages";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./product-card";
 import { EmptyState } from "./empty-state";
@@ -41,11 +43,16 @@ export function ProductGrid({
       params.set("offset", String(products.length));
       params.set("limit", "12");
       const res = await fetch(`/api/products?${params.toString()}`);
-      if (!res.ok) throw new Error("failed");
+      if (!res.ok) {
+        // Keep the list we already have and say why — no raw code, no blank page.
+        const data = (await res.json().catch(() => ({}))) as { message?: string };
+        toast.error(data.message ?? MESSAGES.SERVER_ERROR[locale as Locale]);
+        return;
+      }
       const data = (await res.json()) as { items: Product[] };
       startTransition(() => setProducts((prev) => [...prev, ...data.items]));
     } catch {
-      /* keep current list */
+      toast.error(MESSAGES.NETWORK[locale as Locale]);
     } finally {
       setLoading(false);
     }

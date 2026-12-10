@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/admin/page-header";
+import { DataWarning } from "@/components/admin/data-warning";
 import { ProductsManager } from "@/components/admin/products-manager";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import type { Category, Product } from "@/types/db";
@@ -34,12 +35,7 @@ export default async function AdminProductsPage() {
         title="المنتجات"
         description="إضافة وتعديل المنتجات، الصور، الأسعار، والتوفر."
       />
-      {error && (
-        <p className="mb-4 rounded-none border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          تعذّر الاتصال بقاعدة البيانات من هذه البيئة: {error}. الإدارة بتشتغل بشكل كامل
-          على Vercel أو أي بيئة عندها وصول لـ Supabase.
-        </p>
-      )}
+      {error && <DataWarning what="المنتجات" detail={error} />}
       <ProductsManager products={products} categories={categories} />
     </div>
   );

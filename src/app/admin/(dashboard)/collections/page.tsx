@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/admin/page-header";
+import { DataWarning } from "@/components/admin/data-warning";
 import { CategoriesManager } from "@/components/admin/categories-manager";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import type { Category } from "@/types/db";
@@ -23,11 +24,7 @@ export default async function AdminCollectionsPage() {
         title="الكولكشنات"
         description="الأقسام اللي بتظهر في المتجر والرئيسية، بصورها وترتيبها."
       />
-      {error && (
-        <p className="mb-4 border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          تعذّر الاتصال بقاعدة البيانات من هذه البيئة: {error}
-        </p>
-      )}
+      {error && <DataWarning what="الكولكشنات" detail={error} />}
       <CategoriesManager categories={categories} />
     </div>
   );

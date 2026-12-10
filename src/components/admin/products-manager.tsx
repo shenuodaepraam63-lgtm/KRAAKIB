@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Pencil, Trash2, Loader2, Star } from "lucide-react";
 import { toast } from "sonner";
-import { describeApiError } from "@/lib/api-error";
+import { readApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -168,13 +168,8 @@ export function ProductsManager({
           body: JSON.stringify(payload),
         }
       );
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as {
-          error?: string;
-          details?: unknown;
-        };
-        throw new Error(describeApiError(data.error, data.details));
-      }
+      // The server already writes the sentence (named field + what to fix).
+      if (!res.ok) throw new Error(await readApiError(res));
       toast.success(form.id ? "تم تحديث المنتج" : "تم إضافة المنتج");
       setForm(null);
       router.refresh();
@@ -189,11 +184,11 @@ export function ProductsManager({
     if (!window.confirm(`متأكد من حذف «${name}»؟`)) return;
     try {
       const res = await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await readApiError(res));
       toast.success("تم الحذف");
       router.refresh();
-    } catch {
-      toast.error("فشل الحذف (غالباً مشكلة اتصال بقاعدة البيانات)");
+    } catch (error) {
+      toast.error((error as Error).message);
     }
   }
 

@@ -22,7 +22,7 @@ export async function PATCH(
     const { error } = await supabase.from("banners").update(input).eq("id", id);
     if (error) throw new Error(error.message);
     return jsonOk({ id });
-  });
+  }, { route: "/api/admin/banners/[id]", request });
 }
 
 export async function DELETE(
@@ -37,5 +37,5 @@ export async function DELETE(
     const { error } = await supabase.from("banners").delete().eq("id", id);
     if (error) throw new Error(error.message);
     return jsonOk({ id });
-  });
+  }, { route: "/api/admin/banners/[id]", request: _request });
 }

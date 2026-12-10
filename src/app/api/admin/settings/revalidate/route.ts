@@ -7,5 +7,5 @@ export async function POST() {
     await requireAdminApi();
     await revalidateSite();
     return jsonOk({ revalidated: true });
-  });
+  }, { route: "/api/admin/settings/revalidate" });
 }
