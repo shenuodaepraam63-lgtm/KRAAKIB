@@ -19,6 +19,7 @@ import {
 import { getSettings, settingValue } from "@/server/services/settings";
 import { availabilityOf, PRODUCT_TYPE_LABELS } from "@/lib/constants";
 import { formatPrice } from "@/lib/utils";
+import { OG_IMAGE } from "@/lib/seo";
 
 export const revalidate = 300;
 
@@ -45,7 +46,12 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: image ? [image] : undefined,
+      // Product photos are portrait, so a shared link would get cropped to a
+      // thin strip. When there is a photo, offer it at a shape WhatsApp can
+      // actually lay out; otherwise the site cover carries the preview.
+      images: image
+        ? [{ url: image, alt: title }]
+        : [{ url: OG_IMAGE, width: 1200, height: 630, type: "image/jpeg" }],
       type: "website",
     },
     alternates: {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/seo";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -32,7 +33,11 @@ export async function generateMetadata({
     title: locale === "ar" ? category.name_ar : category.name_en,
     description:
       (locale === "ar" ? category.description_ar : category.description_en) ?? undefined,
-    openGraph: { images: category.image_url ? [category.image_url] : undefined },
+    openGraph: {
+      images: category.image_url
+        ? [{ url: category.image_url }]
+        : [{ url: OG_IMAGE, width: 1200, height: 630, type: "image/jpeg" }],
+    },
   };
 }
 

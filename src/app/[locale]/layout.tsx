@@ -21,6 +21,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { getCategories } from "@/server/services/catalog";
 import { WhatsAppFab } from "@/components/storefront/whatsapp-fab";
 import { VisitTracker } from "@/components/storefront/visit-tracker";
+import { ogImageFor } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -34,6 +35,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "common" });
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const ogImage = ogImageFor(locale);
 
   return {
     metadataBase: new URL(siteUrl),
@@ -57,10 +59,30 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       siteName: "Karakeeb",
-      images: ["/images/hero.jpg"],
+      url: `${siteUrl}/${locale}`,
+      title: `${t("brandLatin")} — ${t("tagline")}`,
+      description: t("tagline"),
+      images: [
+        {
+          // WhatsApp, Facebook and Twitter all lay the preview out as a 1.91:1
+          // card. Declaring the size and type up front means the crawler knows
+          // the shape without downloading the image first.
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: `${t("brandLatin")} — ${t("tagline")}`,
+        },
+      ],
       locale: locale === "ar" ? "ar_EG" : "en_EG",
+      alternateLocale: locale === "ar" ? "en_EG" : "ar_EG",
     },
-    twitter: { card: "summary_large_image" },
+    twitter: {
+      card: "summary_large_image",
+      title: `${t("brandLatin")} — ${t("tagline")}`,
+      description: t("tagline"),
+      images: [ogImage],
+    },
     alternates: {
       canonical: `${siteUrl}/${locale}`,
       languages: { ar: `${siteUrl}/ar`, en: `${siteUrl}/en` },
