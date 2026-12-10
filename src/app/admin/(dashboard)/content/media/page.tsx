@@ -5,7 +5,12 @@ import { createAdminClient } from "@/server/integrations/supabase/admin";
 export const dynamic = "force-dynamic";
 
 export default async function AdminMediaPage() {
-  let files: { name: string; url: string; size: number | null; updated: string | null }[] = [];
+  let files: {
+    name: string;
+    url: string;
+    size: number | null;
+    updated: string | null;
+  }[] = [];
   let error: string | null = null;
 
   try {
@@ -17,7 +22,10 @@ export default async function AdminMediaPage() {
     if (listError) throw listError;
 
     // walk the top-level folders
-    const folders = (data ?? []).filter((item) => !item.id).map((item) => item.name);
+    const folders = (data ?? [])
+      .filter((item) => !item.id)
+      .map((item) => item.name)
+      .slice(0, 20);
     const nested = await Promise.all(
       folders.map(async (folder) => {
         const { data: items } = await supabase.storage
@@ -27,8 +35,9 @@ export default async function AdminMediaPage() {
           name: `${folder}/${file.name}`,
           size: (file.metadata?.size as number) ?? null,
           updated: file.updated_at ?? null,
-          url: supabase.storage.from("product-images").getPublicUrl(`${folder}/${file.name}`)
-            .data.publicUrl,
+          url: supabase.storage
+            .from("product-images")
+            .getPublicUrl(`${folder}/${file.name}`).data.publicUrl,
         }));
       })
     );

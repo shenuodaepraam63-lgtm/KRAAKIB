@@ -1,8 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/server/integrations/supabase/server";
+import { rateLimit } from "@/lib/rate-limit";
 import { ADMIN_USERNAME_PATTERN, usernameToEmail } from "./constants";
 
 const loginSchema = z.object({
@@ -16,17 +18,21 @@ const loginSchema = z.object({
 
 export type LoginState = { error?: string; detail?: string };
 
-const attempts = new Map<string, { count: number; reset: number }>();
+/** GoTrue error codes that mean "the credentials are wrong". */
+const BAD_CREDENTIALS_CODES = new Set([
+  "invalid_credentials",
+  "invalid_grant",
+  "invalid_login_credentials",
+]);
 
-function tooManyAttempts(key: string) {
-  const now = Date.now();
-  const entry = attempts.get(key);
-  if (!entry || entry.reset < now) {
-    attempts.set(key, { count: 1, reset: now + 5 * 60_000 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > 8;
+/**
+ * Two layers: per-username (catches one account being hammered) and per-IP
+ * (catches credential stuffing across usernames). 8 tries / 5 minutes.
+ */
+function tooManyAttempts(username: string, ip: string) {
+  const byUser = rateLimit(`login:user:${username}`, 8, 5 * 60_000);
+  const byIp = rateLimit(`login:ip:${ip}`, 20, 5 * 60_000);
+  return !byUser.ok || !byIp.ok;
 }
 
 /**
@@ -58,7 +64,13 @@ export async function signInAdmin(
     return { error: "invalid_credentials" };
   }
 
-  if (tooManyAttempts(parsed.data.username)) {
+  const headerList = await headers();
+  const ip =
+    headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headerList.get("x-real-ip") ||
+    "unknown";
+
+  if (tooManyAttempts(parsed.data.username, ip)) {
     return { error: "rate_limited" };
   }
 
@@ -81,7 +93,10 @@ export async function signInAdmin(
         detail: error.message || "Supabase unreachable",
       };
     }
-    if (error.code === "invalid_credentials" || error.status === 400) {
+    if (
+      error.status === 400 &&
+      (BAD_CREDENTIALS_CODES.has(error.code ?? "") || !error.code)
+    ) {
       return { error: "invalid_credentials" };
     }
     return { error: "server_error", detail: error.message };

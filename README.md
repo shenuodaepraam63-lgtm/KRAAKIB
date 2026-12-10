@@ -83,10 +83,12 @@ Tables: `products`, `categories`, `product_images`, `site_settings`, `banners`,
 `/admin` — no public registration. Access requires an account in
 `auth.users` **and** a matching row in `admin_profiles`.
 
-Seeded owner account:
+Owner account:
 
 - username: `raheel`
-- password: `yus908070`
+- password: **never committed.** The owner sets it in Supabase
+  (Authentication → Users → Reset password) or from `/admin/security`.
+  This repository is public, so no credential may live in the docs.
 
 Login is username-based; the app maps it to `<username>@login.kraakib.app`.
 
