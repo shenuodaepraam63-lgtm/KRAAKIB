@@ -1,3 +1,4 @@
+import { revalidateSite } from "@/server/revalidate";
 import {
   ApiError,
   handleRoute,
@@ -46,6 +47,7 @@ export async function PATCH(
         }))
       );
     }
+    await revalidateSite();
 
     return jsonOk({ id });
   });
@@ -63,6 +65,7 @@ export async function DELETE(
     const supabase = createAdminClient();
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) throw new Error(error.message);
+    await revalidateSite();
     return jsonOk({ id });
   });
 }

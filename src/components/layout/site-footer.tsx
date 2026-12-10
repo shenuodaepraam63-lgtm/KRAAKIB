@@ -2,6 +2,7 @@ import { Instagram, Facebook, MessageCircle, Music2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { settingValue } from "@/server/services/settings";
+import { txt } from "@/lib/content";
 import type { SettingsMap } from "@/types/db";
 
 export async function SiteFooter({

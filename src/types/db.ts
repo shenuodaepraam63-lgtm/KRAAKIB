@@ -63,14 +63,19 @@ export interface SiteSetting {
   value_en: string | null;
 }
 
+export type BannerPlacement = "hero" | "editorial" | "collection";
+
 export interface Banner {
   id: string;
+  placement: BannerPlacement;
   title_ar: string | null;
   title_en: string | null;
   subtitle_ar: string | null;
   subtitle_en: string | null;
   image_url: string | null;
   link_url: string | null;
+  button_label_ar: string | null;
+  button_label_en: string | null;
   is_active: boolean;
   sort_order: number;
 }

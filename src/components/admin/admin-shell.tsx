@@ -13,6 +13,9 @@ import {
   Menu,
   ExternalLink,
   MessageCircle,
+  Type,
+  MessageSquareQuote,
+  FolderOpen,
 } from "lucide-react";
 import { signOutAdmin } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -21,7 +24,10 @@ const NAV = [
   { href: "/admin", label: "نظرة عامة", Icon: LayoutDashboard },
   { href: "/admin/products", label: "المنتجات", Icon: Package },
   { href: "/admin/collections", label: "الكولكشنات", Icon: FolderTree },
-  { href: "/admin/content", label: "المحتوى", Icon: Images },
+  { href: "/admin/content/texts", label: "نصوص الموقع", Icon: Type },
+  { href: "/admin/content/banners", label: "الصور والبانرات", Icon: Images },
+  { href: "/admin/content/testimonials", label: "آراء العملاء", Icon: MessageSquareQuote },
+  { href: "/admin/content/media", label: "مكتبة الصور", Icon: FolderOpen },
   { href: "/admin/settings", label: "الإعدادات", Icon: Settings },
 ];
 

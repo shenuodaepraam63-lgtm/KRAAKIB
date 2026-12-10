@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getSettings } from "@/server/services/settings";
+import { txt } from "@/lib/content";
 
 export async function generateMetadata({
   params,
@@ -19,12 +21,18 @@ export default async function PoliciesPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "policies" });
+  const settings = await getSettings();
+  const T = (key: string, fallback = "") => txt(settings, key, locale, fallback);
 
   const sections = [
-    { id: "shipping", title: t("shipping"), body: t("shippingBody") },
-    { id: "returns", title: t("returns"), body: t("returnsBody") },
-    { id: "privacy", title: t("privacy"), body: t("privacyBody") },
-    { id: "terms", title: t("terms"), body: t("termsBody") },
+    {
+      id: "shipping",
+      title: t("shipping"),
+      body: T("policy_shipping", t("shippingBody")),
+    },
+    { id: "returns", title: t("returns"), body: T("policy_returns", t("returnsBody")) },
+    { id: "privacy", title: t("privacy"), body: T("policy_privacy", t("privacyBody")) },
+    { id: "terms", title: t("terms"), body: T("policy_terms", t("termsBody")) },
   ];
 
   return (

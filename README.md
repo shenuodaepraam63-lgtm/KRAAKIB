@@ -5,18 +5,18 @@ Orders are completed on **WhatsApp**; payment is **cash on delivery**.
 
 ## Stack
 
-| Layer | Tech |
-|---|---|
-| Framework | Next.js 16 (App Router, Turbopack) |
-| Language | TypeScript (strict) |
-| Styling | Tailwind CSS 4 + shadcn/ui pattern + `tw-animate-css` |
-| Animation | Framer Motion |
-| State | Zustand (persisted cart + favorites) |
-| Forms / validation | React Hook Form · Zod |
-| i18n | next-intl (ar default, RTL) |
-| Data / auth / storage | Supabase (PostgREST, Auth, Storage, RLS) |
-| Icons | Lucide React |
-| Fonts | Lateef + Cairo (AR) · Cormorant Garamond + Manrope (EN), self-hosted |
+| Layer                 | Tech                                                                 |
+| --------------------- | -------------------------------------------------------------------- |
+| Framework             | Next.js 16 (App Router, Turbopack)                                   |
+| Language              | TypeScript (strict)                                                  |
+| Styling               | Tailwind CSS 4 + shadcn/ui pattern + `tw-animate-css`                |
+| Animation             | Framer Motion                                                        |
+| State                 | Zustand (persisted cart + favorites)                                 |
+| Forms / validation    | React Hook Form · Zod                                                |
+| i18n                  | next-intl (ar default, RTL)                                          |
+| Data / auth / storage | Supabase (PostgREST, Auth, Storage, RLS)                             |
+| Icons                 | Lucide React                                                         |
+| Fonts                 | Lateef + Cairo (AR) · Cormorant Garamond + Manrope (EN), self-hosted |
 
 ## Getting started
 
@@ -86,7 +86,7 @@ Tables: `products`, `categories`, `product_images`, `site_settings`, `banners`,
 Seeded owner account:
 
 - username: `raheel`
-- password: `KraakibAdmin2026!` ← change it after first login (Supabase → Auth → Users)
+- password: `yus908070`
 
 Login is username-based; the app maps it to `<username>@login.kraakib.app`.
 
@@ -96,7 +96,7 @@ Login is username-based; the app maps it to `<username>@login.kraakib.app`.
 2. `POST /api/checkout` re-validates every line against the database:
    price, availability and active status are **never** trusted from the client.
 3. The server builds a formatted bilingual order message and returns a `wa.me` link.
-4. The client opens it and shows the disclaimer: *opening WhatsApp does not confirm the order*.
+4. The client opens it and shows the disclaimer: _opening WhatsApp does not confirm the order_.
 
 ## Scripts
 

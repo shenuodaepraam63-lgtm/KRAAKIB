@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/storefront/reveal";
 import { getSettings, settingValue } from "@/server/services/settings";
+import { txt } from "@/lib/content";
 
 export async function generateMetadata({
   params,
@@ -34,6 +35,7 @@ export default async function ContactPage({
   const settings = await getSettings();
 
   const whatsapp = settingValue(settings, "whatsapp_number", locale);
+  const T = (key: string, fallback = "") => txt(settings, key, locale, fallback);
   const channels = [
     {
       Icon: MessageCircle,
