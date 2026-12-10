@@ -7,9 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Reveal, RevealLine, RevealMedia } from "@/components/storefront/reveal";
 import { ProductCard, AllProductsCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
+import { MESSAGES } from "@/lib/messages";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
 import { TestimonialsCarousel } from "@/components/storefront/testimonials-carousel";
 import {
+  catalogUnavailable,
   getBanners,
   getCategories,
   getProducts,
@@ -25,6 +27,7 @@ import {
   placement,
   txt,
 } from "@/lib/content";
+import { EmptyState } from "@/components/storefront/empty-state";
 
 export const revalidate = 120;
 
@@ -137,146 +140,187 @@ export default async function HomePage({
       </section>
 
       {/* ───────── CATEGORIES ───────── */}
-      <section className="shell py-12 md:py-16">
-        <Reveal>
-          <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-            <div>
-              <p className="eyebrow mb-2">{tc("categories")}</p>
-              <h2 className="display-md text-ink uppercase">{T("cat_title")}</h2>
-            </div>
-            <p className="text-muted max-w-sm text-[12.5px] leading-relaxed">
-              {T("cat_subtitle")}
-            </p>
-          </div>
-        </Reveal>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
-          {categories.map((category, i) => (
-            <Reveal key={category.id} delay={i * 0.06}>
-              <CategoryCard category={category} locale={locale} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ───────── PRODUCT GRID ───────── */}
-      <section className="shell pb-12 md:pb-16">
-        <Reveal>
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="eyebrow mb-2">Karakeeb</p>
-              <h2 className="display-md text-ink max-w-xl uppercase">
-                {T("products_title")}
-              </h2>
-            </div>
-            <Link
-              href="/shop"
-              className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-            >
-              {T("products_cta")}
-            </Link>
-          </div>
-        </Reveal>
-
-        <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4">
+      {categories.length > 0 && (
+        <section className="shell py-12 md:py-16">
           <Reveal>
-            <AllProductsCard
-              locale={locale}
-              label={`— ${T("products_cta")}`}
-              title={T("products_title")}
-              cta={T("products_cta")}
-            />
-          </Reveal>
-          {gridItems.map((product, i) => (
-            <Reveal key={product.id} delay={(i % 4) * 0.05}>
-              <ProductCard product={product} locale={locale} priority={i < 3} />
-            </Reveal>
-          ))}
-        </div>
-
-        <div className="mt-10 flex justify-center">
-          <Button asChild variant="outline" size="lg">
-            <Link href="/shop">
-              {T("products_cta")}
-              <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-            </Link>
-          </Button>
-        </div>
-      </section>
-
-      {/* ───────── SHOP THE LOOK ───────── */}
-      <section className="bg-[#f3efe6] py-12 md:py-16">
-        <div className="shell">
-          <Reveal>
-            <div className="mb-8 max-w-lg">
-              <p className="eyebrow mb-2">{isAr ? "تنسيق" : "Styling"}</p>
-              <h2 className="display-md text-ink uppercase">{T("look_title")}</h2>
-              <p className="text-muted mt-3 text-[13px] leading-relaxed">
-                {T("look_subtitle")}
+            <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+              <div>
+                <p className="eyebrow mb-2">{tc("categories")}</p>
+                <h2 className="display-md text-ink uppercase">{T("cat_title")}</h2>
+              </div>
+              <p className="text-muted max-w-sm text-[12.5px] leading-relaxed">
+                {T("cat_subtitle")}
               </p>
             </div>
           </Reveal>
-
-          <Reveal>
-            <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[21/9]">
-              <Image
-                src={img(s, "look_image", "/images/shop-the-look.jpg")}
-                alt={T("look_title")}
-                fill
-                sizes="100vw"
-                className="object-cover"
-              />
-              <div className="from-ink/50 absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t to-transparent p-5 md:p-7">
-                <p className="text-paper text-[10px] font-semibold tracking-[0.24em] uppercase">
-                  {String(lookPieces.length).padStart(2, "0")} {T("look_pieces_label")}
-                </p>
-                <Link
-                  href="/shop"
-                  className="text-paper hidden items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase md:flex"
-                >
-                  {tc("shopNow")} <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                </Link>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {lookPieces.map((product, i) => (
-              <Reveal key={product.id} delay={i * 0.05}>
-                <Link
-                  href={`/product/${product.slug}`}
-                  className="group bg-paper flex items-center gap-3 p-2.5 transition hover:bg-white"
-                >
-                  <div className="relative size-16 shrink-0 overflow-hidden bg-[#f1ede4] md:size-20">
-                    <Image
-                      src={product.product_images?.[0]?.url ?? "/images/hero.jpg"}
-                      alt={isAr ? product.name_ar : product.name_en}
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-ink truncate text-[12.5px] font-medium">
-                      {isAr ? product.name_ar : product.name_en}
-                    </p>
-                    <p className="text-muted mt-0.5 text-[11.5px]">
-                      {product.compare_at_price && (
-                        <span className="me-1.5 line-through">
-                          {product.compare_at_price}
-                        </span>
-                      )}
-                      {product.price} {tc("currency")}
-                    </p>
-                  </div>
-                  <span className="border-line-strong group-hover:border-ink group-hover:bg-ink group-hover:text-paper text-ink flex size-6 shrink-0 items-center justify-center border transition">
-                    <Plus className="size-3" />
-                  </span>
-                </Link>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+            {categories.map((category, i) => (
+              <Reveal key={category.id} delay={i * 0.06}>
+                <CategoryCard category={category} locale={locale} />
               </Reveal>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* ───────── PRODUCT GRID ───────── */}
+      {gridItems.length > 0 && (
+        <>
+          <section className="shell pb-12 md:pb-16">
+            <Reveal>
+              <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="eyebrow mb-2">Karakeeb</p>
+                  <h2 className="display-md text-ink max-w-xl uppercase">
+                    {T("products_title")}
+                  </h2>
+                </div>
+                <Link
+                  href="/shop"
+                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+                >
+                  {T("products_cta")}
+                </Link>
+              </div>
+            </Reveal>
+
+            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4">
+              <Reveal>
+                <AllProductsCard
+                  locale={locale}
+                  label={`— ${T("products_cta")}`}
+                  title={T("products_title")}
+                  cta={T("products_cta")}
+                />
+              </Reveal>
+              {gridItems.map((product, i) => (
+                <Reveal key={product.id} delay={(i % 4) * 0.05}>
+                  <ProductCard product={product} locale={locale} priority={i < 3} />
+                </Reveal>
+              ))}
+            </div>
+
+            <div className="mt-10 flex justify-center">
+              <Button asChild variant="outline" size="lg">
+                <Link href="/shop">
+                  {T("products_cta")}
+                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
+                </Link>
+              </Button>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* No pieces to show: say so plainly instead of leaving a hole where the
+          grid used to be. Distinguished from "empty" because an unreachable
+          database is not the same thing as "nothing in stock". */}
+      {gridItems.length === 0 && (
+        <section className="shell pb-12 md:pb-16">
+          <EmptyState
+            title={
+              catalogUnavailable()
+                ? isAr
+                  ? "مش قادرين نحمّل المنتجات دلوقتي"
+                  : "We can't load the pieces right now"
+                : isAr
+                  ? "مفيش قطع معروضة دلوقتي"
+                  : "Nothing on show right now"
+            }
+            body={
+              catalogUnavailable()
+                ? isAr
+                  ? "في مشكلة مؤقتة عندنا — جرّبي تحدّثي الصفحة بعد شوية."
+                  : "A temporary problem on our side — refresh in a bit."
+                : isAr
+                  ? "بننزّل جديد على طول — بصّي على المتجر تاني قريب."
+                  : "We add new pieces often — check the shop again soon."
+            }
+            action={
+              <Button asChild variant="outline">
+                <Link href="/shop">{tc("shopNow")}</Link>
+              </Button>
+            }
+          />
+        </section>
+      )}
+
+      {/* ───────── SHOP THE LOOK ───────── */}
+      {lookPieces.length > 0 && (
+        <section className="bg-[#f3efe6] py-12 md:py-16">
+          <div className="shell">
+            <Reveal>
+              <div className="mb-8 max-w-lg">
+                <p className="eyebrow mb-2">{isAr ? "تنسيق" : "Styling"}</p>
+                <h2 className="display-md text-ink uppercase">{T("look_title")}</h2>
+                <p className="text-muted mt-3 text-[13px] leading-relaxed">
+                  {T("look_subtitle")}
+                </p>
+              </div>
+            </Reveal>
+
+            <Reveal>
+              <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[21/9]">
+                <Image
+                  src={img(s, "look_image", "/images/shop-the-look.jpg")}
+                  alt={T("look_title")}
+                  fill
+                  sizes="100vw"
+                  className="object-cover"
+                />
+                <div className="from-ink/50 absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t to-transparent p-5 md:p-7">
+                  <p className="text-paper text-[10px] font-semibold tracking-[0.24em] uppercase">
+                    {String(lookPieces.length).padStart(2, "0")} {T("look_pieces_label")}
+                  </p>
+                  <Link
+                    href="/shop"
+                    className="text-paper hidden items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase md:flex"
+                  >
+                    {tc("shopNow")} <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {lookPieces.map((product, i) => (
+                <Reveal key={product.id} delay={i * 0.05}>
+                  <Link
+                    href={`/product/${product.slug}`}
+                    className="group bg-paper flex items-center gap-3 p-2.5 transition hover:bg-white"
+                  >
+                    <div className="relative size-16 shrink-0 overflow-hidden bg-[#f1ede4] md:size-20">
+                      <Image
+                        src={product.product_images?.[0]?.url ?? "/images/hero.jpg"}
+                        alt={isAr ? product.name_ar : product.name_en}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-ink truncate text-[12.5px] font-medium">
+                        {isAr ? product.name_ar : product.name_en}
+                      </p>
+                      <p className="text-muted mt-0.5 text-[11.5px]">
+                        {product.compare_at_price && (
+                          <span className="me-1.5 line-through">
+                            {product.compare_at_price}
+                          </span>
+                        )}
+                        {product.price} {tc("currency")}
+                      </p>
+                    </div>
+                    <span className="border-line-strong group-hover:border-ink group-hover:bg-ink group-hover:text-paper text-ink flex size-6 shrink-0 items-center justify-center border transition">
+                      <Plus className="size-3" />
+                    </span>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ───────── EDITORIAL GALLERY (banners: placement = editorial) ───────── */}
       {editorial.length > 0 && (
@@ -376,53 +420,57 @@ export default async function HomePage({
       )}
 
       {/* ───────── NEW + BEST ───────── */}
-      <section className="shell py-12 md:py-16">
-        <Reveal>
-          <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-            <div>
-              <p className="eyebrow mb-2">✧</p>
-              <h2 className="display-md text-ink uppercase">{T("new_title")}</h2>
-              <p className="text-muted mt-1 text-[12.5px]">{T("new_subtitle")}</p>
-            </div>
-            <Link
-              href="/shop?sort=newest"
-              className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-            >
-              {tc("viewAll")}
-            </Link>
-          </div>
-        </Reveal>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
-          {newArrivals.items.map((product, i) => (
-            <Reveal key={product.id} delay={i * 0.05}>
-              <ProductCard product={product} locale={locale} />
+      {(newArrivals.items.length > 0 || bestSellers.items.length > 0) && (
+        <>
+          <section className="shell py-12 md:py-16">
+            <Reveal>
+              <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+                <div>
+                  <p className="eyebrow mb-2">✧</p>
+                  <h2 className="display-md text-ink uppercase">{T("new_title")}</h2>
+                  <p className="text-muted mt-1 text-[12.5px]">{T("new_subtitle")}</p>
+                </div>
+                <Link
+                  href="/shop?sort=newest"
+                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+                >
+                  {tc("viewAll")}
+                </Link>
+              </div>
             </Reveal>
-          ))}
-        </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+              {newArrivals.items.map((product, i) => (
+                <Reveal key={product.id} delay={i * 0.05}>
+                  <ProductCard product={product} locale={locale} />
+                </Reveal>
+              ))}
+            </div>
 
-        <Reveal>
-          <div className="border-line mt-12 mb-8 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
-            <div>
-              <p className="eyebrow mb-2">★</p>
-              <h2 className="display-md text-ink uppercase">{T("best_title")}</h2>
-              <p className="text-muted mt-1 text-[12.5px]">{T("best_subtitle")}</p>
-            </div>
-            <Link
-              href="/shop"
-              className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-            >
-              {tc("viewAll")}
-            </Link>
-          </div>
-        </Reveal>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
-          {bestSellers.items.map((product, i) => (
-            <Reveal key={product.id} delay={i * 0.05}>
-              <ProductCard product={product} locale={locale} />
+            <Reveal>
+              <div className="border-line mt-12 mb-8 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+                <div>
+                  <p className="eyebrow mb-2">★</p>
+                  <h2 className="display-md text-ink uppercase">{T("best_title")}</h2>
+                  <p className="text-muted mt-1 text-[12.5px]">{T("best_subtitle")}</p>
+                </div>
+                <Link
+                  href="/shop"
+                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+                >
+                  {tc("viewAll")}
+                </Link>
+              </div>
             </Reveal>
-          ))}
-        </div>
-      </section>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+              {bestSellers.items.map((product, i) => (
+                <Reveal key={product.id} delay={i * 0.05}>
+                  <ProductCard product={product} locale={locale} />
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
 
       {/* ───────── BRAND STORY ───────── */}
       <section className="border-line border-y bg-[#f3efe6]">
@@ -580,7 +628,7 @@ export default async function HomePage({
                 placeholder={isAr ? "بريدك الإلكتروني" : "Your email address"}
                 cta={isAr ? "اشتراك" : "Subscribe"}
                 note={T("newsletter_note")}
-                successLabel={isAr ? "تم! هنتواصل معاك قريب." : "Subscribed — talk soon."}
+                successLabel={isAr ? MESSAGES.SUBSCRIBED.ar : MESSAGES.SUBSCRIBED.en}
               />
             </div>
           </div>

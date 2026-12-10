@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -24,6 +24,8 @@ import { useCartReady } from "@/stores/cart-hydration";
 import { cartLineKey } from "@/lib/cart-item";
 import { requestCheckout } from "@/lib/checkout-client";
 import { MESSAGES } from "@/lib/messages";
+import { applyChanges, checkCartFreshness, type LineChange } from "@/lib/cart-sync";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import type { Locale } from "@/types/db";
 
@@ -50,6 +52,10 @@ export function CartView({
   const clear = useCartStore((s) => s.clear);
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
+  const [changes, setChanges] = useState<Record<string, LineChange>>({});
+  const [checking, setChecking] = useState(false);
+  const [catalogDown, setCatalogDown] = useState(false);
+  const [applying, setApplying] = useState(false);
 
   const isAr = locale === "ar";
   const count = items.reduce((s, i) => s + i.quantity, 0);
@@ -57,8 +63,60 @@ export function CartView({
   const effectiveShipping = items.length === 0 || freeShipping ? 0 : shippingFee;
   const remaining = Math.max(0, freeShippingThreshold - subtotal);
 
+  // The bag is local storage and may be weeks old: check it against the
+  // catalogue as soon as the page opens, without changing anything yet.
+  useEffect(() => {
+    if (!ready || items.length === 0) return;
+    let cancelled = false;
+    setChecking(true);
+    checkCartFreshness(items)
+      .then((result) => {
+        if (cancelled) return;
+        setChanges(result.changes);
+        setCatalogDown(result.unavailable);
+      })
+      .finally(() => {
+        if (!cancelled) setChecking(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Re-check when the shape of the bag changes, not on every keystroke.
+  }, [ready, items.length, items.map((i) => i.productId).join(",")]);
+
+  const changeList = Object.values(changes);
+  const hasChanges = changeList.length > 0;
+  const needsUpdate = changeList.some(
+    (c) => c.status === "price_changed" || c.status === "stock"
+  );
+
+  function applyUpdate(resetQuantities: boolean) {
+    setApplying(true);
+    const next = applyChanges(items, changes);
+    const removed = items.filter(
+      (i) => !next.some((n) => cartLineKey(n) === cartLineKey(i))
+    );
+    // Replace the whole bag so removed lines disappear and prices update.
+    useCartStore.setState({ items: next });
+    removed.forEach((line) => removeItem(cartLineKey(line)));
+    setChanges({});
+    setApplying(false);
+    if (resetQuantities) {
+      toast.success(isAr ? "اتحدّثت الأسعار" : "Prices updated");
+    }
+  }
+
   async function handleCheckout() {
     if (items.length === 0) return;
+    // Never send an order while the bag still holds a price we know is wrong.
+    if (needsUpdate) {
+      toast.error(
+        isAr
+          ? "في أسعار اتغيّرت — اضغطي «تحديث السلة» الأول."
+          : 'A price changed — press "Update bag" first.'
+      );
+      return;
+    }
     setLoading(true);
     try {
       const data = await requestCheckout(items, locale, note);
@@ -71,6 +129,7 @@ export function CartView({
             : "Some pieces became unavailable and were removed."
         );
       }
+      setChanges({});
       window.open(data.url, "_blank", "noopener,noreferrer");
       toast.success(isAr ? "رسالتك جاهزة على واتساب" : "Your WhatsApp message is ready", {
         description: tch("disclaimer"),
@@ -86,6 +145,26 @@ export function CartView({
       toast.error(message, { duration: 9000 });
     } finally {
       setLoading(false);
+    }
+  }
+
+  function describeChange(change: LineChange, isAr: boolean) {
+    const name = change.nameAr || change.nameEn || "";
+    switch (change.status) {
+      case "price_changed":
+        return isAr
+          ? `${name}: السعر بقى ${change.price} ج.م بدل اللي كان في سلتك.`
+          : `${name}: the price is now EGP ${change.price}.`;
+      case "stock":
+        return isAr
+          ? `${name}: المتاح ${change.maxQuantity} بس — هنقلّل الكمية.`
+          : `${name}: only ${change.maxQuantity} left — quantity will be reduced.`;
+      case "removed":
+        return isAr
+          ? `${name || "قطعة"}: بقت مش موجودة في المتجر.`
+          : `${name || "An item"}: no longer in the shop.`;
+      default:
+        return isAr ? `${name}: مش متوفرة دلوقتي.` : `${name}: unavailable right now.`;
     }
   }
 
@@ -133,6 +212,61 @@ export function CartView({
           {t("clearCart")}
         </button>
       </div>
+
+      {/* The bag is stored on this device and can be weeks old. Say so plainly
+          instead of letting the customer discover it at checkout. */}
+      {hasChanges && (
+        <div
+          role="status"
+          className="mb-6 border border-amber-300 bg-amber-50 p-4 text-amber-900"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">
+                {isAr
+                  ? "في حاجات في سلتك اتغيّرت من آخر مرة"
+                  : "Some pieces in your bag changed"}
+              </p>
+              <ul className="mt-2 space-y-1 text-[12px] leading-relaxed">
+                {changeList.map((change, index) => (
+                  <li key={index}>{describeChange(change, isAr)}</li>
+                ))}
+              </ul>
+              {needsUpdate ? (
+                <p className="mt-2 text-[12px] font-medium">
+                  {isAr
+                    ? "لازم تضغطي تحديث قبل الإرسال — مش هنبعت طلب بسعر قديم."
+                    : "Press update before sending — we will not send an order at an old price."}
+                </p>
+              ) : (
+                <p className="mt-2 text-[12px] font-medium">
+                  {isAr
+                    ? "القطع اللي مش متوفرة هتتشال لما تحدّثي السلة."
+                    : "Unavailable pieces will be removed when you update."}
+                </p>
+              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => applyUpdate(true)} disabled={applying}>
+                  <RefreshCw className="size-3.5" />
+                  {isAr ? "تحديث السلة" : "Update bag"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {catalogDown && (
+        <div
+          role="status"
+          className="border-line bg-cream/60 text-muted mb-6 border p-4 text-[12px] leading-relaxed"
+        >
+          {isAr
+            ? "مش قادرين نتأكد من الأسعار والتوفّر دلوقتي. ممكن تكمّلي، ورحيل هتأكد السعر النهائي على واتساب."
+            : "We cannot confirm prices or availability right now. You can continue; the final price is confirmed on WhatsApp."}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:gap-10">
         <div className="space-y-3">

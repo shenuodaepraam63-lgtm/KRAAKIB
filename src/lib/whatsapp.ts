@@ -8,6 +8,8 @@ export interface OrderMessageInput {
   locale: Locale;
   siteUrl: string;
   note?: string;
+  /** Short order reference, so the conversation can be matched to the record. */
+  reference?: string;
 }
 
 export function buildOrderMessage({
@@ -16,12 +18,16 @@ export function buildOrderMessage({
   shippingFee,
   locale,
   note,
+  reference,
 }: OrderMessageInput): string {
   const isAr = locale === "ar";
   const total = subtotal + shippingFee;
   const lines: string[] = [];
 
   lines.push(isAr ? "🧸 *طلب جديد من كراكيب*" : "🧸 *New Karakeeb order*");
+  if (reference) {
+    lines.push(isAr ? `رقم الطلب: *${reference}*` : `Order ref: *${reference}*`);
+  }
   lines.push(
     isAr
       ? "مرحباً رحيل! عايزة أأكد الطلب ده 👇"

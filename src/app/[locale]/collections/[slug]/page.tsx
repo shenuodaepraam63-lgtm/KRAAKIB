@@ -4,16 +4,22 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProductGrid } from "@/components/storefront/product-grid";
 import { ShopFilters } from "@/components/storefront/shop-filters";
-import { getCategories, getCategoryBySlug, getProducts } from "@/server/services/catalog";
+import { EmptyState } from "@/components/storefront/empty-state";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import {
+  catalogUnavailable,
+  getCategories,
+  getCategoryBySlug,
+  getProducts,
+} from "@/server/services/catalog";
 import type { SortOption } from "@/lib/constants";
 
 export const revalidate = 180;
 
-export async function generateStaticParams() {
-  const categories = await getCategories();
-  return categories.map((c) => ({ slug: c.slug }));
-}
-
+// No build-time slug list: the category list lives in the database, and a build
+// machine that cannot reach it would bake in an empty set of collections.
+// Pages are rendered on demand and cached by `revalidate` instead.
 export async function generateMetadata({
   params,
 }: {
@@ -41,7 +47,32 @@ export default async function CollectionPage({
   setRequestLocale(locale);
   const sp = await searchParams;
   const category = await getCategoryBySlug(slug);
-  if (!category) notFound();
+  if (!category) {
+    if (!catalogUnavailable()) notFound();
+    return (
+      <div className="shell py-16 md:py-24">
+        <EmptyState
+          title={
+            locale === "ar"
+              ? "مش قادرين نعرض الكولكشن دلوقتي"
+              : "We can't show this collection right now"
+          }
+          body={
+            locale === "ar"
+              ? "في مشكلة مؤقتة عندنا — جرّبي تحدّثي الصفحة بعد شوية."
+              : "A temporary problem on our side — refresh in a bit."
+          }
+          action={
+            <Button asChild variant="outline">
+              <Link href="/shop">
+                {locale === "ar" ? "رجوع للمتجر" : "Back to the shop"}
+              </Link>
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
 
   const t = await getTranslations({ locale, namespace: "category" });
   const rawSort = typeof sp.sort === "string" ? sp.sort : "newest";

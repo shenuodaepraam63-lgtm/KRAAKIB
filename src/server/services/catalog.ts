@@ -7,12 +7,7 @@ import {
   markOffline,
   withTimeout,
 } from "@/server/services/fallback";
-import {
-  fallbackBanners,
-  fallbackCategories,
-  fallbackProducts,
-  fallbackTestimonials,
-} from "@/lib/fallback-data";
+import { fallbackBanners, fallbackTestimonials } from "@/lib/fallback-data";
 import type { Banner, Category, Product, Testimonial } from "@/types/db";
 import type { SortOption } from "@/lib/constants";
 
@@ -27,22 +22,37 @@ function prepare(product: Product) {
   return product;
 }
 
-export const getCategories = cache(async (): Promise<Category[]> =>
-  liveOrFallback<Category[]>(
-    async () => {
-      const supabase = createPublicClient();
-      const { data, error } = await supabase
+/**
+ * The catalogue is read from the database and nowhere else.
+ *
+ * There is no local product mirror on purpose: a stale price baked into the
+ * bundle is a wrong price shown to a customer, and a deleted piece would keep
+ * selling. When the database is unreachable these functions return an empty
+ * result and `catalogUnavailable` tells the UI to say so honestly.
+ */
+export function catalogUnavailable() {
+  return !canUseLiveData();
+}
+
+export const getCategories = cache(async (): Promise<Category[]> => {
+  if (!canUseLiveData()) return [];
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await withTimeout(
+      supabase
         .from("categories")
         .select("*")
         .eq("is_active", true)
-        .order("sort_order", { ascending: true });
-      if (error) throw error;
-      return (data ?? []) as Category[];
-    },
-    fallbackCategories,
-    (rows) => rows.length === 0
-  )
-);
+        .order("sort_order", { ascending: true }),
+      3000
+    );
+    if (error || !data) return [];
+    return data as Category[];
+  } catch {
+    markOffline();
+    return [];
+  }
+});
 
 export const getCategoryBySlug = cache(async (slug: string): Promise<Category | null> => {
   const categories = await getCategories();
@@ -61,51 +71,18 @@ export interface ProductQuery {
   offset?: number;
 }
 
-function applyLocalQuery(query: ProductQuery) {
-  const {
-    categorySlug,
-    search,
-    sort = "newest",
-    availability,
-    onlyNew,
-    onlyFeatured,
-    onlyBestSeller,
-    limit = 24,
-    offset = 0,
-  } = query;
-
-  let items = [...fallbackProducts];
-  if (categorySlug) items = items.filter((p) => p.categories?.slug === categorySlug);
-  if (onlyNew) items = items.filter((p) => p.is_new_arrival);
-  if (onlyFeatured) items = items.filter((p) => p.is_featured);
-  if (onlyBestSeller) items = items.filter((p) => p.is_best_seller);
-  if (availability?.length)
-    items = items.filter((p) => availability.includes(p.availability));
-  if (search) {
-    const term = search.toLowerCase();
-    items = items.filter((p) =>
-      [p.name_ar, p.name_en, p.description_ar, p.description_en]
-        .filter(Boolean)
-        .some((field) => field!.toLowerCase().includes(term))
-    );
-  }
-
-  items.sort((a, b) => {
-    if (sort === "price_asc") return a.price - b.price;
-    if (sort === "price_desc") return b.price - a.price;
-    if (sort === "featured") return Number(b.is_featured) - Number(a.is_featured);
-    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-  });
-
-  return items.map(prepare);
+/** Escapes the wildcards PostgREST treats specially inside an ilike pattern. */
+function escapeLike(term: string) {
+  return term
+    .replace(/[%_\\]/g, "")
+    .replace(/[(),*]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export async function getProducts(query: ProductQuery = {}) {
   const { limit = 24, offset = 0 } = query;
-  if (!canUseLiveData()) {
-    const all = applyLocalQuery({ ...query, limit: 999, offset: 0 });
-    return { items: all.slice(offset, offset + limit), count: all.length };
-  }
+  if (!canUseLiveData()) return { items: [] as Product[], count: 0 };
 
   try {
     const supabase = createPublicClient();
@@ -125,7 +102,7 @@ export async function getProducts(query: ProductQuery = {}) {
     if (query.availability?.length)
       builder = builder.in("availability", query.availability);
     if (query.search) {
-      const term = query.search.replace(/[%,()*]/g, " ").trim();
+      const term = escapeLike(query.search);
       if (term) {
         builder = builder.or(
           `name_ar.ilike.%${term}%,name_en.ilike.%${term}%,description_ar.ilike.%${term}%,description_en.ilike.%${term}%`
@@ -153,24 +130,17 @@ export async function getProducts(query: ProductQuery = {}) {
       builder.range(offset, offset + limit - 1),
       3000
     );
-    if (error || !data) {
-      const all = applyLocalQuery({ ...query, limit: 999, offset: 0 });
-      return { items: all.slice(offset, offset + limit), count: all.length };
-    }
+    if (error || !data) return { items: [], count: 0 };
     const items = (data as unknown as Product[]).map(prepare);
     return { items, count: count ?? items.length };
   } catch {
     markOffline();
-    const all = applyLocalQuery({ ...query, limit: 999, offset: 0 });
-    return { items: all.slice(offset, offset + limit), count: all.length };
+    return { items: [], count: 0 };
   }
 }
 
 export const getProductBySlug = cache(async (slug: string) => {
-  if (!canUseLiveData()) {
-    const local = fallbackProducts.find((p) => p.slug === slug);
-    return local ? prepare({ ...local }) : null;
-  }
+  if (!canUseLiveData()) return null;
   try {
     const supabase = createPublicClient();
     const { data, error } = await withTimeout(
@@ -182,15 +152,11 @@ export const getProductBySlug = cache(async (slug: string) => {
         .maybeSingle(),
       3000
     );
-    if (error || !data) {
-      const local = fallbackProducts.find((p) => p.slug === slug);
-      return local ? prepare({ ...local }) : null;
-    }
+    if (error || !data) return null;
     return prepare(data as unknown as Product);
   } catch {
     markOffline();
-    const local = fallbackProducts.find((p) => p.slug === slug);
-    return local ? prepare({ ...local }) : null;
+    return null;
   }
 });
 

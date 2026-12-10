@@ -8,7 +8,10 @@ import { AddToCartForm } from "@/components/storefront/add-to-cart";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
 import { ProductCard } from "@/components/storefront/product-card";
 import { WhatsappLink } from "@/components/storefront/whatsapp-link";
+import { EmptyState } from "@/components/storefront/empty-state";
+import { Button } from "@/components/ui/button";
 import {
+  catalogUnavailable,
   getProducts,
   getProductBySlug,
   getRelatedProducts,
@@ -63,7 +66,35 @@ export default async function ProductPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const product = await getProductBySlug(slug);
-  if (!product) notFound();
+  if (!product) {
+    // A real "this doesn't exist" is a 404. A database we could not reach is
+    // not — 404ing whole catalogue during an outage delists it from search and
+    // tells the customer the piece is gone when it is not.
+    if (!catalogUnavailable()) notFound();
+    return (
+      <div className="shell py-16 md:py-24">
+        <EmptyState
+          title={
+            locale === "ar"
+              ? "مش قادرين نعرض القطعة دلوقتي"
+              : "We can't show this piece right now"
+          }
+          body={
+            locale === "ar"
+              ? "في مشكلة مؤقتة عندنا — جرّبي تحدّثي الصفحة بعد شوية."
+              : "A temporary problem on our side — refresh in a bit."
+          }
+          action={
+            <Button asChild variant="outline">
+              <Link href="/shop">
+                {locale === "ar" ? "رجوع للمتجر" : "Back to the shop"}
+              </Link>
+            </Button>
+          }
+        />
+      </div>
+    );
+  }
 
   const t = await getTranslations({ locale, namespace: "product" });
   const tc = await getTranslations({ locale, namespace: "common" });

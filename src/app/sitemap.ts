@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
-import { getCategories, getProducts } from "@/server/services/catalog";
+import {
+  catalogUnavailable,
+  getCategories,
+  getProducts,
+} from "@/server/services/catalog";
 import { routing } from "@/i18n/routing";
 
 export const revalidate = 3600;
@@ -10,6 +14,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getProducts({ limit: 200 }),
     getCategories(),
   ]);
+
+  // An empty catalogue must not drag the products out of the sitemap: that
+  // reads to a crawler as "these pages are gone" and they get dropped. When the
+  // database is unreachable we publish only the fixed pages and leave the
+  // product URLs alone; the next successful build puts them back.
+  const offline = catalogUnavailable();
 
   const staticPaths = ["", "/shop", "/about", "/contact", "/policies", "/favorites"];
 
@@ -29,6 +39,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       });
     }
+
+    if (offline) continue;
 
     for (const category of categories) {
       entries.push({
