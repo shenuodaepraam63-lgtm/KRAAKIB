@@ -23,7 +23,7 @@ export function Mascot({
       />
       <Image
         src="/images/mascot.png"
-        alt="KRAAKIB crowned bear mascot"
+        alt="Karakeeb crowned bear mascot"
         width={size}
         height={size}
         priority={priority}

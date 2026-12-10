@@ -1,6 +1,6 @@
-# KRAAKIB 🧸 — متجر هاند ميد ثنائي اللغة
+# Karakeeb 🧸 — متجر هاند ميد ثنائي اللغة
 
-Bilingual (AR/EN) handmade storefront + admin dashboard for **KRAAKIB**.
+Bilingual (AR/EN) handmade storefront + admin dashboard for **Karakeeb**.
 Orders are completed on **WhatsApp**; payment is **cash on delivery**.
 
 ## Stack

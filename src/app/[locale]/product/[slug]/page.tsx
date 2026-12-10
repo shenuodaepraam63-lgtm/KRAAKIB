@@ -92,7 +92,7 @@ export default async function ProductPage({
       i.url.startsWith("http") ? i.url : `${siteUrl}${i.url}`
     ),
     sku: product.id.slice(0, 8),
-    brand: { "@type": "Brand", name: "KRAAKIB" },
+    brand: { "@type": "Brand", name: "Karakeeb" },
     offers: {
       "@type": "Offer",
       priceCurrency: "EGP",
@@ -196,7 +196,7 @@ export default async function ProductPage({
               href={`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
                 isAr
                   ? `مرحباً كراكيب! عايزة أسأل عن ${product.name_ar} (${product.id.slice(0, 8)})`
-                  : `Hi KRAAKIB! I'd like to ask about ${product.name_en} (${product.id.slice(0, 8)})`
+                  : `Hi Karakeeb! I'd like to ask about ${product.name_en} (${product.id.slice(0, 8)})`
               )}`}
               target="_blank"
               rel="noopener noreferrer"

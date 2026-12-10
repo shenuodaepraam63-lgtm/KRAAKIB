@@ -10,7 +10,7 @@ import "@fontsource-variable/manrope";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "KRAAKIB Admin",
+  title: "Karakeeb Admin",
   robots: { index: false, follow: false },
 };
 

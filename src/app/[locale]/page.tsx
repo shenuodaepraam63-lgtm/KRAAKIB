@@ -163,7 +163,7 @@ export default async function HomePage({
         <Reveal>
           <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="eyebrow mb-2">KRAAKIB</p>
+              <p className="eyebrow mb-2">Karakeeb</p>
               <h2 className="display-md text-ink max-w-xl uppercase">
                 {T("products_title")}
               </h2>
@@ -350,7 +350,7 @@ export default async function HomePage({
                 >
                   <div className={`max-w-md ${i % 2 === 1 ? "text-end" : ""}`}>
                     <p className="eyebrow mb-3">
-                      {String(i + 1).padStart(2, "0")} — KRAAKIB
+                      {String(i + 1).padStart(2, "0")} — Karakeeb
                     </p>
                     <h2 className="display-md text-ink uppercase">
                       {bannerTitle(banner, locale)}

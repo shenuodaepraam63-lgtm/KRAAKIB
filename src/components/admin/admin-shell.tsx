@@ -79,7 +79,7 @@ export function AdminShell({
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 bg-teal-900 p-5 lg:flex">
         <div>
           <p className="text-cream font-[family-name:var(--font-display)] text-lg tracking-[0.2em]">
-            KRAAKIB
+            Karakeeb
           </p>
           <p className="text-turquoise/80 text-[10px] tracking-[0.24em] uppercase">
             Admin panel
@@ -144,7 +144,7 @@ export function AdminShell({
           />
           <aside className="absolute inset-y-0 end-0 flex w-72 flex-col gap-6 bg-teal-900 p-5">
             <p className="text-cream font-[family-name:var(--font-display)] text-lg tracking-[0.2em]">
-              KRAAKIB
+              Karakeeb
             </p>
             {nav}
             <form action={signOutAdmin} className="border-cream/15 border-t pt-4">

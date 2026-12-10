@@ -1,5 +1,5 @@
 export const BRAND = {
-  name: "KRAAKIB",
+  name: "Karakeeb",
   nameAr: "كراكيب",
   tagline: {
     ar: "منتجات يدوية بحب",

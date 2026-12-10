@@ -33,14 +33,14 @@ export const FALLBACK_SETTINGS: SettingsMap = {
   },
   brand_story_ar: {
     ar: "بدأت كراكيب من شغف بسيط بالأشياء المصنوعة باليد. كل قطعة بتمر بين إيدين رحيل قبل ما توصلك، ومفيش قطعتين متشابهين تماماً.",
-    en: "KRAAKIB started from a simple love for handmade things. Every piece passes through Raheel's hands before it reaches you, and no two pieces are exactly alike.",
+    en: "Karakeeb started from a simple love for handmade things. Every piece passes through Raheel's hands before it reaches you, and no two pieces are exactly alike.",
   },
   about_ar: {
     ar: "كراكيب علامة مستقلة للمنتجات اليدوية، هدفها إن كل هدية أو قطعة تحمل إحساس شخصي ومتكررش.",
-    en: "KRAAKIB is an independent handmade brand with one goal: every gift and every piece should feel personal and never repeated.",
+    en: "Karakeeb is an independent handmade brand with one goal: every gift and every piece should feel personal and never repeated.",
   },
   currency: { ar: "EGP", en: "EGP" },
-  hero_kicker: { ar: "كراكيب — صناعة يدوية مصرية", en: "KRAAKIB — Egyptian handmade" },
+  hero_kicker: { ar: "كراكيب — صناعة يدوية مصرية", en: "Karakeeb — Egyptian handmade" },
   hero_title: { ar: "الحكاية مش في الهدية…", en: "It is not the gift…" },
   hero_title_accent: { ar: "الحكاية في التفاصيل", en: "it is the details" },
   hero_desc: {
@@ -72,18 +72,18 @@ export const FALLBACK_SETTINGS: SettingsMap = {
   new_subtitle: { ar: "آخر اللي خرج من الورشة.", en: "Fresh from the studio." },
   best_title: { ar: "الأكثر مبيعاً", en: "Best sellers" },
   best_subtitle: { ar: "الحاجات اللي الكل بيسأل عليها.", en: "The pieces everyone asks about." },
-  story_title: { ar: "حكاية كراكيب", en: "The KRAAKIB story" },
+  story_title: { ar: "حكاية كراكيب", en: "The Karakeeb story" },
   story_body: {
     ar: "كراكيب بدأت من شغف بسيط بالأشياء المصنوعة باليد. كل قطعة بتمر بين إيدين رحيل قبل ما توصلك، ومفيش قطعتين متشابهين تماماً — عشان كده كل حاجة عندنا ليها شخصية خاصة.",
-    en: "KRAAKIB began with a simple love for handmade things. Every piece passes through Raheel's hands before it reaches you, and no two pieces are exactly alike.",
+    en: "Karakeeb began with a simple love for handmade things. Every piece passes through Raheel's hands before it reaches you, and no two pieces are exactly alike.",
   },
   story_quote: {
     ar: "بحب كل قطعة تطلع من إيدي وكأنها هدية لصاحبتها.",
     en: "I love when a piece leaves my hands feeling like it was already a gift for someone.",
   },
-  story_author: { ar: "رحيل — مؤسسة كراكيب", en: "Raheel — founder of KRAAKIB" },
+  story_author: { ar: "رحيل — مؤسسة كراكيب", en: "Raheel — founder of Karakeeb" },
   story_image: { ar: "/images/editorial-2.jpg", en: "/images/editorial-2.jpg" },
-  why_title: { ar: "ليه كراكيب؟", en: "Why KRAAKIB?" },
+  why_title: { ar: "ليه كراكيب؟", en: "Why Karakeeb?" },
   why1_title: { ar: "صناعة يدوية 100%", en: "100% handmade" },
   why1_body: { ar: "كل قطعة معمولة يدوياً بحب واهتمام بالتفاصيل.", en: "Every piece is made by hand with attention to detail." },
   why2_title: { ar: "تصميمات فريدة", en: "Unique designs" },
@@ -104,27 +104,27 @@ export const FALLBACK_SETTINGS: SettingsMap = {
   newsletter_note: { ar: "هنبعتلك بس الجديد، وممكن تلغي في أي وقت.", en: "Only the good stuff, unsubscribe any time." },
   about_intro: {
     ar: "كراكيب علامة يدوية مستقلة، بدأت من حب رحيل للأشياء اللي ليها روح.",
-    en: "KRAAKIB is an independent handmade brand that began with Raheel's love for things that carry soul.",
+    en: "Karakeeb is an independent handmade brand that began with Raheel's love for things that carry soul.",
   },
   about_story: {
     ar: "بدأت كراكيب كتجربة صغيرة على السوشيال ميديا، بقطعة أو قطعتين في الشهر. مع الوقت كبر الحب، وبقت كراكيب مساحة لكل حاجة معمولة بإيدين.",
-    en: "KRAAKIB started as a small experiment on social media, a piece or two a month. Over time the love grew into a space for everything made by hand.",
+    en: "Karakeeb started as a small experiment on social media, a piece or two a month. Over time the love grew into a space for everything made by hand.",
   },
   about_philosophy: {
     ar: "إحنا مؤمنين إن الهدية الحقيقية هي اللي فيها جزء من الشخص اللي عملها.",
     en: "We believe a real gift holds a part of the person who made it.",
   },
   about_process1: { ar: "اختيار الخامة والألوان", en: "Choosing materials and colours" },
-  about_process1_body: { ar: "بنختار خامات آمنة وألوان هادية قريبة من هوية كراكيب.", en: "Safe materials and calm colours that match the KRAAKIB identity." },
+  about_process1_body: { ar: "بنختار خامات آمنة وألوان هادية قريبة من هوية كراكيب.", en: "Safe materials and calm colours that match the Karakeeb identity." },
   about_process2: { ar: "التصنيع اليدوي", en: "Handmade production" },
   about_process2_body: { ar: "كل قطعة بتتعمل يدوياً من أول الشكل لأدق التفاصيل.", en: "Every piece is made by hand, down to the finest details." },
   about_process3: { ar: "التغليف والشحن", en: "Packaging and shipping" },
   about_process3_body: { ar: "بنغلّف كل طلب بعناية وبنشح لكل محافظات مصر.", en: "Each order is packed with care and shipped across Egypt." },
   owner_name: { ar: "رحيل", en: "Raheel" },
-  owner_role: { ar: "مؤسسة كراكيب", en: "Founder of KRAAKIB" },
+  owner_role: { ar: "مؤسسة كراكيب", en: "Founder of Karakeeb" },
   owner_bio: {
     ar: "بدأت كراكيب لأني بحب أهدي الناس حاجات فيها إحساس. لو عندك مناسبة أو فكرة خاصة كلميني على واتساب.",
-    en: "I started KRAAKIB because I love gifting people things that feel personal. Message me on WhatsApp for anything custom.",
+    en: "I started Karakeeb because I love gifting people things that feel personal. Message me on WhatsApp for anything custom.",
   },
   owner_image: { ar: "/images/editorial-1.jpg", en: "/images/editorial-1.jpg" },
   about_image: { ar: "/images/editorial-2.jpg", en: "/images/editorial-2.jpg" },
@@ -145,11 +145,11 @@ export const FALLBACK_SETTINGS: SettingsMap = {
   },
   policy_terms: {
     ar: "استخدام الموقع معناه موافقتك إن الأسعار بالجنيه المصري وقابلة للتحديث، وإن الطلب بيعتبر مؤكد بعد موافقة كراكيب على واتساب فقط.",
-    en: "By using this site you agree prices are in EGP and may change, and an order is confirmed only after KRAAKIB accepts it on WhatsApp.",
+    en: "By using this site you agree prices are in EGP and may change, and an order is confirmed only after Karakeeb accepts it on WhatsApp.",
   },
   footer_about: {
     ar: "كراكيب — منتجات يدوية مصنوعة بحب في مصر.",
-    en: "KRAAKIB — handmade pieces made with love in Egypt.",
+    en: "Karakeeb — handmade pieces made with love in Egypt.",
   },
 };
 

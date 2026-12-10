@@ -58,7 +58,7 @@ export default async function ContactPage({
       title: t("facebook"),
       body: t("facebookBody"),
       href: settingValue(settings, "facebook_url", locale),
-      value: "KRAAKIB",
+      value: "Karakeeb",
       cta: "Facebook",
     },
     {
@@ -74,7 +74,7 @@ export default async function ContactPage({
   return (
     <div>
       <div className="shell py-12 text-center md:py-16">
-        <p className="eyebrow mb-2">KRAAKIB</p>
+        <p className="eyebrow mb-2">Karakeeb</p>
         <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[3.8rem]">
           {t("title")}
         </h1>

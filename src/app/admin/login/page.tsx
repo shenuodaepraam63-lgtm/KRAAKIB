@@ -18,7 +18,7 @@ export default async function AdminLoginPage() {
         <div className="flex flex-col items-center text-center">
           <Mascot size={96} floating />
           <h1 className="text-ink mt-4 font-[family-name:var(--font-display)] text-2xl tracking-[0.16em]">
-            KRAAKIB
+            Karakeeb
           </h1>
           <p className="text-teddy mt-1 text-xs tracking-[0.22em] uppercase">
             Admin access
@@ -29,7 +29,7 @@ export default async function AdminLoginPage() {
         </div>
         <LoginForm />
         <p className="text-muted mt-6 text-center text-[11px]">
-          © {new Date().getFullYear()} KRAAKIB · محمي بجلسات آمنة على السيرفر
+          © {new Date().getFullYear()} Karakeeb · محمي بجلسات آمنة على السيرفر
         </p>
       </div>
     </div>
