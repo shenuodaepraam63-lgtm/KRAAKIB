@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Pencil, Trash2, Loader2, Star } from "lucide-react";
 import { toast } from "sonner";
+import { describeApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -126,7 +127,9 @@ export function ProductsManager({
     if (!form) return;
     setSaving(true);
     const payload = {
-      slug: form.slug || slugify(form.name_en || form.name_ar),
+      // Normalise here: a typed "Kraakib" must become "kraakib" rather than
+      // bouncing off the server validator with an opaque VALIDATION_ERROR.
+      slug: slugify(form.slug || form.name_en || form.name_ar),
       name_ar: form.name_ar,
       name_en: form.name_en,
       description_ar: form.description_ar || null,
@@ -166,8 +169,11 @@ export function ProductsManager({
         }
       );
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error ?? "فشل الحفظ");
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          details?: unknown;
+        };
+        throw new Error(describeApiError(data.error, data.details));
       }
       toast.success(form.id ? "تم تحديث المنتج" : "تم إضافة المنتج");
       setForm(null);
@@ -324,10 +330,13 @@ export function ProductsManager({
                 />
               </Field>
 
-              <Field label="الرابط (slug)">
+              <Field
+                label="الرابط (slug)"
+                hint={`سيُستخدم: ${slugify(form.slug || form.name_en || form.name_ar) || "—"}`}
+              >
                 <Input
                   value={form.slug}
-                  placeholder="auto-generated"
+                  placeholder={slugify(form.name_en || form.name_ar) || "auto-generated"}
                   dir="ltr"
                   onChange={(e) => set("slug", e.target.value)}
                 />
@@ -501,10 +510,23 @@ export function ProductsManager({
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
+      {hint && (
+        <p className="text-muted font-mono text-[10px]" dir="ltr">
+          {hint}
+        </p>
+      )}
       {children}
     </div>
   );

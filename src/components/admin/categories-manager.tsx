@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { describeApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,6 +38,14 @@ const EMPTY: Form = {
   is_active: true,
 };
 
+async function failMessage(res: Response, fallback = "فشل الحفظ") {
+  const data = (await res.json().catch(() => ({}))) as {
+    error?: string;
+    details?: unknown;
+  };
+  return describeApiError(data.error, data.details) || fallback;
+}
+
 export function CategoriesManager({ categories }: { categories: Category[] }) {
   const router = useRouter();
   const [form, setForm] = useState<Form | null>(null);
@@ -67,7 +76,7 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
           }),
         }
       );
-      if (!res.ok) throw new Error("فشل الحفظ");
+      if (!res.ok) throw new Error(await failMessage(res));
       toast.success("تم الحفظ");
       setForm(null);
       router.refresh();
@@ -82,7 +91,7 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
     if (!window.confirm(`حذف قسم «${name}»؟ المنتجات المرتبطة هتفضل بدون قسم.`)) return;
     try {
       const res = await fetch(`/api/admin/categories/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(await failMessage(res));
       toast.success("تم الحذف");
       router.refresh();
     } catch {
