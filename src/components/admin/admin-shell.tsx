@@ -17,6 +17,7 @@ import {
   MessageSquareQuote,
   FolderOpen,
   ShieldCheck,
+  Eye,
 } from "lucide-react";
 import { signOutAdmin } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -27,8 +28,13 @@ const NAV = [
   { href: "/admin/collections", label: "الكولكشنات", Icon: FolderTree },
   { href: "/admin/content/texts", label: "نصوص الموقع", Icon: Type },
   { href: "/admin/content/banners", label: "الصور والبانرات", Icon: Images },
-  { href: "/admin/content/testimonials", label: "آراء العملاء", Icon: MessageSquareQuote },
+  {
+    href: "/admin/content/testimonials",
+    label: "آراء العملاء",
+    Icon: MessageSquareQuote,
+  },
   { href: "/admin/content/media", label: "مكتبة الصور", Icon: FolderOpen },
+  { href: "/admin/visits", label: "الزيارات", Icon: Eye },
   { href: "/admin/settings", label: "الإعدادات", Icon: Settings },
   { href: "/admin/security", label: "الأمان", Icon: ShieldCheck },
 ];
@@ -81,7 +87,6 @@ export function AdminShell({
         </div>
         {nav}
         <div className="border-cream/15 space-y-2 border-t pt-4">
-          <p className="text-cream/60 truncate text-[11px]">{session.email}</p>
           <p className="text-turquoise text-[10px] font-bold tracking-widest uppercase">
             {session.role}
           </p>
