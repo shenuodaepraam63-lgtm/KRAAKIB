@@ -52,7 +52,13 @@ function humanise(report: ErrorReport) {
   return raw || "خطأ غير متوقع بدون نص.";
 }
 
-export function ErrorsManager({ initial }: { initial: ErrorReport[] }) {
+export function ErrorsManager({
+  initial,
+  loadError,
+}: {
+  initial: ErrorReport[];
+  loadError?: string | null;
+}) {
   const router = useRouter();
   const [reports, setReports] = useState(initial);
   const [showResolved, setShowResolved] = useState(false);
@@ -97,6 +103,11 @@ export function ErrorsManager({ initial }: { initial: ErrorReport[] }) {
     } catch {
       toast.error("المتصفح منع النسخ — اعملي تحديد يدوي.");
     }
+  }
+
+  if (loadError) {
+    // The banner above already explains the failure — don't also claim "no errors".
+    return null;
   }
 
   if (reports.length === 0) {
