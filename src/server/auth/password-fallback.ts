@@ -1,19 +1,19 @@
 import "server-only";
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
-import { ADMIN_LOGIN_DOMAIN } from "@/features/auth/constants";
 
 /**
- * Owner sign-in that does not depend on GoTrue.
+ * Owner sign-in that does not depend on GoTrue's admin API.
  *
- * GoTrue can return 500 `Database error querying schema` when its own internal
- * database role/state is wrong. That is Supabase-side, outside our reach, and it
- * locked the owner out of their own store. Admin authentication is therefore done
- * here: bcrypt is verified by `public.verify_admin_password()`, and the session is
- * a signed, HttpOnly cookie that only this server can mint.
+ * GoTrue returns 500s (`Database error querying schema`,
+ * `Database error finding users`) because its internal state is broken. Those
+ * errors come from the GoTrue admin endpoints — crucially, `listUsers()` — so we
+ * never call them. Everything below is plain SQL against `auth.users` via the
+ * service role:
  *
- * Storefront/buyer flows are untouched — there is no customer auth by design.
+ *   verify_admin_password() -> bcrypt check + user id in one round trip
+ *   signed HttpOnly cookie  -> our own session, no GoTrue involvement
  */
 
 export const ADMIN_COOKIE = "kraakib_admin";
@@ -57,6 +57,7 @@ export function readSessionToken(token: string | undefined): FallbackSession | n
 
   const a = Buffer.from(signature);
   const b = Buffer.from(expected);
+  // Length check first: timingSafeEqual throws on mismatched lengths.
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
 
   try {
@@ -71,7 +72,6 @@ export function readSessionToken(token: string | undefined): FallbackSession | n
   }
 }
 
-/** Reads the signed admin cookie (server-only). */
 export async function getFallbackSession(): Promise<FallbackSession | null> {
   const store = await cookies();
   return readSessionToken(store.get(ADMIN_COOKIE)?.value);
@@ -105,58 +105,33 @@ export type VerifyResult =
   | { status: "unavailable"; reason: string };
 
 /**
- * Verifies an admin password directly against `auth.users` bcrypt, then checks
- * authorization. Never throws.
+ * Verifies an email/password pair against `auth.users` and returns the user id.
+ * No GoTrue admin API is touched, so it keeps working while GoTrue is broken.
  */
 export async function verifyAdminPassword(
-  username: string,
+  email: string,
   password: string
 ): Promise<VerifyResult> {
-  const email = `${username.trim().toLowerCase()}@${ADMIN_LOGIN_DOMAIN}`;
-
-  let verified: boolean;
-  let userId: string | null = null;
+  const normalized = email.trim().toLowerCase();
 
   try {
     const supabase = createAdminClient();
-    const { data, error } = await supabase.rpc("verify_admin_password", {
-      p_email: email,
+
+    // One round trip: bcrypt check plus the user row, joined to the profile so
+    // a valid password for a non-admin account can never mint an admin cookie.
+    const { data, error } = await supabase.rpc("verify_admin_credentials", {
+      p_email: normalized,
       p_password: password,
     });
     if (error) return { status: "unavailable", reason: error.message };
-    verified = data === true;
 
-    if (!verified) return { status: "rejected" };
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row?.user_id) return { status: "rejected" };
 
-    const { data: list, error: listError } = await supabase.auth.admin.listUsers();
-    if (listError) return { status: "unavailable", reason: listError.message };
-    userId = list?.users.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
+    return { status: "verified", userId: row.user_id, email: normalized };
   } catch (e) {
     return { status: "unavailable", reason: (e as Error).message };
   }
-
-  if (!userId) return { status: "rejected" };
-
-  // Authorization: must be a registered admin (or explicitly allow-listed).
-  try {
-    const supabase = createAdminClient();
-    const { data: profile } = await supabase
-      .from("admin_profiles")
-      .select("id")
-      .eq("id", userId)
-      .maybeSingle();
-
-    const allowed = (process.env.ADMIN_EMAILS ?? "raheel@login.kraakib.app")
-      .split(",")
-      .map((value) => value.trim().toLowerCase())
-      .filter(Boolean);
-
-    if (!profile && !allowed.includes(email)) return { status: "rejected" };
-  } catch (e) {
-    return { status: "unavailable", reason: (e as Error).message };
-  }
-
-  return { status: "verified", userId, email };
 }
 
 /** Non-secret fingerprint so /api/health can prove the secret is configured. */
@@ -164,8 +139,4 @@ export function sessionSecretFingerprint(): string | null {
   const key = secret();
   if (!key) return null;
   return createHmac("sha256", key).update("fingerprint").digest("hex").slice(0, 8);
-}
-
-export function newSessionId(): string {
-  return randomUUID();
 }

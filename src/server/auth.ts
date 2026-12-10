@@ -41,7 +41,7 @@ export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
       .maybeSingle();
 
     if (!profile) {
-      const allowed = (process.env.ADMIN_EMAILS ?? "raheel@login.kraakib.app")
+      const allowed = (process.env.ADMIN_EMAILS ?? "kraakib033@gmail.com")
         .split(",")
         .map((value) => value.trim().toLowerCase())
         .filter(Boolean);
