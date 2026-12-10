@@ -71,11 +71,6 @@ export function LoginForm() {
           className="rounded-none border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
         >
           {ERRORS[state.error] ?? "حدث خطأ غير متوقع."}
-          {state.detail && (
-            <span className="mt-1 block font-mono text-[10px] opacity-70" dir="ltr">
-              {state.detail}
-            </span>
-          )}
         </p>
       )}
 

@@ -11,13 +11,14 @@ import {
   setFallbackSession,
   verifyAdminPassword,
 } from "@/server/auth/password-fallback";
+import { checkLockout, recordAttempt } from "@/server/auth/lockout";
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(6).max(128),
 });
 
-export type LoginState = { error?: string; detail?: string };
+export type LoginState = { error?: string };
 
 /**
  * Two layers: per-account (one address being hammered) and per-IP (credential
@@ -59,25 +60,31 @@ export async function signInAdmin(
     headerList.get("x-real-ip") ||
     "unknown";
 
+  // Fast per-instance guard, then the durable Postgres-backed lockout.
   if (tooManyAttempts(parsed.data.email, ip)) return { error: "rate_limited" };
+
+  const lockout = await checkLockout(parsed.data.email, ip);
+  if (lockout.locked) return { error: "rate_limited" };
 
   // Authoritative check: bcrypt against auth.users, joined to admin_profiles so
   // only real admins pass. Pulses no GoTrue admin endpoint, which is what keeps
   // breaking (`Database error finding users`).
   const check = await verifyAdminPassword(parsed.data.email, parsed.data.password);
 
-  if (check.status === "rejected") return { error: "invalid_credentials" };
+  if (check.status === "rejected") {
+    await recordAttempt(parsed.data.email, ip, false);
+    return { error: "invalid_credentials" };
+  }
 
   if (check.status === "unavailable") {
-    return { error: "server_error", detail: check.reason };
+    return { error: "server_error" };
   }
+
+  await recordAttempt(parsed.data.email, ip, true);
 
   const cookieSet = await setFallbackSession(check.userId, check.email);
   if (!cookieSet) {
-    return {
-      error: "missing_session_secret",
-      detail: "ADMIN_SESSION_SECRET must be at least 32 characters",
-    };
+    return { error: "missing_session_secret" };
   }
 
   // Best effort: also obtain a GoTrue session so Supabase-backed admin features

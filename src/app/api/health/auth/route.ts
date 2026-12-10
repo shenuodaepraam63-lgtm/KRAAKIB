@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireDiagnostics } from "@/server/diagnostics";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,13 @@ export const dynamic = "force-dynamic";
  * account, so it never touches the owner's real credentials).
  */
 export async function GET(request: Request) {
+  if (!(await requireDiagnostics())) {
+    return NextResponse.json(
+      { error: "NOT_FOUND" },
+      { status: 404, headers: { "cache-control": "no-store" } }
+    );
+  }
+
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
   const probe = new URL(request.url).searchParams.get("probe");
