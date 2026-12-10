@@ -65,7 +65,10 @@ export async function getAdminStats(): Promise<AdminStats> {
     if (products.error || clicks.error) return EMPTY;
 
     const rows = products.data ?? [];
-    const clickRows = (clicks.data ?? []) as { created_at: string; source: string | null }[];
+    const clickRows = (clicks.data ?? []) as {
+      created_at: string;
+      source: string | null;
+    }[];
 
     const today = cairoDay();
     const week: { day: string; count: number }[] = [];

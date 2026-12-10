@@ -22,20 +22,23 @@ const schema = z.object({
  * validation, hashing (bcrypt) and session revocation.
  */
 export async function PUT(request: Request) {
-  return handleRoute(async () => {
-    const session = await requireAdminApi();
+  return handleRoute(
+    async () => {
+      const session = await requireAdminApi();
 
-    const limited = rateLimit(clientKey(request, "password"), 5, 10 * 60_000);
-    if (!limited.ok) throw new ApiError("RATE_LIMITED", 429);
+      const limited = rateLimit(clientKey(request, "password"), 5, 10 * 60_000);
+      if (!limited.ok) throw new ApiError("RATE_LIMITED", 429);
 
-    const { password } = await parseBody(request, schema);
+      const { password } = await parseBody(request, schema);
 
-    const supabase = createAdminClient();
-    const { error } = await supabase.auth.admin.updateUserById(session.userId, {
-      password,
-    });
-    if (error) throw new Error(error.message);
+      const supabase = createAdminClient();
+      const { error } = await supabase.auth.admin.updateUserById(session.userId, {
+        password,
+      });
+      if (error) throw new Error(error.message);
 
-    return jsonOk({ updated: true, email: session.email });
-  }, { route: "/api/admin/auth/password", request });
+      return jsonOk({ updated: true, email: session.email });
+    },
+    { route: "/api/admin/auth/password", request }
+  );
 }

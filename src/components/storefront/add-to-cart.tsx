@@ -18,9 +18,15 @@ export function AddToCartForm({ product, locale }: { product: Product; locale: s
   const [size, setSize] = useState<string | null>(product.sizes?.[0] ?? null);
   const [justAdded, setJustAdded] = useState(false);
 
+  // Ready-made pieces are limited by what is physically on the shelf; pieces
+  // made to order can be requested in any quantity.
+  const stockLeft =
+    product.availability === "available" ? (product.stock_quantity ?? 0) : null;
   const unavailable =
     product.availability === "out_of_stock" ||
-    product.availability === "temporarily_unavailable";
+    product.availability === "temporarily_unavailable" ||
+    stockLeft === 0;
+  const maxQuantity = stockLeft === null ? 20 : Math.min(20, stockLeft);
 
   function handleAdd() {
     addItem(toCartItem(product, { color, size, quantity }));
@@ -100,8 +106,9 @@ export function AddToCartForm({ product, locale }: { product: Product; locale: s
           </span>
           <button
             type="button"
-            onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-            className="text-ink hover:bg-ink/5 flex h-full w-11 items-center justify-center transition"
+            onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
+            disabled={quantity >= maxQuantity}
+            className="text-ink hover:bg-ink/5 flex h-full w-11 items-center justify-center transition disabled:cursor-not-allowed disabled:opacity-30"
             aria-label="+"
           >
             <Plus className="size-3.5" />
@@ -113,6 +120,14 @@ export function AddToCartForm({ product, locale }: { product: Product; locale: s
           {unavailable ? t("outOfStock") : justAdded ? t("added") : t("addToCart")}
         </Button>
       </div>
+
+      {!unavailable && stockLeft !== null && stockLeft <= 5 && (
+        <p className="text-[11.5px] font-medium text-amber-700">
+          {locale === "ar"
+            ? `فاضل ${stockLeft} قطع بس في المخزن.`
+            : `Only ${stockLeft} left in stock.`}
+        </p>
+      )}
 
       {unavailable && (
         <p className="border-line bg-cream/60 text-ink border px-4 py-3 text-[11.5px] leading-relaxed">

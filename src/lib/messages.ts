@@ -28,6 +28,14 @@ export const MESSAGES = {
     ar: "الإيميل مش مظبوط — اكتبيه بالشكل الصحيح.",
     en: "That email doesn't look right.",
   },
+  SUBSCRIBED: {
+    ar: "اتسجلتي — هنبعتلك أول ما ينزل جديد.",
+    en: "You're in — we'll write when something new lands.",
+  },
+  SUBSCRIBE_FAILED: {
+    ar: "معرفناش نسجّلك دلوقتي — جرّبي تاني بعد شوية.",
+    en: "We couldn't save that just now — please try again.",
+  },
   INVALID_SLUG: {
     ar: "الرابط لازم حروف إنجليزي صغيرة وأرقام وشرطات بس (مثال: candle-set).",
     en: "The slug can only use lowercase letters, numbers and dashes.",
@@ -68,6 +76,14 @@ export const MESSAGES = {
     en: "The request was malformed. Refresh and retry.",
   },
   MESSAGE_REQUIRED: { ar: "اكتبي رسالتك الأول.", en: "Please write your message first." },
+  PRICE_CHANGED: {
+    ar: "السعر اتغيّر من آخر مرة شوفتيها — راجعي السلة واضغطي تحديث قبل ما نبعت الطلب.",
+    en: "A price changed since you added it. Review your bag and press update before sending.",
+  },
+  STOCK_CHANGED: {
+    ar: "الكمية المتاحة اتغيّرت — راجعي السلة واضغطي تحديث.",
+    en: "Availability changed. Review your bag and press update.",
+  },
   UNAUTHORIZED: {
     ar: "الجلسة انتهت — سجّلي الدخول تاني وكمّلي.",
     en: "Your session expired. Please sign in again.",
@@ -110,6 +126,8 @@ const FIXABLE = new Set<string>([
   "MESSAGE_REQUIRED",
   "VALIDATION_ERROR",
   "UNAUTHORIZED",
+  "PRICE_CHANGED",
+  "STOCK_CHANGED",
 ]);
 
 /** Codes that mean the platform is broken and the admin must know. */

@@ -42,47 +42,50 @@ function looksLikeImage(bytes: Uint8Array): boolean {
  * so a renamed .svg/.html can never land in the public bucket.
  */
 export async function POST(request: Request) {
-  return handleRoute(async () => {
-    const session = await requireAdminApi();
+  return handleRoute(
+    async () => {
+      const session = await requireAdminApi();
 
-    const limited = rateLimit(clientKey(request, "upload"), 30, 60_000);
-    if (!limited.ok) {
-      throw new ApiError("RATE_LIMITED", 429, {
-        retryAfter: limited.retryAfterSeconds,
+      const limited = rateLimit(clientKey(request, "upload"), 30, 60_000);
+      if (!limited.ok) {
+        throw new ApiError("RATE_LIMITED", 429, {
+          retryAfter: limited.retryAfterSeconds,
+        });
+      }
+
+      const form = await request.formData();
+      const file = form.get("file");
+      const folder = String(form.get("folder") ?? "products").replace(/[^a-z-]/g, "");
+
+      if (!(file instanceof File)) throw new ApiError("FILE_REQUIRED", 400);
+      if (file.size === 0) throw new ApiError("EMPTY_FILE", 400);
+      if (file.size > MAX_UPLOAD_BYTES) throw new ApiError("FILE_TOO_LARGE", 413);
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type))
+        throw new ApiError("INVALID_FILE_TYPE", 415);
+
+      const ext = EXTENSIONS[file.type];
+      if (!ext) throw new ApiError("INVALID_FILE_TYPE", 415);
+
+      const buffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      if (!looksLikeImage(bytes)) throw new ApiError("INVALID_FILE_CONTENT", 415);
+
+      const safeFolder = ["products", "categories", "banners", "misc"].includes(folder)
+        ? folder
+        : "misc";
+      const path = `${safeFolder}/${session.userId.slice(0, 8)}-${Date.now()}.${ext}`;
+
+      const supabase = createAdminClient();
+      const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, bytes, {
+        contentType: file.type,
+        upsert: false,
+        cacheControl: "31536000",
       });
-    }
+      if (error) throw new ApiError("UPLOAD_FAILED", 502, error.message);
 
-    const form = await request.formData();
-    const file = form.get("file");
-    const folder = String(form.get("folder") ?? "products").replace(/[^a-z-]/g, "");
-
-    if (!(file instanceof File)) throw new ApiError("FILE_REQUIRED", 400);
-    if (file.size === 0) throw new ApiError("EMPTY_FILE", 400);
-    if (file.size > MAX_UPLOAD_BYTES) throw new ApiError("FILE_TOO_LARGE", 413);
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type))
-      throw new ApiError("INVALID_FILE_TYPE", 415);
-
-    const ext = EXTENSIONS[file.type];
-    if (!ext) throw new ApiError("INVALID_FILE_TYPE", 415);
-
-    const buffer = await file.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    if (!looksLikeImage(bytes)) throw new ApiError("INVALID_FILE_CONTENT", 415);
-
-    const safeFolder = ["products", "categories", "banners", "misc"].includes(folder)
-      ? folder
-      : "misc";
-    const path = `${safeFolder}/${session.userId.slice(0, 8)}-${Date.now()}.${ext}`;
-
-    const supabase = createAdminClient();
-    const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, bytes, {
-      contentType: file.type,
-      upsert: false,
-      cacheControl: "31536000",
-    });
-    if (error) throw new ApiError("UPLOAD_FAILED", 502, error.message);
-
-    const { data } = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path);
-    return jsonOk({ url: data.publicUrl, path }, { status: 201 });
-  }, { route: "/api/admin/upload", request });
+      const { data } = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path);
+      return jsonOk({ url: data.publicUrl, path }, { status: 201 });
+    },
+    { route: "/api/admin/upload", request }
+  );
 }

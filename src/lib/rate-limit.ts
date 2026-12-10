@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 
 /**
  * Sliding-window in-memory rate limiter.
@@ -39,10 +40,30 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   };
 }
 
-/** Best-effort client identity from the proxy headers Vercel sets. */
+/**
+ * Best-effort client identity from the proxy headers Vercel sets.
+ *
+ * The address is hashed with the same salt the order trail uses, then truncated:
+ * a limiter only needs to tell two callers apart, and this way the process
+ * never holds a plain IP in memory (or in a heap dump).
+ */
 export function clientKey(request: Request, scope: string): string {
   const forwarded = request.headers.get("x-forwarded-for");
   const ip =
     forwarded?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
-  return `${scope}:${ip}`;
+  return `${scope}:${hashKey(ip)}`;
+}
+
+let salt: string | null = null;
+
+function hashKey(value: string) {
+  if (salt === null) {
+    // Same salt the order trail uses, so the two hashes cannot be cross-read
+    // and neither is reversible without the server's secret.
+    salt =
+      process.env.ADMIN_SESSION_SECRET ??
+      process.env.SUPABASE_SERVICE_ROLE_KEY ??
+      "karakeeb";
+  }
+  return createHash("sha256").update(`${salt}:${value}`).digest("hex").slice(0, 16);
 }

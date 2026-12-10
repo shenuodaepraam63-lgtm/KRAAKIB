@@ -19,6 +19,8 @@ import {
   ShieldCheck,
   Eye,
   AlertTriangle,
+  Mail,
+  ReceiptText,
 } from "lucide-react";
 import { signOutAdmin } from "@/features/auth/actions";
 import { cn } from "@/lib/utils";
@@ -26,6 +28,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/admin", label: "نظرة عامة", Icon: LayoutDashboard },
   { href: "/admin/products", label: "المنتجات", Icon: Package },
+  { href: "/admin/orders", label: "الطلبات", Icon: ReceiptText },
   { href: "/admin/collections", label: "الكولكشنات", Icon: FolderTree },
   { href: "/admin/content/texts", label: "نصوص الموقع", Icon: Type },
   { href: "/admin/content/banners", label: "الصور والبانرات", Icon: Images },
@@ -37,6 +40,7 @@ const NAV = [
   { href: "/admin/content/media", label: "مكتبة الصور", Icon: FolderOpen },
   { href: "/admin/errors", label: "مشاكل الموقع", Icon: AlertTriangle },
   { href: "/admin/visits", label: "الزيارات", Icon: Eye },
+  { href: "/admin/subscribers", label: "المشتركين", Icon: Mail },
   { href: "/admin/settings", label: "الإعدادات", Icon: Settings },
   { href: "/admin/security", label: "الأمان", Icon: ShieldCheck },
 ];

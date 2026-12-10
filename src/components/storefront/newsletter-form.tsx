@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "next-intl";
+import { Loader2 } from "lucide-react";
+import { MESSAGES } from "@/lib/messages";
 
+/**
+ * Actually subscribes.
+ *
+ * It previously flipped to "done" without sending anything, so the customer
+ * was told they were on a list that did not exist. Now the address is stored,
+ * and a failure says so instead of pretending.
+ */
 export function NewsletterForm({
   placeholder,
   cta,
@@ -13,8 +23,11 @@ export function NewsletterForm({
   note: string;
   successLabel: string;
 }) {
+  const locale = useLocale() as "ar" | "en";
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (done) {
     return (
@@ -24,32 +37,60 @@ export function NewsletterForm({
     );
   }
 
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.includes("@")) {
+      setError(MESSAGES.INVALID_EMAIL[locale]);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, locale, source: "footer" }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      if (!res.ok) throw new Error(data.message ?? MESSAGES.SUBSCRIBE_FAILED[locale]);
+      setDone(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : MESSAGES.SUBSCRIBE_FAILED[locale]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!email.includes("@")) return;
-        setDone(true);
-      }}
-      className="space-y-2"
-    >
+    <form onSubmit={submit} className="space-y-2">
       <div className="border-ink/30 bg-paper flex border">
         <input
           type="email"
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setError(null);
+          }}
           placeholder={placeholder}
-          className="text-ink placeholder:text-muted h-12 w-full bg-transparent px-4 text-[13px] outline-none"
+          dir={locale === "ar" ? "rtl" : "ltr"}
+          className="text-ink placeholder:text-muted min-w-0 flex-1 bg-transparent px-4 py-3 text-[13px] outline-none"
         />
         <button
           type="submit"
-          className="bg-ink text-paper shrink-0 px-6 text-[10px] font-semibold tracking-[0.2em] uppercase transition hover:bg-teal-900"
+          disabled={busy}
+          className="bg-ink text-paper shrink-0 px-5 text-[10px] font-semibold tracking-[0.18em] uppercase transition hover:bg-teal-800 disabled:opacity-60"
         >
-          {cta}
+          {busy ? <Loader2 className="size-4 animate-spin" /> : cta}
         </button>
       </div>
-      <p className="text-muted text-[10.5px]">{note}</p>
+      {error ? (
+        <p role="alert" className="text-[11px] font-medium text-red-700">
+          {error}
+        </p>
+      ) : (
+        <p className="text-muted text-[11px] leading-relaxed">{note}</p>
+      )}
     </form>
   );
 }

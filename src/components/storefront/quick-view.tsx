@@ -53,7 +53,17 @@ export function QuickView({
     };
   }, []);
 
+  // Same guard as the product page. Quick View used to add out-of-stock pieces,
+  // which then arrived at the shop as an order for something that was gone.
+  const unavailable =
+    product.availability === "out_of_stock" ||
+    product.availability === "temporarily_unavailable";
+  const stockLeft =
+    product.availability === "available" ? (product.stock_quantity ?? 0) : null;
+  const soldOut = unavailable || stockLeft === 0;
+
   function handleAdd() {
+    if (soldOut) return;
     addItem(toCartItem(product, { quantity: 1 }));
     setAdded(true);
     setTimeout(() => setAdded(false), 2200);
@@ -151,9 +161,16 @@ export function QuickView({
             <button
               type="button"
               onClick={handleAdd}
-              className="bg-ink text-paper inline-flex h-12 items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase transition hover:bg-teal-800"
+              disabled={soldOut}
+              className="bg-ink text-paper inline-flex h-12 items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {added ? (
+              {soldOut ? (
+                isAr ? (
+                  "غير متوفر"
+                ) : (
+                  "Unavailable"
+                )
+              ) : added ? (
                 <>
                   <Check className="size-4" />
                   {isAr ? "اتضافت للسلة" : "Added"}

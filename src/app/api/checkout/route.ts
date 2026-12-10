@@ -22,41 +22,55 @@ export async function POST(request: Request) {
       }
 
       const payload = await parseBody(request, checkoutSchema);
+      const result = await prepareCheckout(payload, request);
 
-      const result = await prepareCheckout(payload);
       if (!result.ok) {
-        // EMPTY / NOT_FOUND / UNAVAILABLE are all things the visitor can fix
-        // by editing the bag, so they get a real sentence, not a code.
+        // Nothing was created and nothing opened: the customer must see the
+        // new price (or the stock limit) and confirm before we continue.
+        if (result.code === "PRICE_CHANGED" || result.code === "STOCK") {
+          return NextResponse.json(
+            {
+              error: result.code,
+              message:
+                result.code === "PRICE_CHANGED"
+                  ? MESSAGES.PRICE_CHANGED.ar
+                  : MESSAGES.STOCK_CHANGED.ar,
+              changed: result.changed,
+            },
+            { status: 409, headers: { "Cache-Control": "no-store" } }
+          );
+        }
+
         throw new ApiError(
           result.code === "EMPTY" ? "EMPTY_CART" : "CART_UNAVAILABLE",
           409,
-          {
-            invalid: result.invalid,
-          }
+          { changed: result.changed }
         );
       }
 
       // The cart hand-off is the most valuable click to know about: someone who
-      // built a bag and actually went to message. Recorded here, on the server,
-      // so popup blockers cannot lose it.
-      const itemCount = payload.items.reduce((s, i) => s + i.quantity, 0);
+      // built a bag and actually went to message.
       await recordWhatsappClick(
         {
           source: "cart",
-          itemCount,
+          itemCount: payload.items.reduce((s, i) => s + i.quantity, 0),
           subtotal: result.subtotal,
           locale: payload.locale,
         },
         request.headers.get("user-agent")
       );
 
-      return NextResponse.json({
-        url: result.url,
-        message: result.message,
-        subtotal: result.subtotal,
-        shippingFee: result.shippingFee,
-        adjusted: result.adjusted,
-      });
+      return NextResponse.json(
+        {
+          reference: result.reference,
+          url: result.url,
+          message: result.message,
+          subtotal: result.subtotal,
+          shippingFee: result.shippingFee,
+          adjusted: result.adjusted,
+        },
+        { headers: { "Cache-Control": "no-store" } }
+      );
     },
     { route: "/api/checkout", request }
   );

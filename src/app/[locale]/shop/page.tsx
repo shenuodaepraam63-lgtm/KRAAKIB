@@ -3,7 +3,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Search } from "lucide-react";
 import { ShopFilters } from "@/components/storefront/shop-filters";
 import { ProductGrid } from "@/components/storefront/product-grid";
-import { getCategories, getProducts } from "@/server/services/catalog";
+import { EmptyState } from "@/components/storefront/empty-state";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import {
+  catalogUnavailable,
+  getCategories,
+  getProducts,
+} from "@/server/services/catalog";
 import type { SortOption } from "@/lib/constants";
 import { SORT_OPTIONS } from "@/lib/constants";
 
@@ -102,12 +109,35 @@ export default async function ShopPage({
       </div>
 
       <div className="shell py-8 md:py-10">
-        <ProductGrid
-          initialProducts={items}
-          total={count}
-          locale={locale}
-          query={query}
-        />
+        {/* An unreachable database is not the same as "no matches" — say which. */}
+        {items.length === 0 && catalogUnavailable() ? (
+          <EmptyState
+            title={
+              locale === "ar"
+                ? "مش قادرين نحمّل المنتجات دلوقتي"
+                : "We can't load the pieces right now"
+            }
+            body={
+              locale === "ar"
+                ? "في مشكلة مؤقتة عندنا — جرّبي تحدّثي الصفحة بعد شوية."
+                : "A temporary problem on our side — refresh in a bit."
+            }
+            action={
+              <Button asChild variant="outline">
+                <Link href="/shop">
+                  {locale === "ar" ? "إعادة المحاولة" : "Try again"}
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <ProductGrid
+            initialProducts={items}
+            total={count}
+            locale={locale}
+            query={query}
+          />
+        )}
       </div>
     </div>
   );

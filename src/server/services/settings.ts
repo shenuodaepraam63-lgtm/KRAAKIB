@@ -56,7 +56,10 @@ export const FALLBACK_SETTINGS: SettingsMap = {
     ar: "من الهدايا البسيطة للقطع المميزة — كل حاجة بتتعمل بإيد.",
     en: "From simple gifts to statement pieces — everything made by hand.",
   },
-  products_title: { ar: "قطع يدوية لإطلالة مختلفة", en: "Handmade pieces for a different look" },
+  products_title: {
+    ar: "قطع يدوية لإطلالة مختلفة",
+    en: "Handmade pieces for a different look",
+  },
   products_cta: { ar: "عرض الكل", en: "View all" },
   look_title: { ar: "اشتري الديكور كامل", en: "Shop the look" },
   look_subtitle: {
@@ -71,7 +74,10 @@ export const FALLBACK_SETTINGS: SettingsMap = {
   new_title: { ar: "وصل حديثاً", en: "New arrivals" },
   new_subtitle: { ar: "آخر اللي خرج من الورشة.", en: "Fresh from the studio." },
   best_title: { ar: "الأكثر مبيعاً", en: "Best sellers" },
-  best_subtitle: { ar: "الحاجات اللي الكل بيسأل عليها.", en: "The pieces everyone asks about." },
+  best_subtitle: {
+    ar: "الحاجات اللي الكل بيسأل عليها.",
+    en: "The pieces everyone asks about.",
+  },
   story_title: { ar: "حكاية كراكيب", en: "The Karakeeb story" },
   story_body: {
     ar: "كراكيب بدأت من شغف بسيط بالأشياء المصنوعة باليد. كل قطعة بتمر بين إيدين رحيل قبل ما توصلك، ومفيش قطعتين متشابهين تماماً — عشان كده كل حاجة عندنا ليها شخصية خاصة.",
@@ -85,23 +91,44 @@ export const FALLBACK_SETTINGS: SettingsMap = {
   story_image: { ar: "/images/editorial-2.jpg", en: "/images/editorial-2.jpg" },
   why_title: { ar: "ليه كراكيب؟", en: "Why Karakeeb?" },
   why1_title: { ar: "صناعة يدوية 100%", en: "100% handmade" },
-  why1_body: { ar: "كل قطعة معمولة يدوياً بحب واهتمام بالتفاصيل.", en: "Every piece is made by hand with attention to detail." },
+  why1_body: {
+    ar: "كل قطعة معمولة يدوياً بحب واهتمام بالتفاصيل.",
+    en: "Every piece is made by hand with attention to detail.",
+  },
   why2_title: { ar: "تصميمات فريدة", en: "Unique designs" },
-  why2_body: { ar: "مفيش قطعتين متشابهين تماماً.", en: "No two pieces are exactly alike." },
+  why2_body: {
+    ar: "مفيش قطعتين متشابهين تماماً.",
+    en: "No two pieces are exactly alike.",
+  },
   why3_title: { ar: "تغليف هدية", en: "Gift wrapping" },
-  why3_body: { ar: "بنغلّف هداياك بشكل يليق بالمناسبة.", en: "We wrap your gifts to fit the occasion." },
+  why3_body: {
+    ar: "بنغلّف هداياك بشكل يليق بالمناسبة.",
+    en: "We wrap your gifts to fit the occasion.",
+  },
   why4_title: { ar: "شحن لكل مصر", en: "Nationwide shipping" },
-  why4_body: { ar: "لجميع المحافظات مع الدفع عند الاستلام.", en: "All governorates, cash on delivery." },
+  why4_body: {
+    ar: "لجميع المحافظات مع الدفع عند الاستلام.",
+    en: "All governorates, cash on delivery.",
+  },
   testimonials_title: { ar: "كلام عملائنا", en: "What our customers say" },
-  testimonials_subtitle: { ar: "آراء حقيقية من ناس طلبوا وفرحوا.", en: "Real words from people who ordered." },
+  testimonials_subtitle: {
+    ar: "آراء حقيقية من ناس طلبوا وفرحوا.",
+    en: "Real words from people who ordered.",
+  },
   instagram_title: { ar: "تابعينا على إنستجرام", en: "Follow us on Instagram" },
-  instagram_body: { ar: "كل يوم جديد وورا الكواليس.", en: "Daily posts and behind the scenes." },
+  instagram_body: {
+    ar: "كل يوم جديد وورا الكواليس.",
+    en: "Daily posts and behind the scenes.",
+  },
   newsletter_title: { ar: "تابعي الجديد أول واحدة", en: "See new pieces first" },
   newsletter_body: {
     ar: "اشتركي ونبعتلك أول ما تنزل قطع جديدة أو عروض.",
     en: "Subscribe and we will write when new pieces land.",
   },
-  newsletter_note: { ar: "هنبعتلك بس الجديد، وممكن تلغي في أي وقت.", en: "Only the good stuff, unsubscribe any time." },
+  newsletter_note: {
+    ar: "هنبعتلك بس الجديد، وممكن تلغي في أي وقت.",
+    en: "Only the good stuff, unsubscribe any time.",
+  },
   about_intro: {
     ar: "كراكيب علامة يدوية مستقلة، بدأت من حب رحيل للأشياء اللي ليها روح.",
     en: "Karakeeb is an independent handmade brand that began with Raheel's love for things that carry soul.",
@@ -115,11 +142,20 @@ export const FALLBACK_SETTINGS: SettingsMap = {
     en: "We believe a real gift holds a part of the person who made it.",
   },
   about_process1: { ar: "اختيار الخامة والألوان", en: "Choosing materials and colours" },
-  about_process1_body: { ar: "بنختار خامات آمنة وألوان هادية قريبة من هوية كراكيب.", en: "Safe materials and calm colours that match the Karakeeb identity." },
+  about_process1_body: {
+    ar: "بنختار خامات آمنة وألوان هادية قريبة من هوية كراكيب.",
+    en: "Safe materials and calm colours that match the Karakeeb identity.",
+  },
   about_process2: { ar: "التصنيع اليدوي", en: "Handmade production" },
-  about_process2_body: { ar: "كل قطعة بتتعمل يدوياً من أول الشكل لأدق التفاصيل.", en: "Every piece is made by hand, down to the finest details." },
+  about_process2_body: {
+    ar: "كل قطعة بتتعمل يدوياً من أول الشكل لأدق التفاصيل.",
+    en: "Every piece is made by hand, down to the finest details.",
+  },
   about_process3: { ar: "التغليف والشحن", en: "Packaging and shipping" },
-  about_process3_body: { ar: "بنغلّف كل طلب بعناية وبنشح لكل محافظات مصر.", en: "Each order is packed with care and shipped across Egypt." },
+  about_process3_body: {
+    ar: "بنغلّف كل طلب بعناية وبنشح لكل محافظات مصر.",
+    en: "Each order is packed with care and shipped across Egypt.",
+  },
   owner_name: { ar: "رحيل", en: "Raheel" },
   owner_role: { ar: "مؤسسة كراكيب", en: "Founder of Karakeeb" },
   owner_bio: {
@@ -129,8 +165,14 @@ export const FALLBACK_SETTINGS: SettingsMap = {
   owner_image: { ar: "/images/editorial-1.jpg", en: "/images/editorial-1.jpg" },
   about_image: { ar: "/images/editorial-2.jpg", en: "/images/editorial-2.jpg" },
   contact_title: { ar: "اتصلي بنا", en: "Contact us" },
-  contact_subtitle: { ar: "لأي سؤال أو طلب خاص، إحنا موجودين.", en: "For any question or custom order, we are here." },
-  contact_hours: { ar: "كل يوم من 10 صباحاً إلى 10 مساءً", en: "Every day, 10 AM to 10 PM" },
+  contact_subtitle: {
+    ar: "لأي سؤال أو طلب خاص، إحنا موجودين.",
+    en: "For any question or custom order, we are here.",
+  },
+  contact_hours: {
+    ar: "كل يوم من 10 صباحاً إلى 10 مساءً",
+    en: "Every day, 10 AM to 10 PM",
+  },
   policy_shipping: {
     ar: "بنشحن لجميع محافظات مصر. مدة التوصيل من 2 إلى 5 أيام عمل حسب المحافظة. رسوم الشحن تتأكد نهائياً على واتساب قبل تأكيد الطلب.",
     en: "We ship to all Egyptian governorates. Delivery takes 2 to 5 business days. Final shipping fees are confirmed on WhatsApp before the order is accepted.",
