@@ -1,53 +1,120 @@
-# KRAAKIB STORE
+# KRAAKIB 🧸 — متجر هاند ميد ثنائي اللغة
 
-متجر هاند ميد بسيط وجميل 🧸
+Bilingual (AR/EN) handmade storefront + admin dashboard for **KRAAKIB**.
+Orders are completed on **WhatsApp**; payment is **cash on delivery**.
 
-**KRAAKIB Handmade** — منتجات يدوية بحب.
+## Stack
 
-## التقنيات
+| Layer | Tech |
+|---|---|
+| Framework | Next.js 16 (App Router, Turbopack) |
+| Language | TypeScript (strict) |
+| Styling | Tailwind CSS 4 + shadcn/ui pattern + `tw-animate-css` |
+| Animation | Framer Motion |
+| State | Zustand (persisted cart + favorites) |
+| Forms / validation | React Hook Form · Zod |
+| i18n | next-intl (ar default, RTL) |
+| Data / auth / storage | Supabase (PostgREST, Auth, Storage, RLS) |
+| Icons | Lucide React |
+| Fonts | Lateef + Cairo (AR) · Cormorant Garamond + Manrope (EN), self-hosted |
 
-- **Next.js 15** (App Router)
-- **Tailwind CSS** (ألوان من اللوجو)
-- **Zustand** (السلة)
-- **Supabase** (جاهز للربط لاحقاً)
-- **Vercel** (Hosting)
-- طلب عبر **WhatsApp**
-
-## التشغيل محلياً
+## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # fill in your Supabase keys
 npm run dev
 ```
 
-افتح [http://localhost:3000](http://localhost:3000)
+Open http://localhost:3000 → redirects to `/ar`.
 
-## الألوان (من اللوجو)
+## Environment variables
 
-| اللون | الكود |
-|-------|-------|
-| Primary (داكن) | `#0B2C2F` |
-| Accent (سيان) | `#4DE8E0` |
-| Gold | `#E8C547` |
-| Brown | `#A67C52` |
-| Pink | `#F8A5C2` |
+```env
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_DEFAULT_LOCALE=ar
 
-## الصفحات
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SECRET_KEY=            # server-only, never import in client code
 
-- `/` — الرئيسية (Hero + الأكثر مبيعاً + منتجات جديدة)
-- `/products` — كل المنتجات
-- `/products/[id]` — تفاصيل المنتج
-- `/cart` — السلة + طلب واتساب
-- `/about` — من نحن
+WHATSAPP_BUSINESS_NUMBER=201552992003
+```
 
-## الخطوات الجاية
+## Project structure
 
-1. ارفع اللوجو في `public/logo.png`
-2. ربط Supabase وإنشاء جدول المنتجات
-3. استبدال البيانات الوهمية بالمنتجات الحقيقية
-4. Deploy على Vercel
+```
+src/
+├── app/
+│   ├── [locale]/            # localized storefront (ar | en)
+│   │   ├── shop · category/[slug] · product/[slug]
+│   │   ├── cart · favorites · about · contact · policies
+│   ├── admin/               # non-localized, cookie-authenticated dashboard
+│   │   ├── login
+│   │   └── (dashboard)/      # overview · products · categories · content · settings
+│   └── api/                  # route handlers (REST/JSON)
+│       ├── products · checkout
+│       └── admin/*           # products, categories, banners, testimonials, settings, upload
+├── components/{ui,layout,storefront,cart,favorites,admin}
+├── features/auth/            # server actions (sign-in / sign-out)
+├── server/
+│   ├── services/             # business logic (catalog, settings, checkout, stats)
+│   ├── integrations/supabase # public / server / admin clients
+│   ├── validators/           # Zod schemas
+│   └── auth.ts               # requireAdmin guard
+├── stores/                   # Zustand
+├── i18n/                     # routing, navigation, request config
+└── types/
+messages/{ar,en}.json         # all UI copy
+```
 
-## WhatsApp
+## Database
 
-الطلبات بتروح على: `+20 15 52992003`
+Tables: `products`, `categories`, `product_images`, `site_settings`, `banners`,
+`testimonials`, `admin_profiles`, `whatsapp_clicks`.
+
+- RLS is enabled on every table.
+- Public role: **read only** published products/categories/banners/testimonials.
+- Admins (`admin_profiles` + `is_admin()`): full CRUD.
+- Storage bucket `product-images` is public-read, admin-write, 5 MB limit, image MIME only.
+
+## Admin dashboard
+
+`/admin` — no public registration. Access requires an account in
+`auth.users` **and** a matching row in `admin_profiles`.
+
+Seeded owner account:
+
+- username: `raheel`
+- password: `KraakibAdmin2026!` ← change it after first login (Supabase → Auth → Users)
+
+Login is username-based; the app maps it to `<username>@login.kraakib.app`.
+
+## WhatsApp checkout flow
+
+1. Cart lives in `localStorage` (Zustand persist).
+2. `POST /api/checkout` re-validates every line against the database:
+   price, availability and active status are **never** trusted from the client.
+3. The server builds a formatted bilingual order message and returns a `wa.me` link.
+4. The client opens it and shows the disclaimer: *opening WhatsApp does not confirm the order*.
+
+## Scripts
+
+```bash
+npm run dev     # dev server
+npm run build   # production build
+npm run start   # serve production build
+```
+
+## Deployment
+
+1. Push to GitHub, import the repo in Vercel.
+2. Add the env vars above (Production + Preview).
+3. Set `NEXT_PUBLIC_SITE_URL` to the real domain and add it to Supabase → Auth → URL configuration.
+4. Redeploy.
+
+## Notes
+
+When Supabase is unreachable (e.g. offline sandbox preview), the storefront
+falls back to a local mirror of the seeded catalog (`src/lib/fallback-data.ts`)
+so pages still render. Admin writes always require a live database.

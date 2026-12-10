@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "policies" });
+  return { title: t("title") };
+}
+
+export default async function PoliciesPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "policies" });
+
+  const sections = [
+    { id: "shipping", title: t("shipping"), body: t("shippingBody") },
+    { id: "returns", title: t("returns"), body: t("returnsBody") },
+    { id: "privacy", title: t("privacy"), body: t("privacyBody") },
+    { id: "terms", title: t("terms"), body: t("termsBody") },
+  ];
+
+  return (
+    <div className="shell py-12 md:py-16">
+      <div className="mx-auto max-w-3xl">
+        <p className="eyebrow mb-2">{t("lastUpdated")}: 2026</p>
+        <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[3.6rem]">
+          {t("title")}
+        </h1>
+
+        <nav className="border-line mt-7 flex flex-wrap gap-x-6 gap-y-2 border-y py-3">
+          {sections.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="text-muted hover:text-ink text-[10.5px] font-semibold tracking-[0.16em] uppercase transition"
+            >
+              {s.title}
+            </a>
+          ))}
+        </nav>
+
+        <div className="divide-line mt-4 divide-y">
+          {sections.map(({ id, title, body }, i) => (
+            <section key={id} id={id} className="scroll-mt-32 py-8">
+              <p className="eyebrow mb-2">0{i + 1}</p>
+              <h2 className="display-md text-ink text-[1.6rem]">{title}</h2>
+              <p className="text-ink-soft mt-3 text-[13.5px] leading-loose">{body}</p>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

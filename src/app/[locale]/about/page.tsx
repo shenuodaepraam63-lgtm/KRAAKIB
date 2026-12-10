@@ -1,0 +1,164 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { Reveal } from "@/components/storefront/reveal";
+import { getSettings, settingValue } from "@/server/services/settings";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "about" });
+  return {
+    title: t("title"),
+    description: t("intro"),
+    openGraph: { images: ["/images/hero-editorial.jpg"] },
+  };
+}
+
+export default async function AboutPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "about" });
+  const tc = await getTranslations({ locale, namespace: "common" });
+  const settings = await getSettings();
+  const whatsapp = settingValue(settings, "whatsapp_number", locale);
+
+  const steps = [
+    { title: t("process1"), body: t("process1Body") },
+    { title: t("process2"), body: t("process2Body") },
+    { title: t("process3"), body: t("process3Body") },
+  ];
+
+  return (
+    <div>
+      <section className="relative">
+        <div className="relative h-[52vh] min-h-[380px] w-full overflow-hidden">
+          <Image
+            src="/images/hero-editorial.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[65%_center]"
+          />
+          <div className="from-paper via-paper/40 absolute inset-0 bg-gradient-to-t to-transparent" />
+        </div>
+        <div className="shell absolute inset-x-0 bottom-0 pb-8 text-center">
+          <p className="eyebrow mb-2">{t("eyebrow")}</p>
+          <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[4rem]">
+            {t("title")}
+          </h1>
+        </div>
+      </section>
+
+      <section className="shell py-12 md:py-16">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-ink-soft text-[15px] leading-loose">{t("intro")}</p>
+        </div>
+
+        <div className="mt-14 grid items-start gap-10 md:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <div className="relative aspect-[4/5] overflow-hidden">
+              <Image
+                src="/images/editorial-2.jpg"
+                alt={t("storyTitle")}
+                fill
+                sizes="(max-width: 768px) 100vw, 45vw"
+                className="object-cover"
+              />
+            </div>
+          </Reveal>
+          <Reveal delay={0.1} className="space-y-8 md:pt-8">
+            <div>
+              <p className="eyebrow mb-2">01</p>
+              <h2 className="display-md text-ink">{t("storyTitle")}</h2>
+              <p className="text-ink-soft mt-3 text-[13.5px] leading-loose">
+                {t("storyBody")}
+              </p>
+            </div>
+            <div>
+              <p className="eyebrow mb-2">02</p>
+              <h2 className="display-md text-ink">{t("philosophyTitle")}</h2>
+              <p className="text-ink-soft mt-3 text-[13.5px] leading-loose">
+                {t("philosophyBody")}
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* owner */}
+      <section className="border-line border-y bg-[#f3efe6]">
+        <div className="shell grid items-center gap-8 py-14 md:grid-cols-[auto_1fr] md:py-20">
+          <Reveal>
+            <div className="relative size-40 overflow-hidden md:size-52">
+              <Image
+                src="/images/editorial-1.jpg"
+                alt={t("ownerTitle")}
+                fill
+                sizes="208px"
+                className="object-cover"
+              />
+            </div>
+          </Reveal>
+          <Reveal delay={0.08} className="max-w-xl">
+            <p className="eyebrow mb-2">{t("ownerRole")}</p>
+            <h2 className="display-md text-ink">{t("ownerTitle")}</h2>
+            <p className="text-ink-soft mt-3 text-[13.5px] leading-loose">
+              {t("ownerBody")}
+            </p>
+            <Button asChild className="mt-6">
+              <a
+                href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {tc("contact")}
+              </a>
+            </Button>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* process */}
+      <section className="shell py-14 md:py-20">
+        <p className="eyebrow mb-3 text-center">{t("processTitle")}</p>
+        <div className="border-line bg-line grid gap-px border-y md:grid-cols-3">
+          {steps.map((step, i) => (
+            <div key={step.title} className="bg-paper p-6 md:p-8">
+              <span className="text-teddy text-[10px] font-semibold tracking-[0.24em] uppercase">
+                0{i + 1}
+              </span>
+              <h3 className="text-ink mt-2 text-[15px] font-medium">{step.title}</h3>
+              <p className="text-muted mt-2 text-[12.5px] leading-relaxed">{step.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="shell pb-16">
+        <div className="relative overflow-hidden bg-teal-900 px-6 py-14 text-center">
+          <p className="eyebrow !text-turquoise mb-3">{tc("brand")}</p>
+          <h2 className="display-md text-cream">{tc("tagline")}</h2>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Button asChild variant="cream">
+              <Link href="/shop">{tc("shopNow")}</Link>
+            </Button>
+            <Button asChild variant="light">
+              <Link href="/contact">{tc("contact")}</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

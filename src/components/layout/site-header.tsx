@@ -1,0 +1,209 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Menu, Search, Heart, X, ChevronDown } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { LocaleSwitch } from "./locale-switch";
+import { CartBadge } from "./cart-badge";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { useFavoritesStore } from "@/stores/favorites";
+
+interface HeaderProps {
+  locale: string;
+  announcement: string;
+  categories: { slug: string; name: string }[];
+}
+
+export function SiteHeader({ locale, announcement, categories }: HeaderProps) {
+  const t = useTranslations("nav");
+  const tc = useTranslations("common");
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
+  const favoriteCount = useFavoritesStore((s) => s.ids.length);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const navItems = [
+    { href: "/shop", label: tc("shop") },
+    { href: "/about", label: tc("about") },
+    { href: "/contact", label: tc("contact") },
+    { href: "/policies", label: tc("policies") },
+  ];
+
+  return (
+    <header className="sticky top-0 z-40">
+      {/* announcement */}
+      <div className="text-cream bg-teal-900">
+        <div className="shell flex h-9 items-center justify-center overflow-hidden text-center text-[10.5px] font-medium tracking-[0.14em] uppercase">
+          <span className="truncate">{announcement}</span>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          "border-b transition-all duration-300",
+          scrolled
+            ? "border-line bg-paper/95 backdrop-blur-md"
+            : "border-line/70 bg-paper/80 backdrop-blur-sm"
+        )}
+      >
+        {/* row 1 — brand centred on desktop */}
+        <div className="shell relative flex h-16 items-center justify-between gap-3 md:h-[4.75rem]">
+          <div className="flex items-center gap-2 lg:flex-1">
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  className="text-ink inline-flex size-9 items-center justify-center lg:hidden"
+                  aria-label={t("openMenu")}
+                >
+                  <Menu className="size-5" strokeWidth={1.5} />
+                </button>
+              </SheetTrigger>
+              <SheetContent side="right" className="bg-paper p-6">
+                <SheetTitle className="eyebrow">KRAAKIB</SheetTitle>
+                <nav className="mt-6 flex flex-col">
+                  {navItems.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className="border-line text-ink border-b py-3 text-lg"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="mt-6">
+                  <p className="eyebrow mb-2">{tc("categories")}</p>
+                  <div className="flex flex-col">
+                    {categories.map((c) => (
+                      <Link
+                        key={c.slug}
+                        href={`/collections/${c.slug}`}
+                        onClick={() => setOpen(false)}
+                        className="border-line/60 text-muted border-b py-2.5 text-sm"
+                      >
+                        {c.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-auto pt-6">
+                  <LocaleSwitch />
+                </div>
+              </SheetContent>
+            </Sheet>
+
+            <nav className="hidden items-center gap-7 lg:flex">
+              <Link
+                href="/shop"
+                className="link-underline text-ink text-[12px] font-medium tracking-[0.18em] uppercase"
+              >
+                {tc("shop")}
+              </Link>
+              <div
+                className="relative"
+                onMouseEnter={() => setShopOpen(true)}
+                onMouseLeave={() => setShopOpen(false)}
+              >
+                <button
+                  type="button"
+                  className="link-underline text-ink flex items-center gap-1 text-[12px] font-medium tracking-[0.18em] uppercase"
+                  onClick={() => setShopOpen((v) => !v)}
+                >
+                  {tc("categories")}
+                  <ChevronDown className="size-3" strokeWidth={1.5} />
+                </button>
+                {shopOpen && (
+                  <div className="border-line bg-paper shadow-soft absolute start-0 top-full z-50 min-w-52 border p-2">
+                    {categories.map((c) => (
+                      <Link
+                        key={c.slug}
+                        href={`/collections/${c.slug}`}
+                        className="text-ink-soft hover:bg-cream/50 block px-3 py-2 text-sm transition"
+                      >
+                        {c.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </nav>
+          </div>
+
+          <Link
+            href={`/${locale}`}
+            aria-label="KRAAKIB — home"
+            className="flex flex-col items-center"
+          >
+            <span className="text-ink font-[family-name:var(--font-display)] text-[1.55rem] font-medium tracking-[0.34em] md:text-[1.9rem]">
+              KRAAKIB
+            </span>
+            <span className="text-muted mt-0.5 hidden text-[8.5px] tracking-[0.34em] uppercase sm:block">
+              {tc("tagline")}
+            </span>
+          </Link>
+
+          <div className="flex items-center justify-end gap-1 lg:flex-1">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((v) => !v)}
+              aria-label={tc("search")}
+              className="text-ink inline-flex size-9 items-center justify-center transition hover:opacity-60"
+            >
+              {searchOpen ? (
+                <X className="size-[18px]" strokeWidth={1.5} />
+              ) : (
+                <Search className="size-[18px]" strokeWidth={1.5} />
+              )}
+            </button>
+            <Link
+              href="/favorites"
+              aria-label={t("favorites")}
+              className="text-ink relative hidden size-9 items-center justify-center transition hover:opacity-60 sm:inline-flex"
+            >
+              <Heart className="size-[18px]" strokeWidth={1.5} />
+              {favoriteCount > 0 && (
+                <span className="text-cream absolute end-0 top-0 flex size-3.5 items-center justify-center rounded-full bg-teal-900 text-[8px] font-bold">
+                  {favoriteCount}
+                </span>
+              )}
+            </Link>
+            <LocaleSwitch className="ms-1 hidden md:inline-flex" />
+            <CartBadge />
+          </div>
+        </div>
+
+        {searchOpen && (
+          <div className="border-line bg-paper border-t">
+            <form action={`/${locale}/shop`} className="shell flex gap-2 py-3">
+              <input
+                name="q"
+                autoFocus
+                placeholder={tc("search")}
+                className="border-line-strong placeholder:text-muted h-11 w-full border-b bg-transparent px-1 text-sm outline-none focus:border-teal-900"
+              />
+              <button
+                type="submit"
+                className="text-ink hover:text-ink shrink-0 text-[11px] font-semibold tracking-[0.2em] uppercase transition"
+              >
+                {tc("search")}
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
