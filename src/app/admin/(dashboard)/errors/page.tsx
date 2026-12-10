@@ -35,7 +35,7 @@ export default async function AdminErrorsPage() {
             : messageFor("DATABASE_DOWN", "ar")}
         </p>
       )}
-      <ErrorsManager initial={reports} />
+      <ErrorsManager initial={reports} loadError={loadError} />
     </div>
   );
 }
