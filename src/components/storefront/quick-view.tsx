@@ -5,7 +5,7 @@ import Image from "next/image";
 import { X, ArrowRight, MessageCircle, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, cn } from "@/lib/utils";
-import { AVAILABILITY_LABELS } from "@/lib/constants";
+import { availabilityOf } from "@/lib/constants";
 import { useCartStore } from "@/stores/cart";
 import { toCartItem } from "@/lib/cart-item";
 import type { Product } from "@/types/db";
@@ -39,7 +39,7 @@ export function QuickView({
   const percentOff = onSale
     ? Math.round((1 - product.price / product.compare_at_price!) * 100)
     : 0;
-  const availability = AVAILABILITY_LABELS[product.availability];
+  const availability = availabilityOf(product);
 
   useEffect(() => {
     const dialog = ref.current;

@@ -15,6 +15,24 @@ export const AVAILABILITY_LABELS = {
   temporarily_unavailable: { ar: "غير متاح مؤقتاً", en: "Temporarily unavailable" },
 } as const;
 
+/**
+ * What the customer should actually read.
+ *
+ * "متوفر" is only true when the piece can be bought right now: an `available`
+ * piece with nothing on the shelf is sold out, and the page must not say
+ * "available" above a disabled buy button.
+ */
+export function availabilityOf(product: {
+  availability: keyof typeof AVAILABILITY_LABELS;
+  stock_quantity?: number | null;
+}): { key: keyof typeof AVAILABILITY_LABELS; ar: string; en: string } {
+  const key =
+    product.availability === "available" && (product.stock_quantity ?? 0) <= 0
+      ? ("out_of_stock" as const)
+      : product.availability;
+  return { key, ...AVAILABILITY_LABELS[key] };
+}
+
 export const PRODUCT_TYPE_LABELS = {
   ready_made: { ar: "جاهز", en: "Ready-made" },
   made_to_order: { ar: "يُصنع حسب الطلب", en: "Made to order" },

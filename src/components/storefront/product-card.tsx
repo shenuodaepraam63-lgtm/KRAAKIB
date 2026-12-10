@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, cn } from "@/lib/utils";
-import { AVAILABILITY_LABELS } from "@/lib/constants";
+import { availabilityOf } from "@/lib/constants";
 import { QuickView } from "@/components/storefront/quick-view";
 import type { Product } from "@/types/db";
 
@@ -25,12 +25,13 @@ export function ProductCard({
   const images = product.product_images ?? [];
   const primary = images[0]?.url ?? "/images/hero.jpg";
   const secondary = images[1]?.url ?? primary;
-  const availability = AVAILABILITY_LABELS[product.availability];
+  const availability = availabilityOf(product);
   const onSale =
     Boolean(product.compare_at_price) && product.compare_at_price! > product.price;
   const soldOut =
     product.availability === "out_of_stock" ||
-    product.availability === "temporarily_unavailable";
+    product.availability === "temporarily_unavailable" ||
+    (product.availability === "available" && (product.stock_quantity ?? 0) <= 0);
 
   const percentOff = onSale
     ? Math.round((1 - product.price / product.compare_at_price!) * 100)
@@ -109,7 +110,8 @@ export function ProductCard({
               </span>
             )}
           </div>
-          {product.availability === "made_to_order" && (
+          {(availability.key === "made_to_order" ||
+            availability.key === "out_of_stock") && (
             <p className="text-teddy mt-1 text-[10px] tracking-[0.16em] uppercase">
               {locale === "ar" ? availability.ar : availability.en}
             </p>
