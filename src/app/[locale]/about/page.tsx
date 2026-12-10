@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogImageFor } from "@/lib/seo";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,9 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("intro"),
-    openGraph: { images: ["/images/hero-editorial.jpg"] },
+    openGraph: {
+      images: [{ url: ogImageFor(locale), width: 1200, height: 630, type: "image/jpeg" }],
+    },
   };
 }
 
