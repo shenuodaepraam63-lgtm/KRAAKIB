@@ -71,7 +71,7 @@ export function SiteHeader({ locale, announcement, categories }: HeaderProps) {
                 </button>
               </SheetTrigger>
               <SheetContent side="right" className="bg-paper p-6">
-                <SheetTitle className="eyebrow">KRAAKIB</SheetTitle>
+                <SheetTitle className="eyebrow">Karakeeb</SheetTitle>
                 <nav className="mt-6 flex flex-col">
                   {navItems.map((item) => (
                     <Link
@@ -144,11 +144,11 @@ export function SiteHeader({ locale, announcement, categories }: HeaderProps) {
 
           <Link
             href="/"
-            aria-label="KRAAKIB — home"
+            aria-label="Karakeeb — home"
             className="flex flex-col items-center"
           >
             <span className="text-ink font-[family-name:var(--font-display)] text-[1.55rem] font-medium tracking-[0.34em] md:text-[1.9rem]">
-              KRAAKIB
+              Karakeeb
             </span>
             <span className="text-muted mt-0.5 hidden text-[8.5px] tracking-[0.34em] uppercase sm:block">
               {tc("tagline")}

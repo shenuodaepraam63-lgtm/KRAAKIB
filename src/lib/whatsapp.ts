@@ -21,7 +21,7 @@ export function buildOrderMessage({
   const total = subtotal + shippingFee;
   const lines: string[] = [];
 
-  lines.push(isAr ? "🧸 *طلب جديد من كراكيب*" : "🧸 *New KRAAKIB order*");
+  lines.push(isAr ? "🧸 *طلب جديد من كراكيب*" : "🧸 *New Karakeeb order*");
   lines.push(
     isAr
       ? "مرحباً رحيل! عايزة أأكد الطلب ده 👇"

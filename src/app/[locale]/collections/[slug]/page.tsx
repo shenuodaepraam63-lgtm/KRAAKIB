@@ -79,7 +79,7 @@ export default async function CollectionPage({
           <div className="from-ink/60 to-ink/10 absolute inset-0 bg-gradient-to-t" />
         </div>
         <div className="shell absolute inset-0 flex flex-col justify-end pb-8">
-          <p className="eyebrow !text-paper/70 mb-2">KRAAKIB — Collection</p>
+          <p className="eyebrow !text-paper/70 mb-2">Karakeeb — Collection</p>
           <h1 className="display-xl text-paper text-[2.5rem] uppercase md:text-[4rem]">
             {locale === "ar" ? category.name_ar : category.name_en}
           </h1>

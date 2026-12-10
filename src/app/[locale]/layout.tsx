@@ -56,7 +56,7 @@ export async function generateMetadata({
     manifest: "/manifest.webmanifest",
     openGraph: {
       type: "website",
-      siteName: "KRAAKIB",
+      siteName: "Karakeeb",
       images: ["/images/hero.jpg"],
       locale: locale === "ar" ? "ar_EG" : "en_EG",
     },

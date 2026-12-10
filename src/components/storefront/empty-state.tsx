@@ -19,7 +19,7 @@ export function EmptyState({
         className
       )}
     >
-      <span className="text-muted text-[10px] tracking-[0.28em] uppercase">KRAAKIB</span>
+      <span className="text-muted text-[10px] tracking-[0.28em] uppercase">Karakeeb</span>
       <div className="space-y-2">
         <h3 className="display-md text-ink text-[1.7rem]">{title}</h3>
         {body && (

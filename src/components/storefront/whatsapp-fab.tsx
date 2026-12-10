@@ -8,7 +8,7 @@ export function WhatsAppFab({ number, label }: { number: string; label: string }
   const message =
     locale === "ar"
       ? "مرحباً كراكيب! عايزة أستفسر عن منتج 🧸"
-      : "Hi KRAAKIB! I'd like to ask about a product 🧸";
+      : "Hi Karakeeb! I'd like to ask about a product 🧸";
 
   return (
     <a

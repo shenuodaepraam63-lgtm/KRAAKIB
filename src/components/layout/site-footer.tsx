@@ -50,7 +50,7 @@ export async function SiteFooter({
       <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <p className="text-ink font-[family-name:var(--font-display)] text-2xl tracking-[0.3em]">
-            KRAAKIB
+            Karakeeb
           </p>
           <p className="eyebrow mt-1">{tc("tagline")}</p>
           <p className="text-muted mt-5 max-w-xs text-[13px] leading-relaxed">
@@ -164,7 +164,7 @@ export async function SiteFooter({
       <div className="border-line border-t">
         <div className="shell text-muted flex flex-col items-center justify-between gap-2 py-5 text-[10.5px] tracking-[0.16em] uppercase sm:flex-row">
           <p>
-            © {new Date().getFullYear()} KRAAKIB — {t("rights")}
+            © {new Date().getFullYear()} Karakeeb — {t("rights")}
           </p>
           <p className="flex items-center gap-2">
             {t("payment")} <span className="text-line-strong">·</span> {t("shipping")}
