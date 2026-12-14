@@ -6,6 +6,8 @@ export interface ContentField {
   type?: FieldType;
   hint?: string;
   bilingual?: boolean;
+  /** Latin text (handles, numbers) — the input is laid out left-to-right. */
+  ltr?: boolean;
 }
 
 export interface ContentGroup {
@@ -98,6 +100,7 @@ export const CONTENT_SCHEMA: ContentGroup[] = [
         bilingual: bi,
       },
       { key: "instagram_title", label: "إنستجرام — العنوان", bilingual: bi },
+      { key: "instagram_cta", label: "إنستجرام — نص الزر", bilingual: bi },
       {
         key: "instagram_body",
         label: "إنستجرام — الوصف",
@@ -109,6 +112,7 @@ export const CONTENT_SCHEMA: ContentGroup[] = [
         label: "عدد صور إنستجرام (3–6)",
         type: "number",
       },
+      { key: "newsletter_eyebrow", label: "النشرة — السطر الصغير", bilingual: bi },
       { key: "newsletter_title", label: "النشرة — العنوان", bilingual: bi },
       {
         key: "newsletter_body",
@@ -117,6 +121,19 @@ export const CONTENT_SCHEMA: ContentGroup[] = [
         bilingual: bi,
       },
       { key: "newsletter_note", label: "النشرة — ملاحظة صغيرة", bilingual: bi },
+      { key: "newsletter_placeholder", label: "النشرة — نص خانة الإيميل", bilingual: bi },
+      { key: "newsletter_cta", label: "النشرة — نص الزر", bilingual: bi },
+      { key: "newsletter_image", label: "النشرة — صورة الخلفية", type: "image" },
+      {
+        key: "home_styling_eyebrow",
+        label: "Shop the look — السطر الصغير",
+        bilingual: bi,
+      },
+      {
+        key: "home_reviews_eyebrow",
+        label: "آراء العملاء — السطر الصغير",
+        bilingual: bi,
+      },
     ],
   },
   {
@@ -124,9 +141,15 @@ export const CONTENT_SCHEMA: ContentGroup[] = [
     title: "صفحة من نحن",
     description: "حكاية العلامة، الفلسفة، وطريقة الشغل.",
     fields: [
+      { key: "about_page_title", label: "عنوان الصفحة", bilingual: bi },
+      { key: "about_hero_image", label: "صورة أعلى الصفحة", type: "image" },
+      { key: "about_eyebrow", label: "السطر الصغير فوق العنوان", bilingual: bi },
       { key: "about_intro", label: "المقدمة", type: "textarea", bilingual: bi },
-      { key: "about_story", label: "الحكاية", type: "textarea", bilingual: bi },
-      { key: "about_philosophy", label: "الفلسفة", type: "textarea", bilingual: bi },
+      { key: "about_story_title", label: "عنوان الحكاية", bilingual: bi },
+      { key: "about_story", label: "نص الحكاية", type: "textarea", bilingual: bi },
+      { key: "about_philosophy_title", label: "عنوان الفلسفة", bilingual: bi },
+      { key: "about_philosophy", label: "نص الفلسفة", type: "textarea", bilingual: bi },
+      { key: "about_process_title", label: "عنوان طريقة الشغل", bilingual: bi },
       { key: "about_process1", label: "خطوة 1 — العنوان", bilingual: bi },
       {
         key: "about_process1_body",
@@ -168,6 +191,135 @@ export const CONTENT_SCHEMA: ContentGroup[] = [
       { key: "contact_title", label: "العنوان", bilingual: bi },
       { key: "contact_subtitle", label: "الوصف", type: "textarea", bilingual: bi },
       { key: "contact_hours", label: "ساعات الرد", bilingual: bi },
+      { key: "contact_whatsapp_title", label: "بطاقة واتساب — العنوان", bilingual: bi },
+      {
+        key: "contact_whatsapp_body",
+        label: "بطاقة واتساب — الوصف",
+        type: "textarea",
+        bilingual: bi,
+      },
+      {
+        key: "contact_instagram_title",
+        label: "بطاقة إنستجرام — العنوان",
+        bilingual: bi,
+      },
+      {
+        key: "contact_instagram_body",
+        label: "بطاقة إنستجرام — الوصف",
+        type: "textarea",
+        bilingual: bi,
+      },
+      { key: "contact_facebook_title", label: "بطاقة فيسبوك — العنوان", bilingual: bi },
+      {
+        key: "contact_facebook_body",
+        label: "بطاقة فيسبوك — الوصف",
+        type: "textarea",
+        bilingual: bi,
+      },
+      { key: "contact_tiktok_title", label: "بطاقة تيك توك — العنوان", bilingual: bi },
+      {
+        key: "contact_tiktok_body",
+        label: "بطاقة تيك توك — الوصف",
+        type: "textarea",
+        bilingual: bi,
+      },
+      { key: "contact_instagram_handle", label: "Instagram — الاسم المعروض", ltr: true },
+      { key: "contact_facebook_name", label: "Facebook — الاسم المعروض", ltr: true },
+      { key: "contact_tiktok_handle", label: "TikTok — الاسم المعروض", ltr: true },
+      { key: "whatsapp_fab_label", label: "زر واتساب العائم — النص", bilingual: bi },
+      {
+        key: "whatsapp_fab_message",
+        label: "زر واتساب العائم — الرسالة الجاهزة",
+        type: "textarea",
+        bilingual: bi,
+      },
+      { key: "whatsapp_fab_hint", label: "زر واتساب العائم — سطر الشحن", bilingual: bi },
+    ],
+  },
+  {
+    id: "product",
+    title: "صفحة المنتج",
+    description: "العناوين والنصوص اللي بتظهر تحت كل منتج.",
+    fields: [
+      { key: "product_shipping_title", label: "عنوان الشحن والتوصيل", bilingual: bi },
+      { key: "product_payment_title", label: "عنوان الدفع والتأكيد", bilingual: bi },
+      {
+        key: "product_payment_body",
+        label: "نص الدفع والتأكيد",
+        type: "textarea",
+        bilingual: bi,
+      },
+      {
+        key: "product_whatsapp_message",
+        label: "بداية رسالة واتساب (قبل اسم المنتج)",
+        type: "textarea",
+        bilingual: bi,
+      },
+    ],
+  },
+  {
+    id: "ui",
+    title: "نصوص الواجهة",
+    description: "الأزرار والشارات ورسائل الحالة في المتجر.",
+    fields: [
+      { key: "badge_sale_prefix", label: "شارة الخصم — الكلمة", bilingual: bi },
+      { key: "badge_new", label: "شارة «جديد»", bilingual: bi },
+      { key: "badge_sold_out", label: "شارة «غير متوفر»", bilingual: bi },
+      { key: "quick_view", label: "زر النظرة السريعة", bilingual: bi },
+      { key: "quick_view_added", label: "النظرة السريعة — «اتضافت»", bilingual: bi },
+      { key: "quick_view_add", label: "النظرة السريعة — زر الإضافة", bilingual: bi },
+      {
+        key: "quick_view_details",
+        label: "النظرة السريعة — التفاصيل الكاملة",
+        bilingual: bi,
+      },
+      { key: "quick_view_ask", label: "النظرة السريعة — اسألي عن القطعة", bilingual: bi },
+      { key: "category_shop_cta", label: "كارت القسم — كلمة «تسوقي»", bilingual: bi },
+      {
+        key: "stock_low",
+        label: "المخزون القليل (استخدمي {count})",
+        type: "textarea",
+        bilingual: bi,
+      },
+      {
+        key: "out_of_stock_note",
+        label: "رسالة المنتج غير المتوفر",
+        type: "textarea",
+        bilingual: bi,
+      },
+      {
+        key: "empty_unavailable_title",
+        label: "تعذّر التحميل — العنوان",
+        bilingual: bi,
+      },
+      {
+        key: "empty_unavailable_body",
+        label: "تعذّر التحميل — الوصف",
+        type: "textarea",
+        bilingual: bi,
+      },
+      { key: "empty_nothing_title", label: "لا يوجد محتوى — العنوان", bilingual: bi },
+      {
+        key: "empty_nothing_body",
+        label: "لا يوجد محتوى — الوصف",
+        type: "textarea",
+        bilingual: bi,
+      },
+      { key: "empty_retry", label: "زر إعادة المحاولة", bilingual: bi },
+      { key: "empty_back_to_shop", label: "زر الرجوع للمتجر", bilingual: bi },
+      { key: "search_results_for", label: "نتائج البحث — المقدمة", bilingual: bi },
+      { key: "search_pieces_unit", label: "نتائج البحث — وحدة العدد", bilingual: bi },
+      {
+        key: "collection_unavailable_title",
+        label: "تعذّر عرض الكولكشن — العنوان",
+        bilingual: bi,
+      },
+      {
+        key: "product_unavailable_title",
+        label: "تعذّر عرض المنتج — العنوان",
+        bilingual: bi,
+      },
+      { key: "product_sale_label", label: "صفحة المنتج — كلمة الخصم", bilingual: bi },
     ],
   },
   {
@@ -185,6 +337,24 @@ export const CONTENT_SCHEMA: ContentGroup[] = [
       { key: "policy_privacy", label: "الخصوصية", type: "textarea", bilingual: bi },
       { key: "policy_terms", label: "الشروط والأحكام", type: "textarea", bilingual: bi },
       { key: "footer_about", label: "نص الفوتر", type: "textarea", bilingual: bi },
+      { key: "footer_delivery_note", label: "الفوتر — سطر التوصيل", bilingual: bi },
+      { key: "footer_cod_note", label: "الفوتر — سطر الدفع عند الاستلام", bilingual: bi },
+      {
+        key: "footer_shipping_policy",
+        label: "الفوتر — رابط سياسة الشحن",
+        bilingual: bi,
+      },
+      {
+        key: "footer_returns_policy",
+        label: "الفوتر — رابط الاستبدال والاسترجاع",
+        bilingual: bi,
+      },
+      { key: "footer_privacy_policy", label: "الفوتر — رابط الخصوصية", bilingual: bi },
+      {
+        key: "footer_terms_policy",
+        label: "الفوتر — رابط الشروط والأحكام",
+        bilingual: bi,
+      },
     ],
   },
 ];

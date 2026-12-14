@@ -12,7 +12,7 @@ export function ProductGallery({
   alt: string;
 }) {
   const [active, setActive] = useState(0);
-  const list = images.length ? images : [{ id: "fallback", url: "/images/hero.jpg" }];
+  const list = images;
 
   return (
     <div className="flex flex-col-reverse gap-3 md:flex-row">
@@ -37,14 +37,16 @@ export function ProductGallery({
         </div>
       )}
       <div className="relative aspect-[4/5] flex-1 overflow-hidden bg-[#f1ede4]">
-        <Image
-          src={list[active]?.url}
-          alt={alt}
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 45vw"
-          className="object-cover"
-        />
+        {list[active]?.url && (
+          <Image
+            src={list[active].url}
+            alt={alt}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 45vw"
+            className="object-cover"
+          />
+        )}
       </div>
     </div>
   );

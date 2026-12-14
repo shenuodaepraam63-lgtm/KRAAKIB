@@ -38,7 +38,9 @@ export default async function PoliciesPage({
   return (
     <div className="shell py-12 md:py-16">
       <div className="mx-auto max-w-3xl">
-        <p className="eyebrow mb-2">{t("lastUpdated")}: 2026</p>
+        <p className="eyebrow mb-2">
+          {t("lastUpdated")}: {new Date().getFullYear()}
+        </p>
         <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[3.6rem]">
           {t("title")}
         </h1>

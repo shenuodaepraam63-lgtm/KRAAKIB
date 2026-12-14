@@ -224,7 +224,11 @@ function FieldEditor({
           type={
             field.type === "number" ? "number" : field.type === "email" ? "email" : "text"
           }
-          dir={field.key.includes("_link") || field.type === "link" ? "ltr" : undefined}
+          dir={
+            field.ltr || field.key.includes("_link") || field.type === "link"
+              ? "ltr"
+              : undefined
+          }
           value={value.ar}
           onChange={(e) => onChange(field.key, "ar", e.target.value)}
         />

@@ -59,6 +59,9 @@ const GROUPS: { title: string; fields: Field[] }[] = [
   {
     title: "المحتوى العام",
     fields: [
+      { key: "brand_name", label: "اسم البراند", bilingual: true },
+      { key: "mascot_image", label: "صورة التميمة (رابط)", ltr: true },
+      { key: "collection_eyebrow", label: "سطر أعلى صفحة الكولكشن", bilingual: true },
       {
         key: "announcement_bar",
         label: "شريط الإعلان أعلى الموقع",

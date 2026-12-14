@@ -40,8 +40,8 @@ export default async function ContactPage({
   const channels = [
     {
       Icon: MessageCircle,
-      title: t("whatsapp"),
-      body: t("whatsappBody"),
+      title: T("contact_whatsapp_title", t("whatsapp")),
+      body: T("contact_whatsapp_body", t("whatsappBody")),
       href: `https://wa.me/${whatsapp.replace(/\D/g, "")}`,
       value: `+${whatsapp}`,
       cta: t("startChat"),
@@ -49,26 +49,26 @@ export default async function ContactPage({
     },
     {
       Icon: Instagram,
-      title: t("instagram"),
-      body: t("instagramBody"),
+      title: T("contact_instagram_title", t("instagram")),
+      body: T("contact_instagram_body", t("instagramBody")),
       href: settingValue(settings, "instagram_url", locale),
-      value: "@kraakib",
+      value: settingValue(settings, "contact_instagram_handle", locale),
       cta: "Instagram",
     },
     {
       Icon: Facebook,
-      title: t("facebook"),
-      body: t("facebookBody"),
+      title: T("contact_facebook_title", t("facebook")),
+      body: T("contact_facebook_body", t("facebookBody")),
       href: settingValue(settings, "facebook_url", locale),
-      value: "Karakeeb",
+      value: settingValue(settings, "contact_facebook_name", locale),
       cta: "Facebook",
     },
     {
       Icon: Music2,
-      title: t("tiktok"),
-      body: t("tiktokBody"),
+      title: T("contact_tiktok_title", t("tiktok")),
+      body: T("contact_tiktok_body", t("tiktokBody")),
       href: settingValue(settings, "tiktok_url", locale),
-      value: "@kraakib",
+      value: settingValue(settings, "contact_tiktok_handle", locale),
       cta: "TikTok",
     },
   ].filter((c) => Boolean(c.href));
@@ -76,11 +76,13 @@ export default async function ContactPage({
   return (
     <div>
       <div className="shell py-12 text-center md:py-16">
-        <p className="eyebrow mb-2">Karakeeb</p>
+        <p className="eyebrow mb-2">{T("brand_name", "Karakeeb")}</p>
         <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[3.8rem]">
-          {t("title")}
+          {T("contact_title", t("title"))}
         </h1>
-        <p className="text-muted mx-auto mt-3 max-w-md text-[13px]">{t("subtitle")}</p>
+        <p className="text-muted mx-auto mt-3 max-w-md text-[13px]">
+          {T("contact_subtitle", t("subtitle"))}
+        </p>
       </div>
 
       <div className="shell border-line bg-line grid gap-px border-y sm:grid-cols-2">
@@ -141,7 +143,9 @@ export default async function ContactPage({
         <div className="bg-paper p-6 md:p-8">
           <Clock className="text-teddy mb-2 size-4" strokeWidth={1.4} />
           <h3 className="eyebrow">{t("hours")}</h3>
-          <p className="text-ink mt-1.5 text-[13px]">{t("hoursValue")}</p>
+          <p className="text-ink mt-1.5 text-[13px]">
+            {settingValue(settings, "contact_hours", locale) || t("hoursValue")}
+          </p>
         </div>
       </div>
 
@@ -156,7 +160,7 @@ export default async function ContactPage({
           </p>
         </div>
         <div className="text-cream flex flex-col justify-center bg-teal-900 p-7">
-          <p className="eyebrow !text-turquoise mb-2">{t("ctaTitle")}</p>
+          <p className="eyebrow !text-turquoise mb-2">{T("brand_name", "Karakeeb")}</p>
           <h2 className="display-md text-cream">{t("ctaTitle")}</h2>
           <p className="text-cream/65 mt-2 text-[13px]">{t("ctaBody")}</p>
           <Button asChild variant="cream" className="mt-5 w-fit">

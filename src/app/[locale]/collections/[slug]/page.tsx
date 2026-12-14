@@ -15,6 +15,8 @@ import {
   getProducts,
 } from "@/server/services/catalog";
 import type { SortOption } from "@/lib/constants";
+import { getSettings, settingValue } from "@/server/services/settings";
+import { txt } from "@/lib/content";
 
 export const revalidate = 180;
 
@@ -51,26 +53,33 @@ export default async function CollectionPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const sp = await searchParams;
+  const settings = await getSettings();
+  const T = (key: string, fallback = "") => txt(settings, key, locale, fallback);
   const category = await getCategoryBySlug(slug);
   if (!category) {
     if (!catalogUnavailable()) notFound();
     return (
       <div className="shell py-16 md:py-24">
         <EmptyState
-          title={
+          title={T(
+            "collection_unavailable_title",
             locale === "ar"
               ? "مش قادرين نعرض الكولكشن دلوقتي"
               : "We can't show this collection right now"
-          }
-          body={
+          )}
+          body={T(
+            "empty_unavailable_body",
             locale === "ar"
               ? "في مشكلة مؤقتة عندنا — جرّبي تحدّثي الصفحة بعد شوية."
               : "A temporary problem on our side — refresh in a bit."
-          }
+          )}
           action={
             <Button asChild variant="outline">
               <Link href="/shop">
-                {locale === "ar" ? "رجوع للمتجر" : "Back to the shop"}
+                {T(
+                  "empty_back_to_shop",
+                  locale === "ar" ? "رجوع للمتجر" : "Back to the shop"
+                )}
               </Link>
             </Button>
           }
@@ -80,6 +89,14 @@ export default async function CollectionPage({
   }
 
   const t = await getTranslations({ locale, namespace: "category" });
+  const tc = await getTranslations({ locale, namespace: "common" });
+  const brand = settingValue(settings, "brand_name", locale);
+  const collectionEyebrow = txt(
+    settings,
+    "collection_eyebrow",
+    locale,
+    `${brand} — ${tc("collections")}`
+  );
   const rawSort = typeof sp.sort === "string" ? sp.sort : "newest";
   const availability = Array.isArray(sp.availability)
     ? sp.availability
@@ -115,7 +132,7 @@ export default async function CollectionPage({
           <div className="from-ink/60 to-ink/10 absolute inset-0 bg-gradient-to-t" />
         </div>
         <div className="shell absolute inset-0 flex flex-col justify-end pb-8">
-          <p className="eyebrow !text-paper/70 mb-2">Karakeeb — Collection</p>
+          <p className="eyebrow !text-paper/70 mb-2">{collectionEyebrow}</p>
           <h1 className="display-xl text-paper text-[2.5rem] uppercase md:text-[4rem]">
             {locale === "ar" ? category.name_ar : category.name_en}
           </h1>

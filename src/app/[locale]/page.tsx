@@ -28,6 +28,7 @@ import {
   txt,
 } from "@/lib/content";
 import { EmptyState } from "@/components/storefront/empty-state";
+import { SettingImage } from "@/components/storefront/setting-image";
 
 export const revalidate = 120;
 
@@ -60,6 +61,9 @@ export default async function HomePage({
   const lookPieces = featured.items.slice(0, 4);
   const gridItems = featured.items.slice(0, 7);
   const showcaseCount = Math.max(3, Math.min(6, num(s, "instagram_count", 6)));
+  // The feed strip is content, not code: the owner picks the photos in the
+  // dashboard (banners → Instagram grid) and the count cap lives in settings.
+  const instagramPhotos = placement(banners, "instagram").slice(0, showcaseCount);
 
   const why = [1, 2, 3, 4].map((i) => ({
     title: T(`why${i}_title`),
@@ -75,14 +79,16 @@ export default async function HomePage({
             className="reveal-media absolute inset-0"
             style={{ "--d": "0.05s" } as CSSProperties}
           >
-            <Image
-              src={hero?.image_url || "/images/hero-editorial.jpg"}
-              alt={bannerTitle(hero, locale)}
-              fill
-              priority
-              sizes="100vw"
-              className="animate-slow-zoom object-cover object-[70%_center] rtl:object-[30%_center]"
-            />
+            {hero?.image_url && (
+              <Image
+                src={hero.image_url}
+                alt={bannerTitle(hero, locale)}
+                fill
+                priority
+                sizes="100vw"
+                className="animate-slow-zoom object-cover object-[70%_center] rtl:object-[30%_center]"
+              />
+            )}
           </div>
 
           {/* Legibility scrim: strong at the text edge, clear over the product.
@@ -156,7 +162,11 @@ export default async function HomePage({
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
             {categories.map((category, i) => (
               <Reveal key={category.id} delay={i * 0.06}>
-                <CategoryCard category={category} locale={locale} />
+                <CategoryCard
+                  category={category}
+                  locale={locale}
+                  shopCta={T("category_shop_cta")}
+                />
               </Reveal>
             ))}
           </div>
@@ -170,7 +180,7 @@ export default async function HomePage({
             <Reveal>
               <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="eyebrow mb-2">Karakeeb</p>
+                  <p className="eyebrow mb-2">{T("brand_name")}</p>
                   <h2 className="display-md text-ink max-w-xl uppercase">
                     {T("products_title")}
                   </h2>
@@ -251,7 +261,9 @@ export default async function HomePage({
           <div className="shell">
             <Reveal>
               <div className="mb-8 max-w-lg">
-                <p className="eyebrow mb-2">{isAr ? "تنسيق" : "Styling"}</p>
+                <p className="eyebrow mb-2">
+                  {T("home_styling_eyebrow", isAr ? "تنسيق" : "Styling")}
+                </p>
                 <h2 className="display-md text-ink uppercase">{T("look_title")}</h2>
                 <p className="text-muted mt-3 text-[13px] leading-relaxed">
                   {T("look_subtitle")}
@@ -261,8 +273,8 @@ export default async function HomePage({
 
             <Reveal>
               <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[21/9]">
-                <Image
-                  src={img(s, "look_image", "/images/shop-the-look.jpg")}
+                <SettingImage
+                  src={img(s, "look_image", "")}
                   alt={T("look_title")}
                   fill
                   sizes="100vw"
@@ -291,7 +303,7 @@ export default async function HomePage({
                   >
                     <div className="relative size-16 shrink-0 overflow-hidden bg-[#f1ede4] md:size-20">
                       <Image
-                        src={product.product_images?.[0]?.url ?? "/images/hero.jpg"}
+                        src={product.product_images?.[0]?.url ?? ""}
                         alt={isAr ? product.name_ar : product.name_en}
                         fill
                         sizes="80px"
@@ -394,7 +406,7 @@ export default async function HomePage({
                 >
                   <div className={`max-w-md ${i % 2 === 1 ? "text-end" : ""}`}>
                     <p className="eyebrow mb-3">
-                      {String(i + 1).padStart(2, "0")} — Karakeeb
+                      {String(i + 1).padStart(2, "0")} — {T("brand_name")}
                     </p>
                     <h2 className="display-md text-ink uppercase">
                       {bannerTitle(banner, locale)}
@@ -476,9 +488,9 @@ export default async function HomePage({
       <section className="border-line border-y bg-[#f3efe6]">
         <div className="shell grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
           <Reveal>
-            <div className="relative aspect-[4/5] w-full overflow-hidden">
-              <Image
-                src={img(s, "story_image", "/images/editorial-2.jpg")}
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#e7e0d2]">
+              <SettingImage
+                src={img(s, "story_image", "")}
                 alt={T("story_title")}
                 fill
                 sizes="(max-width: 768px) 100vw, 45vw"
@@ -535,7 +547,7 @@ export default async function HomePage({
             <Reveal>
               <div className="mb-10 max-w-lg">
                 <p className="eyebrow !text-turquoise mb-2">
-                  {isAr ? "آراء" : "Reviews"}
+                  {T("home_reviews_eyebrow", isAr ? "آراء" : "Reviews")}
                 </p>
                 <h2 className="display-md text-cream uppercase">
                   {T("testimonials_title")}
@@ -555,7 +567,7 @@ export default async function HomePage({
         <Reveal>
           <div className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-5">
             <div>
-              <p className="eyebrow mb-2">@kraakib</p>
+              <p className="eyebrow mb-2">{T("contact_instagram_handle")}</p>
               <h2 className="display-md text-ink uppercase">{T("instagram_title")}</h2>
               <p className="text-muted mt-2 max-w-sm text-[13px]">
                 {T("instagram_body")}
@@ -565,50 +577,45 @@ export default async function HomePage({
               <Button asChild variant="outline">
                 <a href={instagram} target="_blank" rel="noopener noreferrer">
                   <Instagram className="size-3.5" />
-                  {T("instagram_title")}
+                  {T("instagram_cta", isAr ? "تابعينا" : "Follow us")}
                 </a>
               </Button>
             )}
           </div>
         </Reveal>
-        <div className="mt-6 grid grid-cols-3 gap-2 md:grid-cols-6">
-          {[
-            "/images/p-bear-keychain.jpg",
-            "/images/p-gift-boxes.jpg",
-            "/images/p-brooch.jpg",
-            "/images/p-candle.jpg",
-            "/images/p-coasters.jpg",
-            "/images/p-pouch.jpg",
-          ]
-            .slice(0, showcaseCount)
-            .map((src) => (
+        {instagramPhotos.length > 0 && (
+          <div className="mt-6 grid grid-cols-3 gap-2 md:grid-cols-6">
+            {instagramPhotos.map((photo) => (
               <a
-                key={src}
-                href={instagram || "#"}
+                key={photo.id}
+                href={photo.link_url || instagram || "#"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group relative aspect-square overflow-hidden"
               >
-                <Image
-                  src={src}
-                  alt=""
-                  fill
-                  sizes="(max-width: 768px) 33vw, 16vw"
-                  className="object-cover transition duration-700 group-hover:scale-105"
-                />
+                {photo.image_url && (
+                  <Image
+                    src={photo.image_url}
+                    alt={bannerTitle(photo, locale)}
+                    fill
+                    sizes="(max-width: 768px) 33vw, 16vw"
+                    className="object-cover transition duration-700 group-hover:scale-105"
+                  />
+                )}
                 <span className="bg-ink/0 group-hover:bg-ink/30 text-paper absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
                   <Instagram className="size-5" strokeWidth={1.5} />
                 </span>
               </a>
             ))}
-        </div>
+          </div>
+        )}
       </section>
 
       {/* ───────── NEWSLETTER ───────── */}
       <section className="border-line relative overflow-hidden border-y">
         <div className="relative h-full">
-          <Image
-            src="/images/hero-editorial.jpg"
+          <SettingImage
+            src={img(s, "newsletter_image", "")}
             alt=""
             fill
             sizes="100vw"
@@ -616,7 +623,9 @@ export default async function HomePage({
           />
           <div className="bg-paper/88 absolute inset-0" />
           <div className="shell relative py-16 text-center md:py-24">
-            <p className="eyebrow mb-3">{T("newsletter_title")}</p>
+            <p className="eyebrow mb-3">
+              {T("newsletter_eyebrow", isAr ? "النشرة البريدية" : "Newsletter")}
+            </p>
             <h2 className="display-md text-ink mx-auto max-w-xl uppercase">
               {T("newsletter_title")}
             </h2>
@@ -625,8 +634,11 @@ export default async function HomePage({
             </p>
             <div className="mx-auto mt-7 max-w-md">
               <NewsletterForm
-                placeholder={isAr ? "بريدك الإلكتروني" : "Your email address"}
-                cta={isAr ? "اشتراك" : "Subscribe"}
+                placeholder={T(
+                  "newsletter_placeholder",
+                  isAr ? "بريدك الإلكتروني" : "Your email address"
+                )}
+                cta={T("newsletter_cta", isAr ? "اشتراك" : "Subscribe")}
                 note={T("newsletter_note")}
                 successLabel={isAr ? MESSAGES.SUBSCRIBED.ar : MESSAGES.SUBSCRIBED.en}
               />

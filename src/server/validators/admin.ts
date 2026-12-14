@@ -53,7 +53,7 @@ export const categorySchema = z.object({
 });
 
 export const bannerSchema = z.object({
-  placement: z.enum(["hero", "editorial", "collection"]).default("hero"),
+  placement: z.enum(["hero", "editorial", "collection", "instagram"]).default("hero"),
   button_label_ar: z.string().trim().max(80).nullable().optional(),
   button_label_en: z.string().trim().max(80).nullable().optional(),
   title_ar: z.string().trim().max(160).nullable().optional(),
@@ -86,7 +86,7 @@ export const settingsSchema = z.object({
       })
     )
     .min(1)
-    .max(60),
+    .max(200),
 });
 
 export type ProductInput = z.infer<typeof productSchema>;

@@ -7,7 +7,7 @@ import {
   markOffline,
   withTimeout,
 } from "@/server/services/fallback";
-import { fallbackBanners, fallbackTestimonials } from "@/lib/fallback-data";
+import { emptyBanners, emptyTestimonials } from "@/lib/fallback-data";
 import type { Banner, Category, Product, Testimonial } from "@/types/db";
 import type { SortOption } from "@/lib/constants";
 
@@ -169,35 +169,27 @@ export async function getRelatedProducts(product: Product, limit = 4) {
 }
 
 export const getBanners = cache(async (): Promise<Banner[]> =>
-  liveOrFallback<Banner[]>(
-    async () => {
-      const supabase = createPublicClient();
-      const { data, error } = await supabase
-        .from("banners")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order");
-      if (error) throw error;
-      return (data ?? []) as Banner[];
-    },
-    fallbackBanners,
-    (rows) => rows.length === 0
-  )
+  liveOrFallback<Banner[]>(async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("banners")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order");
+    if (error) throw error;
+    return (data ?? []) as Banner[];
+  }, emptyBanners)
 );
 
 export const getTestimonials = cache(async (): Promise<Testimonial[]> =>
-  liveOrFallback<Testimonial[]>(
-    async () => {
-      const supabase = createPublicClient();
-      const { data, error } = await supabase
-        .from("testimonials")
-        .select("*")
-        .eq("is_active", true)
-        .order("sort_order");
-      if (error) throw error;
-      return (data ?? []) as Testimonial[];
-    },
-    fallbackTestimonials,
-    (rows) => rows.length === 0
-  )
+  liveOrFallback<Testimonial[]>(async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("testimonials")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order");
+    if (error) throw error;
+    return (data ?? []) as Testimonial[];
+  }, emptyTestimonials)
 );

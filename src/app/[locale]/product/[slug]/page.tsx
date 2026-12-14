@@ -17,6 +17,7 @@ import {
   getRelatedProducts,
 } from "@/server/services/catalog";
 import { getSettings, settingValue } from "@/server/services/settings";
+import { txt } from "@/lib/content";
 import { availabilityOf, PRODUCT_TYPE_LABELS } from "@/lib/constants";
 import { formatPrice } from "@/lib/utils";
 import { OG_IMAGE } from "@/lib/seo";
@@ -71,6 +72,7 @@ export default async function ProductPage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  const settings = await getSettings();
   const product = await getProductBySlug(slug);
   if (!product) {
     // A real "this doesn't exist" is a 404. A database we could not reach is
@@ -80,20 +82,31 @@ export default async function ProductPage({
     return (
       <div className="shell py-16 md:py-24">
         <EmptyState
-          title={
+          title={txt(
+            settings,
+            "product_unavailable_title",
+            locale,
             locale === "ar"
               ? "مش قادرين نعرض القطعة دلوقتي"
               : "We can't show this piece right now"
-          }
-          body={
+          )}
+          body={txt(
+            settings,
+            "empty_unavailable_body",
+            locale,
             locale === "ar"
               ? "في مشكلة مؤقتة عندنا — جرّبي تحدّثي الصفحة بعد شوية."
               : "A temporary problem on our side — refresh in a bit."
-          }
+          )}
           action={
             <Button asChild variant="outline">
               <Link href="/shop">
-                {locale === "ar" ? "رجوع للمتجر" : "Back to the shop"}
+                {txt(
+                  settings,
+                  "empty_back_to_shop",
+                  locale,
+                  locale === "ar" ? "رجوع للمتجر" : "Back to the shop"
+                )}
               </Link>
             </Button>
           }
@@ -104,10 +117,7 @@ export default async function ProductPage({
 
   const t = await getTranslations({ locale, namespace: "product" });
   const tc = await getTranslations({ locale, namespace: "common" });
-  const [related, settings] = await Promise.all([
-    getRelatedProducts(product),
-    getSettings(),
-  ]);
+  const related = await getRelatedProducts(product);
 
   const isAr = locale === "ar";
   const availability = availabilityOf(product);
@@ -130,7 +140,10 @@ export default async function ProductPage({
       i.url.startsWith("http") ? i.url : `${siteUrl}${i.url}`
     ),
     sku: product.id.slice(0, 8),
-    brand: { "@type": "Brand", name: "Karakeeb" },
+    brand: {
+      "@type": "Brand",
+      name: settingValue(settings, "brand_name", locale) || "Karakeeb",
+    },
     offers: {
       "@type": "Offer",
       priceCurrency: "EGP",
@@ -204,7 +217,7 @@ export default async function ProductPage({
                   {formatPrice(product.compare_at_price!, locale)}
                 </span>
                 <span className="bg-ink text-paper px-2 py-1 text-[9px] font-semibold tracking-[0.16em] uppercase">
-                  {isAr ? "خصم" : "Sale"}
+                  {txt(settings, "product_sale_label", locale, isAr ? "خصم" : "Sale")}
                 </span>
               </>
             )}
@@ -238,9 +251,15 @@ export default async function ProductPage({
               number={whatsapp}
               source="product"
               message={
-                isAr
-                  ? `مرحباً كراكيب! عايزة أسأل عن ${product.name_ar} (${product.id.slice(0, 8)})`
-                  : `Hi Karakeeb! I'd like to ask about ${product.name_en} (${product.id.slice(0, 8)})`
+                txt(
+                  settings,
+                  "product_whatsapp_message",
+                  locale,
+                  isAr
+                    ? "مرحباً كراكيب! عايزة أسأل عن"
+                    : "Hi Karakeeb! I'd like to ask about"
+                ) +
+                ` ${isAr ? product.name_ar : product.name_en} (${product.id.slice(0, 8)})`
               }
               className="text-ink-soft hover:text-ink inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.16em] uppercase transition"
             >
@@ -275,7 +294,12 @@ export default async function ProductPage({
               </dl>
             </Accordion>
             <Accordion
-              title={isAr ? "الشحن والتوصيل" : "Shipping & delivery"}
+              title={txt(
+                settings,
+                "product_shipping_title",
+                locale,
+                isAr ? "الشحن والتوصيل" : "Shipping & delivery"
+              )}
               icon={<Truck className="size-3.5" strokeWidth={1.5} />}
             >
               <p className="text-ink-soft text-[12.5px] leading-relaxed">
@@ -286,13 +310,23 @@ export default async function ProductPage({
               </p>
             </Accordion>
             <Accordion
-              title={isAr ? "الدفع والتأكيد" : "Payment & confirmation"}
+              title={txt(
+                settings,
+                "product_payment_title",
+                locale,
+                isAr ? "الدفع والتأكيد" : "Payment & confirmation"
+              )}
               icon={<Clock className="size-3.5" strokeWidth={1.5} />}
             >
               <p className="text-ink-soft text-[12.5px] leading-relaxed">
-                {isAr
-                  ? "الدفع عند الاستلام. الطلب بيتم تأكيده بعد مراجعة رحيل على واتساب، وبعد الاتفاق على تفاصيل الشحن."
-                  : "Cash on delivery. Your order is confirmed only after Raheel reviews it on WhatsApp and shipping details are agreed."}
+                {txt(
+                  settings,
+                  "product_payment_body",
+                  locale,
+                  isAr
+                    ? "الدفع عند الاستلام. الطلب بيتم تأكيده بعد مراجعة رحيل على واتساب، وبعد الاتفاق على تفاصيل الشحن."
+                    : "Cash on delivery. Your order is confirmed only after Raheel reviews it on WhatsApp and shipping details are agreed."
+                )}
               </p>
             </Accordion>
           </div>

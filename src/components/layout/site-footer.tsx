@@ -116,19 +116,19 @@ export async function SiteFooter({
             {[
               {
                 href: "/policies#shipping",
-                label: locale === "ar" ? "سياسة الشحن" : "Shipping policy",
+                label: settingValue(settings, "footer_shipping_policy", locale),
               },
               {
                 href: "/policies#returns",
-                label: locale === "ar" ? "الاستبدال والاسترجاع" : "Returns & exchanges",
+                label: settingValue(settings, "footer_returns_policy", locale),
               },
               {
                 href: "/policies#privacy",
-                label: locale === "ar" ? "الخصوصية" : "Privacy",
+                label: settingValue(settings, "footer_privacy_policy", locale),
               },
               {
                 href: "/policies#terms",
-                label: locale === "ar" ? "الشروط والأحكام" : "Terms",
+                label: settingValue(settings, "footer_terms_policy", locale),
               },
             ].map((l) => (
               <li key={l.href}>
@@ -162,18 +162,13 @@ export async function SiteFooter({
             <li className="flex items-start gap-2">
               <Clock className="text-gold mt-0.5 size-3.5 shrink-0" />
               <span>
-                {locale === "ar"
-                  ? "التوصيل من 2 لـ 5 أيام عمل"
-                  : "Delivery in 2–5 business days"}
+                {settingValue(settings, "footer_delivery_note", locale) ||
+                  settingValue(settings, "delivery_estimate", locale)}
               </span>
             </li>
             <li className="flex items-start gap-2">
               <ShieldCheck className="text-gold mt-0.5 size-3.5 shrink-0" />
-              <span>
-                {locale === "ar"
-                  ? "الدفع عند الاستلام متاح"
-                  : "Cash on delivery available"}
-              </span>
+              <span>{settingValue(settings, "footer_cod_note", locale)}</span>
             </li>
           </ul>
         </div>
@@ -182,7 +177,8 @@ export async function SiteFooter({
       <div className="border-line border-t">
         <div className="shell text-muted flex flex-col items-center justify-between gap-2 py-5 text-[10.5px] tracking-[0.16em] uppercase sm:flex-row">
           <p>
-            © {new Date().getFullYear()} Karakeeb — {t("rights")}
+            © {new Date().getFullYear()} {settingValue(settings, "brand_name", locale)} —{" "}
+            {t("rights")}
           </p>
           <p className="flex items-center gap-2">
             {t("payment")} <span className="text-line-strong">·</span> {t("shipping")}

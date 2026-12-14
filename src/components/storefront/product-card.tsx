@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useUiCopy } from "@/components/storefront/ui-copy-provider";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, cn } from "@/lib/utils";
@@ -20,11 +21,12 @@ export function ProductCard({
   className?: string;
 }) {
   const [quickView, setQuickView] = useState(false);
+  const ui = useUiCopy;
 
   const name = locale === "ar" ? product.name_ar : product.name_en;
   const images = product.product_images ?? [];
-  const primary = images[0]?.url ?? "/images/hero.jpg";
-  const secondary = images[1]?.url ?? primary;
+  const primary = images[0]?.url ?? "";
+  const secondary = images[1]?.url ?? "";
   const availability = availabilityOf(product);
   const onSale =
     Boolean(product.compare_at_price) && product.compare_at_price! > product.price;
@@ -42,18 +44,20 @@ export function ProductCard({
       <div className="block">
         <div className="card-media relative aspect-[4/5] overflow-hidden bg-[#f1ede4]">
           <Link href={`/product/${product.slug}`} className="absolute inset-0 z-0">
-            <Image
-              src={primary}
-              alt={name}
-              fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              priority={priority}
-              className={cn(
-                "primary object-cover",
-                soldOut && "opacity-80 saturate-[0.85]"
-              )}
-            />
-            {secondary !== primary && (
+            {primary && (
+              <Image
+                src={primary}
+                alt={name}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                priority={priority}
+                className={cn(
+                  "primary object-cover",
+                  soldOut && "opacity-80 saturate-[0.85]"
+                )}
+              />
+            )}
+            {secondary && secondary !== primary && (
               <Image
                 src={secondary}
                 alt=""
@@ -69,17 +73,17 @@ export function ProductCard({
           <div className="pointer-events-none absolute start-3 top-3 flex flex-col items-start gap-1">
             {onSale && (
               <span className="bg-gold text-paper px-2 py-1 text-[9px] font-bold tracking-[0.16em] uppercase">
-                {locale === "ar" ? `خصم ${percentOff}%` : `${percentOff}% off`}
+                {ui("badge_sale_prefix", locale === "ar" ? "خصم" : "Sale")} {percentOff}%
               </span>
             )}
             {product.is_new_arrival && !onSale && (
               <span className="bg-paper/95 text-ink px-2 py-1 text-[9px] font-semibold tracking-[0.18em] uppercase">
-                {locale === "ar" ? "جديد" : "New"}
+                {ui("badge_new", locale === "ar" ? "جديد" : "New")}
               </span>
             )}
             {soldOut && (
               <span className="bg-paper/95 text-muted px-2 py-1 text-[9px] font-semibold tracking-[0.18em] uppercase">
-                {locale === "ar" ? "غير متوفر" : "Sold out"}
+                {ui("badge_sold_out", locale === "ar" ? "غير متوفر" : "Sold out")}
               </span>
             )}
           </div>
@@ -90,7 +94,7 @@ export function ProductCard({
             onClick={() => setQuickView(true)}
             className="border-ink/10 bg-paper/95 text-ink hover:bg-ink hover:text-paper absolute inset-x-3 bottom-3 z-10 translate-y-2 border py-2.5 text-center text-[10px] font-semibold tracking-[0.2em] uppercase opacity-0 backdrop-blur transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
           >
-            {locale === "ar" ? "نظرة سريعة" : "Quick view"}
+            {ui("quick_view", locale === "ar" ? "نظرة سريعة" : "Quick view")}
           </button>
         </div>
 
@@ -144,13 +148,6 @@ export function AllProductsCard({
   return (
     <Link href="/shop" className="group block">
       <div className="text-ink relative flex aspect-[4/5] flex-col justify-between overflow-hidden bg-[#eadfce] p-5">
-        <Image
-          src="/images/hero-editorial.jpg"
-          alt=""
-          fill
-          sizes="(max-width: 640px) 50vw, 25vw"
-          className="object-cover opacity-60 transition duration-700 group-hover:scale-105 group-hover:opacity-70"
-        />
         <span className="eyebrow text-ink/70 relative">{label}</span>
         <div className="relative">
           <h3 className="display-md text-ink text-[1.6rem] leading-tight">{title}</h3>

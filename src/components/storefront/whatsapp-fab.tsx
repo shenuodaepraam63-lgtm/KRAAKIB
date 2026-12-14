@@ -4,12 +4,18 @@ import { useLocale } from "next-intl";
 import { MessageCircle, Truck } from "lucide-react";
 import { reportWhatsappClick } from "@/lib/whatsapp-click";
 
-export function WhatsAppFab({ number, label }: { number: string; label: string }) {
+export function WhatsAppFab({
+  number,
+  label,
+  message,
+  hint,
+}: {
+  number: string;
+  label: string;
+  message: string;
+  hint: string;
+}) {
   const locale = useLocale();
-  const message =
-    locale === "ar"
-      ? "مرحباً كراكيب! عايزة أستفسر عن منتج 🧸"
-      : "Hi Karakeeb! I'd like to ask about a product 🧸";
 
   return (
     <a
@@ -31,7 +37,7 @@ export function WhatsAppFab({ number, label }: { number: string; label: string }
       {/* Shipping cue, desktop only. */}
       <span className="ms-1 hidden items-center gap-1 border-s border-white/30 ps-2.5 text-[10px] font-medium tracking-wide opacity-0 transition-opacity duration-300 group-hover:opacity-100 lg:flex">
         <Truck className="size-3.5" />
-        {locale === "ar" ? "شحن لكل مصر" : "Ships all Egypt"}
+        {hint}
       </span>
     </a>
   );
