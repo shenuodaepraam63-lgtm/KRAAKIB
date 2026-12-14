@@ -30,7 +30,7 @@ export default function LocaleError({
 
   return (
     <div className="container-page flex min-h-[60vh] flex-col items-center justify-center py-16 text-center">
-      <Mascot size={140} floating />
+      <Mascot src="" size={140} floating />
       <h1 className="text-ink mt-6 text-2xl">{t("title")}</h1>
       <p className="text-muted mt-3 max-w-md text-sm leading-relaxed">{t("body")}</p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

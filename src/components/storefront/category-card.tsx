@@ -6,10 +6,12 @@ import type { Category } from "@/types/db";
 export function CategoryCard({
   category,
   locale,
+  shopCta,
   className,
 }: {
   category: Category;
   locale: string;
+  shopCta?: string;
   className?: string;
 }) {
   return (
@@ -30,7 +32,7 @@ export function CategoryCard({
           {locale === "ar" ? category.name_ar : category.name_en}
         </h3>
         <span className="text-muted group-hover:text-ink text-[10px] tracking-[0.18em] uppercase transition">
-          {locale === "ar" ? "تسوقي" : "Shop"}
+          {shopCta ?? (locale === "ar" ? "تسوقي" : "Shop")}
         </span>
       </div>
     </Link>

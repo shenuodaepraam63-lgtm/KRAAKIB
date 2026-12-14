@@ -16,6 +16,7 @@ import "@fontsource-variable/manrope";
 import "../globals.css";
 import { routing } from "@/i18n/routing";
 import { getSettings, settingValue } from "@/server/services/settings";
+import { UiCopyProvider } from "@/components/storefront/ui-copy-provider";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { getCategories } from "@/server/services/catalog";
@@ -34,14 +35,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "common" });
+  const settings = await getSettings();
+  const brandName = settingValue(settings, "brand_name", locale) || t("brandLatin");
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const ogImage = ogImageFor(locale);
 
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: `${t("brandLatin")} — ${t("tagline")}`,
-      template: `%s · ${t("brandLatin")}`,
+      default: `${brandName} — ${t("tagline")}`,
+      template: `%s · ${brandName}`,
     },
     description: t("tagline"),
     icons: {
@@ -58,9 +61,9 @@ export async function generateMetadata({
     manifest: "/manifest.webmanifest",
     openGraph: {
       type: "website",
-      siteName: "Karakeeb",
+      siteName: brandName,
       url: `${siteUrl}/${locale}`,
-      title: `${t("brandLatin")} — ${t("tagline")}`,
+      title: `${brandName} — ${t("tagline")}`,
       description: t("tagline"),
       images: [
         {
@@ -79,7 +82,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${t("brandLatin")} — ${t("tagline")}`,
+      title: `${brandName} — ${t("tagline")}`,
       description: t("tagline"),
       images: [ogImage],
     },
@@ -104,6 +107,20 @@ export default async function LocaleLayout({
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
   const dir = locale === "ar" ? "rtl" : "ltr";
   const announcement = settingValue(settings, "announcement_bar", locale);
+  const uiCopy: Record<string, string> = {
+    badge_sale_prefix: settingValue(settings, "badge_sale_prefix", locale),
+    badge_new: settingValue(settings, "badge_new", locale),
+    badge_sold_out: settingValue(settings, "badge_sold_out", locale),
+    quick_view: settingValue(settings, "quick_view", locale),
+    quick_view_added: settingValue(settings, "quick_view_added", locale),
+    quick_view_add: settingValue(settings, "quick_view_add", locale),
+    quick_view_details: settingValue(settings, "quick_view_details", locale),
+    quick_view_ask: settingValue(settings, "quick_view_ask", locale),
+    category_shop_cta: settingValue(settings, "category_shop_cta", locale),
+    stock_low: settingValue(settings, "stock_low", locale),
+    out_of_stock_note: settingValue(settings, "out_of_stock_note", locale),
+    product_sale_label: settingValue(settings, "product_sale_label", locale),
+  };
   const whatsapp = settingValue(settings, "whatsapp_number", locale);
 
   return (
@@ -112,39 +129,44 @@ export default async function LocaleLayout({
         {/* Pure-CSS intro curtain: paints before hydration, lifts on first frame. */}
         <div className="intro-curtain" aria-hidden />
         <NextIntlClientProvider>
-          <a
-            href="#main"
-            className="focus:text-cream sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-teal-900 focus:px-4 focus:py-2"
-          >
-            Skip to content
-          </a>
-          <SiteHeader
-            locale={locale}
-            announcement={announcement}
-            categories={categories.map((c) => ({
-              slug: c.slug,
-              name: locale === "ar" ? c.name_ar : c.name_en,
-            }))}
-          />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter locale={locale} settings={settings} whatsapp={whatsapp} />
-          <VisitTracker locale={locale} />
-          <WhatsAppFab
-            number={whatsapp}
-            label={locale === "ar" ? "اطلبي على واتساب" : "Order on WhatsApp"}
-          />
-          <Toaster
-            position="top-center"
-            toastOptions={{
-              style: {
-                borderRadius: "1rem",
-                border: "1px solid #e7e3d8",
-                color: "#12292d",
-              },
-            }}
-          />
+          <UiCopyProvider value={uiCopy}>
+            <a
+              href="#main"
+              className="focus:text-cream sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-teal-900 focus:px-4 focus:py-2"
+            >
+              Skip to content
+            </a>
+            <SiteHeader
+              locale={locale}
+              announcement={announcement}
+              brand={settingValue(settings, "brand_name", locale)}
+              categories={categories.map((c) => ({
+                slug: c.slug,
+                name: locale === "ar" ? c.name_ar : c.name_en,
+              }))}
+            />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter locale={locale} settings={settings} whatsapp={whatsapp} />
+            <VisitTracker locale={locale} />
+            <WhatsAppFab
+              number={whatsapp}
+              label={settingValue(settings, "whatsapp_fab_label", locale)}
+              message={settingValue(settings, "whatsapp_fab_message", locale)}
+              hint={settingValue(settings, "whatsapp_fab_hint", locale)}
+            />
+            <Toaster
+              position="top-center"
+              toastOptions={{
+                style: {
+                  borderRadius: "1rem",
+                  border: "1px solid #e7e3d8",
+                  color: "#12292d",
+                },
+              }}
+            />
+          </UiCopyProvider>
         </NextIntlClientProvider>
       </body>
     </html>

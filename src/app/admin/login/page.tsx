@@ -2,12 +2,15 @@ import { redirect } from "next/navigation";
 import { getAdminSession } from "@/server/auth";
 import { LoginForm } from "@/components/admin/login-form";
 import { Mascot } from "@/components/storefront/mascot";
+import { getSettings, settingValue } from "@/server/services/settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLoginPage() {
   const session = await getAdminSession();
   if (session) redirect("/admin");
+  const settings = await getSettings();
+  const mascot = settingValue(settings, "mascot_image", "en");
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
@@ -16,9 +19,9 @@ export default async function AdminLoginPage() {
 
       <div className="border-line shadow-lift relative w-full max-w-md rounded-[2rem] border bg-white p-8">
         <div className="flex flex-col items-center text-center">
-          <Mascot size={96} floating />
+          <Mascot src={mascot} size={96} floating />
           <h1 className="text-ink mt-4 font-[family-name:var(--font-display)] text-2xl tracking-[0.16em]">
-            Karakeeb
+            {settingValue(settings, "brand_name", "en")}
           </h1>
           <p className="text-teddy mt-1 text-xs tracking-[0.22em] uppercase">
             Admin access
@@ -29,7 +32,8 @@ export default async function AdminLoginPage() {
         </div>
         <LoginForm />
         <p className="text-muted mt-6 text-center text-[11px]">
-          © {new Date().getFullYear()} Karakeeb · محمي بجلسات آمنة على السيرفر
+          © {new Date().getFullYear()} {settingValue(settings, "brand_name", "en")} · محمي
+          بجلسات آمنة على السيرفر
         </p>
       </div>
     </div>

@@ -63,7 +63,7 @@ export interface SiteSetting {
   value_en: string | null;
 }
 
-export type BannerPlacement = "hero" | "editorial" | "collection";
+export type BannerPlacement = "hero" | "editorial" | "collection" | "instagram";
 
 export interface Banner {
   id: string;

@@ -225,13 +225,13 @@ export async function prepareCheckout(
 
   const settings = await getSettings();
   const locale = input.locale;
-  const whatsapp = settingValue(settings, "whatsapp_number", locale) || "201552992003";
+  const whatsapp = settingValue(settings, "whatsapp_number", locale) || "";
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const shippingFee = settingNumber(settings, "shipping_fee");
   const freeThreshold = settingNumber(settings, "free_shipping_threshold");
   const finalShipping = freeThreshold > 0 && subtotal >= freeThreshold ? 0 : shippingFee;
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kraakib.com";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const reference = newReference();
 
   const message = buildOrderMessage({

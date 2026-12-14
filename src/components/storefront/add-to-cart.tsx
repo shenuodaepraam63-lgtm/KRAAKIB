@@ -9,9 +9,11 @@ import { toCartItem } from "@/lib/cart-item";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/db";
+import { useUiCopy } from "@/components/storefront/ui-copy-provider";
 
 export function AddToCartForm({ product, locale }: { product: Product; locale: string }) {
   const t = useTranslations("product");
+  const ui = useUiCopy;
   const addItem = useCartStore((s) => s.addItem);
   const [quantity, setQuantity] = useState(1);
   const [color, setColor] = useState<string | null>(product.colors?.[0] ?? null);
@@ -124,16 +126,25 @@ export function AddToCartForm({ product, locale }: { product: Product; locale: s
       {!unavailable && stockLeft !== null && stockLeft <= 5 && (
         <p className="text-[11.5px] font-medium text-amber-700">
           {locale === "ar"
-            ? `فاضل ${stockLeft} قطع بس في المخزن.`
-            : `Only ${stockLeft} left in stock.`}
+            ? ui("stock_low", "فاضل {count} قطع بس في المخزن.").replace(
+                "{count}",
+                String(stockLeft)
+              )
+            : ui("stock_low", "Only {count} left in stock.").replace(
+                "{count}",
+                String(stockLeft)
+              )}
         </p>
       )}
 
       {unavailable && (
         <p className="border-line bg-cream/60 text-ink border px-4 py-3 text-[11.5px] leading-relaxed">
-          {locale === "ar"
-            ? "المنتج ده مش متوفر دلوقتي — كلمينا على واتساب ونبلغك أول ما يرجع."
-            : "This piece is unavailable right now — message us on WhatsApp and we'll let you know when it's back."}
+          {ui(
+            "out_of_stock_note",
+            locale === "ar"
+              ? "المنتج ده مش متوفر دلوقتي — كلمينا على واتساب ونبلغك أول ما يرجع."
+              : "This piece is unavailable right now — message us on WhatsApp and we'll let you know when it's back."
+          )}
         </p>
       )}
     </div>

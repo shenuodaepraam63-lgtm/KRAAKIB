@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { ogImageFor } from "@/lib/seo";
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { WhatsappLink } from "@/components/storefront/whatsapp-link";
 import { Link } from "@/i18n/navigation";
 import { Reveal } from "@/components/storefront/reveal";
 import { getSettings, settingValue } from "@/server/services/settings";
+import { SettingImage } from "@/components/storefront/setting-image";
 import { img, txt } from "@/lib/content";
 
 export async function generateMetadata({
@@ -39,16 +39,16 @@ export default async function AboutPage({
   const T = (key: string, fallback = "") => txt(settings, key, locale, fallback);
 
   const steps = [1, 2, 3].map((i) => ({
-    title: T(`about_process${i}`),
-    body: T(`about_process${i}_body`),
+    title: T(`about_process${i}`, t(`process${i}` as "processTitle")),
+    body: T(`about_process${i}_body`, t(`process${i}Body` as "processTitle")),
   }));
 
   return (
     <div>
       <section className="relative">
         <div className="relative h-[52vh] min-h-[380px] w-full overflow-hidden">
-          <Image
-            src="/images/hero-editorial.jpg"
+          <SettingImage
+            src={img(settings, "about_hero_image", "")}
             alt=""
             fill
             priority
@@ -58,7 +58,7 @@ export default async function AboutPage({
           <div className="from-paper via-paper/40 absolute inset-0 bg-gradient-to-t to-transparent" />
         </div>
         <div className="shell absolute inset-x-0 bottom-0 pb-8 text-center">
-          <p className="eyebrow mb-2">{t("eyebrow")}</p>
+          <p className="eyebrow mb-2">{T("about_eyebrow", t("eyebrow"))}</p>
           <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[4rem]">
             {t("title")}
           </h1>
@@ -67,15 +67,17 @@ export default async function AboutPage({
 
       <section className="shell py-12 md:py-16">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-ink-soft text-[15px] leading-loose">{t("intro")}</p>
+          <p className="text-ink-soft text-[15px] leading-loose">
+            {T("about_intro", t("intro"))}
+          </p>
         </div>
 
         <div className="mt-14 grid items-start gap-10 md:grid-cols-2 lg:gap-16">
           <Reveal>
             <div className="relative aspect-[4/5] overflow-hidden">
-              <Image
-                src={img(settings, "about_image", "/images/editorial-2.jpg")}
-                alt={T("about_story", t("storyTitle"))}
+              <SettingImage
+                src={img(settings, "about_image", "")}
+                alt={T("about_story_title", t("storyTitle"))}
                 fill
                 sizes="(max-width: 768px) 100vw, 45vw"
                 className="object-cover"
@@ -85,16 +87,20 @@ export default async function AboutPage({
           <Reveal delay={0.1} className="space-y-8 md:pt-8">
             <div>
               <p className="eyebrow mb-2">01</p>
-              <h2 className="display-md text-ink">{t("storyTitle")}</h2>
-              <p className="text-ink-soft mt-3 text-[13.5px] leading-loose">
-                {t("storyBody")}
+              <h2 className="display-md text-ink">
+                {T("about_story_title", t("storyTitle"))}
+              </h2>
+              <p className="text-ink-soft mt-3 text-[13.5px] leading-loose whitespace-pre-line">
+                {T("about_story", t("storyBody"))}
               </p>
             </div>
             <div>
               <p className="eyebrow mb-2">02</p>
-              <h2 className="display-md text-ink">{t("philosophyTitle")}</h2>
-              <p className="text-ink-soft mt-3 text-[13.5px] leading-loose">
-                {t("philosophyBody")}
+              <h2 className="display-md text-ink">
+                {T("about_philosophy_title", t("philosophyTitle"))}
+              </h2>
+              <p className="text-ink-soft mt-3 text-[13.5px] leading-loose whitespace-pre-line">
+                {T("about_philosophy", t("philosophyBody"))}
               </p>
             </div>
           </Reveal>
@@ -106,8 +112,8 @@ export default async function AboutPage({
         <div className="shell grid items-center gap-8 py-14 md:grid-cols-[auto_1fr] md:py-20">
           <Reveal>
             <div className="relative size-40 overflow-hidden md:size-52">
-              <Image
-                src={img(settings, "owner_image", "/images/editorial-1.jpg")}
+              <SettingImage
+                src={img(settings, "owner_image", "")}
                 alt={T("owner_name", t("ownerTitle"))}
                 fill
                 sizes="208px"
@@ -116,10 +122,10 @@ export default async function AboutPage({
             </div>
           </Reveal>
           <Reveal delay={0.08} className="max-w-xl">
-            <p className="eyebrow mb-2">{t("ownerRole")}</p>
-            <h2 className="display-md text-ink">{t("ownerTitle")}</h2>
-            <p className="text-ink-soft mt-3 text-[13.5px] leading-loose">
-              {t("ownerBody")}
+            <p className="eyebrow mb-2">{T("owner_role", t("ownerRole"))}</p>
+            <h2 className="display-md text-ink">{T("owner_name", t("ownerTitle"))}</h2>
+            <p className="text-ink-soft mt-3 text-[13.5px] leading-loose whitespace-pre-line">
+              {T("owner_bio", t("ownerBody"))}
             </p>
             <Button asChild className="mt-6">
               <WhatsappLink number={whatsapp} source="about">
@@ -132,7 +138,9 @@ export default async function AboutPage({
 
       {/* process */}
       <section className="shell py-14 md:py-20">
-        <p className="eyebrow mb-3 text-center">{t("processTitle")}</p>
+        <p className="eyebrow mb-3 text-center">
+          {T("about_process_title", t("processTitle"))}
+        </p>
         <div className="border-line bg-line grid gap-px border-y md:grid-cols-3">
           {steps.map((step, i) => (
             <div key={step.title} className="bg-paper p-6 md:p-8">
@@ -148,7 +156,7 @@ export default async function AboutPage({
 
       <section className="shell pb-16">
         <div className="relative overflow-hidden bg-teal-900 px-6 py-14 text-center">
-          <p className="eyebrow !text-turquoise mb-3">{tc("brand")}</p>
+          <p className="eyebrow !text-turquoise mb-3">{T("brand_name", tc("brand"))}</p>
           <h2 className="display-md text-cream">{tc("tagline")}</h2>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Button asChild variant="cream">

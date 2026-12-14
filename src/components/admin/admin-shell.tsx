@@ -47,9 +47,11 @@ const NAV = [
 
 export function AdminShell({
   session,
+  whatsappNumber,
   children,
 }: {
   session: { email: string; role: string };
+  whatsappNumber?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -128,7 +130,7 @@ export function AdminShell({
             <p className="text-ink text-sm font-semibold">لوحة إدارة كراكيب</p>
           </div>
           <a
-            href="https://wa.me/201552992003"
+            href={whatsappNumber ? `https://wa.me/${whatsappNumber}` : "#"}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700"

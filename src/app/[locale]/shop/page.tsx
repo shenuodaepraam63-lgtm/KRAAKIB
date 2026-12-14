@@ -13,6 +13,8 @@ import {
 } from "@/server/services/catalog";
 import type { SortOption } from "@/lib/constants";
 import { SORT_OPTIONS } from "@/lib/constants";
+import { getSettings, settingValue } from "@/server/services/settings";
+import { txt } from "@/lib/content";
 
 export const revalidate = 120;
 
@@ -44,6 +46,8 @@ export default async function ShopPage({
   setRequestLocale(locale);
   const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: "shop" });
+  const settings = await getSettings();
+  const T = (key: string, fallback = "") => txt(settings, key, locale, fallback);
 
   const q = typeof sp.q === "string" ? sp.q : undefined;
   const category = typeof sp.category === "string" ? sp.category : undefined;
@@ -85,10 +89,17 @@ export default async function ShopPage({
           {q && (
             <p className="text-ink bg-gold-tint mt-4 inline-flex flex-wrap items-center gap-2 px-3 py-2 text-[12px]">
               <Search className="size-3.5 shrink-0" />
-              {locale === "ar" ? "نتايج البحث عن" : "Results for"}{" "}
+              {T(
+                "search_results_for",
+                locale === "ar" ? "نتايج البحث عن" : "Results for"
+              )}{" "}
               <span className="font-bold">“{q}”</span>
               <span className="text-muted">
-                — {count} {locale === "ar" ? "قطعة" : count === 1 ? "piece" : "pieces"}
+                — {count}{" "}
+                {T(
+                  "search_pieces_unit",
+                  locale === "ar" ? "قطعة" : count === 1 ? "piece" : "pieces"
+                )}
               </span>
             </p>
           )}
@@ -112,20 +123,22 @@ export default async function ShopPage({
         {/* An unreachable database is not the same as "no matches" — say which. */}
         {items.length === 0 && catalogUnavailable() ? (
           <EmptyState
-            title={
+            title={T(
+              "empty_unavailable_title",
               locale === "ar"
                 ? "مش قادرين نحمّل المنتجات دلوقتي"
                 : "We can't load the pieces right now"
-            }
-            body={
+            )}
+            body={T(
+              "empty_unavailable_body",
               locale === "ar"
                 ? "في مشكلة مؤقتة عندنا — جرّبي تحدّثي الصفحة بعد شوية."
                 : "A temporary problem on our side — refresh in a bit."
-            }
+            )}
             action={
               <Button asChild variant="outline">
                 <Link href="/shop">
-                  {locale === "ar" ? "إعادة المحاولة" : "Try again"}
+                  {T("empty_retry", locale === "ar" ? "إعادة المحاولة" : "Try again")}
                 </Link>
               </Button>
             }

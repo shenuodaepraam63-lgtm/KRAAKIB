@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useUiCopy } from "@/components/storefront/ui-copy-provider";
 import Image from "next/image";
 import { X, ArrowRight, MessageCircle, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -29,6 +30,7 @@ export function QuickView({
   const addItem = useCartStore((s) => s.addItem);
 
   const isAr = locale === "ar";
+  const ui = useUiCopy;
   const name = isAr ? product.name_ar : product.name_en;
   const description = isAr ? product.description_ar : product.description_en;
   const images = product.product_images ?? [];
@@ -92,13 +94,15 @@ export function QuickView({
         {/* Gallery */}
         <div className="relative">
           <div className="relative aspect-square w-full overflow-hidden bg-[#f1ede4]">
-            <Image
-              src={images[active]?.url ?? "/images/hero.jpg"}
-              alt={name}
-              fill
-              sizes="(max-width: 768px) 100vw, 45vw"
-              className="object-cover"
-            />
+            {images[active]?.url && (
+              <Image
+                src={images[active].url}
+                alt={name}
+                fill
+                sizes="(max-width: 768px) 100vw, 45vw"
+                className="object-cover"
+              />
+            )}
           </div>
           {images.length > 1 && (
             <div className="flex gap-2 p-3">
@@ -130,7 +134,7 @@ export function QuickView({
         <div className="flex flex-col p-6 md:p-8">
           {onSale && (
             <span className="bg-gold text-paper mb-3 self-start px-2 py-1 text-[9px] font-bold tracking-[0.16em] uppercase">
-              {isAr ? `خصم ${percentOff}%` : `${percentOff}% off`}
+              {ui("badge_sale_prefix", isAr ? "خصم" : "Sale")} {percentOff}%
             </span>
           )}
 
@@ -166,17 +170,17 @@ export function QuickView({
             >
               {soldOut ? (
                 isAr ? (
-                  "غير متوفر"
+                  ui("badge_sold_out", isAr ? "غير متوفر" : "Sold out")
                 ) : (
                   "Unavailable"
                 )
               ) : added ? (
                 <>
                   <Check className="size-4" />
-                  {isAr ? "اتضافت للسلة" : "Added"}
+                  {ui("quick_view_added", isAr ? "اتضافت للسلة" : "Added")}
                 </>
               ) : isAr ? (
-                "أضيفي للسلة"
+                ui("quick_view_add", isAr ? "أضيفي للسلة" : "Add to bag")
               ) : (
                 "Add to cart"
               )}
@@ -186,7 +190,7 @@ export function QuickView({
               href={`/product/${product.slug}`}
               className="border-ink/15 text-ink hover:border-ink inline-flex h-12 items-center justify-center gap-2 border text-[11px] font-semibold tracking-[0.2em] uppercase transition"
             >
-              {isAr ? "التفاصيل الكاملة" : "Full details"}
+              {ui("quick_view_details", isAr ? "التفاصيل الكاملة" : "Full details")}
               <ArrowRight className="size-3.5 rtl:-scale-x-100" />
             </Link>
 
@@ -195,7 +199,7 @@ export function QuickView({
               className="text-muted hover:text-ink inline-flex items-center justify-center gap-1.5 text-[10px] tracking-[0.16em] uppercase transition"
             >
               <MessageCircle className="size-3" />
-              {isAr ? "اسألي عن القطعة" : "Ask about this piece"}
+              {ui("quick_view_ask", isAr ? "اسألي عن القطعة" : "Ask about this piece")}
             </Link>
           </div>
         </div>
