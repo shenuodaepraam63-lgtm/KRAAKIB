@@ -176,7 +176,7 @@ export function AutoCarousel({
   };
 
   return (
-    <div className={`group/carousel relative ${className}`}>
+    <div className={`group/carousel winter-section relative ${className}`}>
       <div
         ref={trackRef}
         dir={isAr ? "rtl" : "ltr"}

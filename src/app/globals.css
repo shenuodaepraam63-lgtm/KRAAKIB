@@ -446,6 +446,93 @@
   animation: cue-drop 2.2s ease-in-out 1.2s infinite;
 }
 
+/* Optional winter season palette: enabled from Admin → Settings. */
+body.winter-theme {
+  --color-teal-950: #051c27;
+  --color-teal-900: #051c27;
+  --color-teal-800: #164a52;
+  --color-teal-700: #287d83;
+  --color-teal-600: #65c6c9;
+  --color-turquoise: #65c6c9;
+  --color-turquoise-soft: #9ad6d7;
+  --color-cream: #f2efde;
+  --color-cream-50: #faf8ec;
+  --color-teddy: #cd906a;
+  --color-teddy-soft: #e8b99b;
+  --color-pink: #f0c7b8;
+  --color-pink-soft: #fff0e9;
+  --color-gold: #9b7028;
+  --color-gold-soft: #f9d692;
+  --color-gold-tint: #fff8e7;
+  --color-paper: #f2efde;
+  --color-ink: #051c27;
+  --color-ink-soft: #315057;
+  --color-muted: #657a7c;
+  --color-line: #9ad6d7;
+  --color-line-strong: #76bfc2;
+  --color-page: #f2efde;
+}
+
+.winter-theme main {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgb(249 214 146 / 16%), transparent 34%),
+    radial-gradient(ellipse at 88% 30%, rgb(255 255 255 / 55%), transparent 38%),
+    radial-gradient(1.5px 1.5px at 18px 22px, rgb(255 255 255 / 72%) 98%, transparent),
+    radial-gradient(1px 1px at 91px 77px, rgb(101 198 201 / 20%) 98%, transparent);
+  background-size:
+    auto,
+    auto,
+    180px 160px,
+    240px 210px;
+}
+
+.winter-theme .product-card {
+  border: 1px solid rgb(154 214 215 / 48%);
+  background: linear-gradient(155deg, #fff 0%, #f2efde 100%);
+  padding: 0.35rem;
+}
+
+.winter-theme .product-card .card-media {
+  background-color: #fff;
+}
+
+.winter-theme .winter-section::before,
+.winter-theme .winter-section::after {
+  position: absolute;
+  z-index: 2;
+  color: rgb(101 198 201 / 38%);
+  font-size: 1rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.winter-theme .winter-section::before {
+  content: "❄";
+  inset-inline-end: 11%;
+  top: -0.15rem;
+}
+
+.winter-theme .winter-section::after {
+  content: "✳";
+  inset-inline-start: 8%;
+  bottom: 2.5rem;
+  color: rgb(249 214 146 / 70%);
+  font-size: 0.75rem;
+}
+
+.winter-collection-banner {
+  border-color: rgb(154 214 215 / 70%);
+  background:
+    radial-gradient(ellipse at 82% 12%, rgb(249 214 146 / 28%), transparent 35%),
+    linear-gradient(105deg, #f2efde 0%, #fff 60%, #e8f1ef 100%);
+}
+
+.winter-banner-glow {
+  background: #f9d692;
+  opacity: 0.34;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .reveal-now,

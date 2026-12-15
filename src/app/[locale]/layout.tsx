@@ -107,6 +107,7 @@ export default async function LocaleLayout({
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
   const dir = locale === "ar" ? "rtl" : "ltr";
   const announcement = settingValue(settings, "announcement_bar", locale);
+  const winterTheme = settingValue(settings, "winter_theme", locale) === "true";
   const uiCopy: Record<string, string> = {
     badge_sale_prefix: settingValue(settings, "badge_sale_prefix", locale),
     badge_new: settingValue(settings, "badge_new", locale),
@@ -125,7 +126,9 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
-      <body className="bg-paper flex min-h-screen flex-col antialiased">
+      <body
+        className={`bg-paper flex min-h-screen flex-col antialiased ${winterTheme ? "winter-theme" : ""}`}
+      >
         {/* Pure-CSS intro curtain: paints before hydration, lifts on first frame. */}
         <div className="intro-curtain" aria-hidden />
         <NextIntlClientProvider>

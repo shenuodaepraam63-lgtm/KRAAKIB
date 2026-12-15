@@ -21,6 +21,7 @@ interface HomeHeroProps {
   ctaLink: string;
   secondaryCta: string;
   secondaryLink: string;
+  winterTheme?: boolean;
 }
 
 export function HomeHero({
@@ -36,6 +37,7 @@ export function HomeHero({
   ctaLink,
   secondaryCta,
   secondaryLink,
+  winterTheme = false,
 }: HomeHeroProps) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -108,7 +110,15 @@ export function HomeHero({
           aria-live="polite"
           aria-atomic="true"
         >
-          <p className="eyebrow mb-4 md:mb-5">{isCampaign ? campaignKicker : kicker}</p>
+          <p className="eyebrow mb-4 md:mb-5">
+            {isCampaign
+              ? campaignKicker
+              : winterTheme
+                ? isAr
+                  ? "Winter Collection — كولكشن الشتاء"
+                  : "Winter Collection"
+                : kicker}
+          </p>
           <h1 className="display-xl text-ink">
             {heading}
             {subheading && (

@@ -15,7 +15,7 @@ interface Field {
   key: string;
   label: string;
   hint?: string;
-  type?: "text" | "textarea" | "number" | "url" | "tel";
+  type?: "text" | "textarea" | "number" | "url" | "tel" | "toggle";
   bilingual?: boolean;
   ltr?: boolean;
 }
@@ -54,6 +54,17 @@ const GROUPS: { title: string; fields: Field[] }[] = [
       { key: "instagram_url", label: "Instagram", type: "url", ltr: true },
       { key: "facebook_url", label: "Facebook", type: "url", ltr: true },
       { key: "tiktok_url", label: "TikTok", type: "url", ltr: true },
+    ],
+  },
+  {
+    title: "المظهر الموسمي",
+    fields: [
+      {
+        key: "winter_theme",
+        label: "الثيم الشتوي",
+        hint: "فعّليه وقت الشتاء لإظهار ألوان الموسم، خلفية ثلجية خفيفة، وبانر Winter Collection. الإعداد يدوي ويمكن إيقافه في أي وقت.",
+        type: "toggle",
+      },
     ],
   },
   {
@@ -149,7 +160,25 @@ export function SettingsManager({ settings }: { settings: SiteSetting[] }) {
                     field.bilingual ? "mt-1.5 grid gap-2 md:grid-cols-2" : "mt-1.5"
                   }
                 >
-                  {field.type === "textarea" ? (
+                  {field.type === "toggle" ? (
+                    <label className="border-line flex min-h-11 items-center justify-between gap-3 rounded-xl border bg-[#fbf8f2] px-3 py-2 text-sm">
+                      <span className="text-ink-soft">
+                        {values[field.key]?.ar === "true"
+                          ? "مفعّل — يظهر على المتجر"
+                          : "متوقف — الشكل الأساسي ظاهر"}
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={values[field.key]?.ar === "true"}
+                        onChange={(event) => {
+                          const value = event.target.checked ? "true" : "false";
+                          set(field.key, "ar", value);
+                          set(field.key, "en", value);
+                        }}
+                        className="size-5 accent-teal-800"
+                      />
+                    </label>
+                  ) : field.type === "textarea" ? (
                     <Textarea
                       id={`${field.key}-ar`}
                       value={values[field.key]?.ar ?? ""}
