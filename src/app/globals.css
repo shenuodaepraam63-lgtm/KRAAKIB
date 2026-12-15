@@ -567,6 +567,134 @@ body.winter-theme {
   opacity: 0.24;
 }
 
+/*
+ * ───────────────────────────────────────────────────────────────────────────
+ * Winter fixup: readable text on pale surfaces
+ * Winter flips the tokens: --color-ink becomes a pale cream, --color-paper a
+ * dark navy. Every pale fill that is NOT itself dark (white cards, gold-tint
+ * sections, cream notes, badge soft colors, hero-nav pills…) would otherwise
+ * paint cream text on a cream surface. These unlayered rules give every pale
+ * fill dark text again while keeping the winter palette and look as shipped.
+ * ───────────────────────────────────────────────────────────────────────────
+ */
+
+/* The pale fills are painted by tokens that stay pale under winter
+   (paper-50 → #fff8e8, gold-tint → #fff6df …); force light fills dark text. */
+.winter-theme .bg-white {
+  background-color: #fff8e8;
+}
+.winter-theme .bg-gold-tint {
+  background-color: #f7eed8;
+}
+
+.winter-theme .bg-lavender-soft\/40 {
+  background-color: #e6dcf3;
+}
+
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40) :is(.text-ink),
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-ink {
+  color: #071e2b;
+}
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40) :is(.text-ink-soft, .text-muted, .eyebrow),
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-ink-soft,
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-muted,
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).eyebrow {
+  color: #45626c;
+}
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40) :is(.text-teddy),
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-teddy {
+  color: #8f5f36;
+}
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40) :is(.text-gold),
+.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-gold {
+  color: #8a6224;
+}
+
+/* Placeholders inside pale fills */
+.winter-theme :is(.bg-white, .bg-gold-tint) input::placeholder,
+.winter-theme :is(.bg-white, .bg-gold-tint) textarea::placeholder {
+  color: #45626c;
+  opacity: 1;
+}
+
+/* Hover tints reveal light surfaces too (hero/carousel arrows, contact
+   cards, shop look-card, sort dropdown, header category dropdown) */
+.winter-theme .hover\:bg-white:hover {
+  background-color: #fff8e8;
+  color: #071e2b;
+}
+.winter-theme .hover\:bg-white:hover :is(.text-ink),
+.winter-theme .hover\:bg-white:hover.text-ink {
+  color: #071e2b;
+}
+.winter-theme .hover\:bg-white:hover :is(.text-ink-soft, .text-muted, .eyebrow, .text-teddy, .text-gold),
+.winter-theme .hover\:bg-white:hover.text-ink-soft,
+.winter-theme .hover\:bg-white:hover.text-muted,
+.winter-theme .hover\:bg-white:hover.eyebrow,
+.winter-theme .hover\:bg-white:hover.text-teddy,
+.winter-theme .hover\:bg-white:hover.text-gold {
+  color: #45626c;
+}
+.winter-theme .hover\:bg-cream\/50:hover,
+.winter-theme .hover\:bg-cream\/60:hover,
+.winter-theme .focus\:bg-cream\/60:focus {
+  background-color: #f6ecd4;
+  color: #071e2b;
+}
+.winter-theme .hover\:bg-cream\/50:hover :is(.text-ink),
+.winter-theme .hover\:bg-cream\/50:hover.text-ink,
+.winter-theme .hover\:bg-cream\/60:hover :is(.text-ink),
+.winter-theme .hover\:bg-cream\/60:hover.text-ink,
+.winter-theme .focus\:bg-cream\/60:focus :is(.text-ink),
+.winter-theme .focus\:bg-cream\/60:focus.text-ink {
+  color: #071e2b;
+}
+.winter-theme .hover\:bg-cream\/50:hover :is(.text-ink-soft, .text-muted, .eyebrow),
+.winter-theme .hover\:bg-cream\/50:hover.text-ink-soft,
+.winter-theme .hover\:bg-cream\/50:hover.text-muted,
+.winter-theme .hover\:bg-cream\/60:hover :is(.text-ink-soft, .text-muted, .eyebrow),
+.winter-theme .hover\:bg-cream\/60:hover.text-ink-soft,
+.winter-theme .hover\:bg-cream\/60:hover.text-muted,
+.winter-theme .focus\:bg-cream\/60:focus :is(.text-ink-soft, .text-muted),
+.winter-theme .focus\:bg-cream\/60:focus.text-ink-soft,
+.winter-theme .focus\:bg-cream\/60:focus.text-muted {
+  color: #45626c;
+}
+
+/* Hovering an outlined button on a pale surface (story → Learn more) must
+   stay legible on the cream fill, not invert illegibly. */
+.winter-theme .bg-gold-tint :is(.bg-transparent.text-ink) {
+  color: #071e2b;
+  border-color: #45626c;
+}
+.winter-theme .bg-gold-tint :is(.bg-transparent.text-ink):hover {
+  background-color: #071e2b;
+  border-color: #071e2b;
+  color: #fff1cf;
+}
+
+/* A solid button on a pale surface (owner CTA) keeps a dark pill. */
+.winter-theme .bg-gold-tint :is(.bg-ink) {
+  background-color: #071e2b;
+  border-color: #071e2b;
+  color: #fff1cf;
+}
+.winter-theme .bg-gold-tint :is(.bg-ink):hover {
+  background-color: #103b4b;
+  border-color: #103b4b;
+  color: #fff1cf;
+}
+
+/* Product cards keep dark text on the pale winter gradient card. */
+.winter-theme .product-card .text-gold {
+  color: #8a6224;
+}
+
+/* Hero subheading — the teal-800 accent is dark on the winter hero. */
+.winter-theme .hero-subheading {
+  color: #7fd8db;
+}
+
 .mascot-wave-frame {
   opacity: 0;
   animation: mascot-hand-wave 2.8s steps(1, end) both;

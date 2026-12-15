@@ -326,7 +326,7 @@ export function CartView({
                       <button
                         type="button"
                         onClick={() => setQuantity(key, item.quantity - 1)}
-                        className="text-ink flex size-8 items-center justify-center rounded-full hover:bg-[#f1ede4]/50"
+                        className="text-ink flex size-8 items-center justify-center rounded-full hover:bg-paper/80"
                         aria-label="-"
                       >
                         <Minus className="size-3.5" />
@@ -337,7 +337,7 @@ export function CartView({
                       <button
                         type="button"
                         onClick={() => setQuantity(key, item.quantity + 1)}
-                        className="text-ink flex size-8 items-center justify-center rounded-full hover:bg-[#f1ede4]/50"
+                        className="text-ink flex size-8 items-center justify-center rounded-full hover:bg-paper/80"
                         aria-label="+"
                       >
                         <Plus className="size-3.5" />
@@ -393,7 +393,7 @@ export function CartView({
           </dl>
 
           {freeShippingThreshold > 0 && !freeShipping && (
-            <p className="text-ink bg-[#f1ede4]/60 px-3 py-2 text-[11px] font-medium">
+            <p className="text-ink bg-gold-tint px-3 py-2 text-[11px] font-medium">
               {t("freeShippingHint", { amount: formatPrice(remaining, locale) })}
             </p>
           )}

@@ -190,7 +190,7 @@ export function AllProductsCard({
 }) {
   return (
     <Link href="/shop" className="group block">
-      <div className="text-ink relative flex aspect-[4/5] flex-col justify-between overflow-hidden bg-[#eadfce] p-5">
+      <div className="text-ink relative flex aspect-[4/5] flex-col justify-between overflow-hidden bg-gold-tint p-5">
         <span className="eyebrow text-ink/70 relative">{label}</span>
         <div className="relative">
           <h3 className="display-md text-ink text-[1.6rem] leading-tight">{title}</h3>

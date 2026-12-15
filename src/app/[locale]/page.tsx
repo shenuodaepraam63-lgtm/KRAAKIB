@@ -358,7 +358,7 @@ export default async function HomePage({
 
       {/* ───────── SHOP THE LOOK ───────── */}
       {lookPieces.length > 0 && (
-        <section className="bg-[#f3efe6] py-12 md:py-16">
+        <section className="bg-gold-tint py-12 md:py-16">
           <div className="shell">
             <Reveal>
               <div className="mb-8 max-w-lg">
@@ -381,13 +381,13 @@ export default async function HomePage({
                   sizes="100vw"
                   className="object-cover"
                 />
-                <div className="from-ink/50 absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t to-transparent p-5 md:p-7">
-                  <p className="text-paper text-[10px] font-semibold tracking-[0.24em] uppercase">
+                <div className="from-[#071e2b]/60 absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t to-transparent p-5 md:p-7">
+                  <p className="text-cream text-[10px] font-semibold tracking-[0.24em] uppercase">
                     {String(lookPieces.length).padStart(2, "0")} {T("look_pieces_label")}
                   </p>
                   <Link
                     href="/shop"
-                    className="text-paper hidden items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase md:flex"
+                    className="text-cream hidden items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase md:flex"
                   >
                     {tc("shopNow")} <ArrowRight className="size-3.5 rtl:-scale-x-100" />
                   </Link>
@@ -467,7 +467,7 @@ export default async function HomePage({
                       />
                     )}
                     <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
-                    <p className="text-paper absolute inset-x-4 bottom-4 text-[10px] font-semibold tracking-[0.22em] uppercase">
+                    <p className="text-cream absolute inset-x-4 bottom-4 text-[10px] font-semibold tracking-[0.22em] uppercase">
                       {bannerTitle(banner, locale)}
                     </p>
                   </div>
@@ -479,7 +479,7 @@ export default async function HomePage({
       )}
 
       {/* ───────── BRAND STORY ───────── */}
-      <section className="border-line border-y bg-[#f3efe6]">
+      <section className="border-line border-y bg-gold-tint">
         <div className="shell grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
           <Reveal>
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#e7e0d2]">
@@ -600,7 +600,7 @@ export default async function HomePage({
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
                 )}
-                <span className="bg-ink/0 group-hover:bg-ink/30 text-paper absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+                <span className="bg-[#071e2b]/0 group-hover:bg-[#071e2b]/45 text-cream absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
                   <Instagram className="size-5" strokeWidth={1.5} />
                 </span>
               </a>

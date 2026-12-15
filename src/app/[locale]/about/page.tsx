@@ -108,7 +108,7 @@ export default async function AboutPage({
       </section>
 
       {/* owner */}
-      <section className="border-line border-y bg-[#f3efe6]">
+      <section className="border-line border-y bg-gold-tint">
         <div className="shell grid items-center gap-8 py-14 md:grid-cols-[auto_1fr] md:py-20">
           <Reveal>
             <div className="relative size-40 overflow-hidden md:size-52">

@@ -122,7 +122,7 @@ export function HomeHero({
           <h1 className="display-xl text-ink">
             {heading}
             {subheading && (
-              <span className="block text-teal-800 italic">{subheading}</span>
+              <span className="hero-subheading block text-teal-800 italic">{subheading}</span>
             )}
           </h1>
           <p className="text-ink-soft mt-5 max-w-md text-[13.5px] leading-relaxed md:mt-6 md:text-[14px]">
@@ -159,7 +159,7 @@ export function HomeHero({
                   isAr ? `انتقل إلى العرض ${index + 1}` : `Go to slide ${index + 1}`
                 }
                 aria-current={active === index}
-                className={`h-1 rounded-full transition-all ${active === index ? "w-9 bg-teal-900" : "bg-ink/30 hover:bg-ink/60 w-4"}`}
+                className={`h-1 rounded-full transition-all ${active === index ? "w-9 bg-ink" : "bg-ink/30 hover:bg-ink/60 w-4"}`}
               />
             ))}
           </div>

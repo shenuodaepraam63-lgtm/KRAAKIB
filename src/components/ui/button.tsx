@@ -9,15 +9,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "border border-ink bg-ink text-paper hover:bg-teal-900 hover:border-teal-900",
+          "border border-ink bg-ink text-paper hover:bg-teal-900 hover:border-teal-900 hover:text-cream",
         solid:
           "border border-teal-900 bg-teal-900 text-cream hover:bg-teal-800 hover:border-teal-800",
         outline:
           "border border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-paper",
         light:
-          "border border-paper/40 bg-transparent text-paper hover:bg-paper hover:text-ink",
+          "border border-cream/40 bg-transparent text-cream hover:bg-cream hover:text-[#071e2b]",
         cream:
-          "border border-cream bg-cream text-ink hover:bg-transparent hover:text-cream",
+          "border border-cream bg-cream text-[#071e2b] hover:bg-transparent hover:text-cream",
         link: "px-0 text-ink underline-offset-4 hover:underline",
         ghost: "text-ink hover:bg-ink/5",
         danger: "border border-red-700 bg-red-700 text-white hover:bg-red-800",
