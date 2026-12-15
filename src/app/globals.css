@@ -563,6 +563,30 @@ body.winter-theme {
   opacity: 0.24;
 }
 
+.greeting-mascot {
+  transform-origin: 63% 70%;
+  animation: mascot-say-hi 2.4s ease-in-out both;
+}
+
+@keyframes mascot-say-hi {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  12%,
+  32%,
+  52%,
+  72% {
+    transform: rotate(4deg);
+  }
+  22%,
+  42%,
+  62%,
+  82% {
+    transform: rotate(-3deg);
+  }
+}
+
 .winter-snowfall {
   position: fixed;
   z-index: 60;
@@ -597,6 +621,10 @@ body.winter-theme {
 @media (prefers-reduced-motion: reduce) {
   .winter-snowfall {
     display: none;
+  }
+
+  .greeting-mascot {
+    animation: none;
   }
 }
 
