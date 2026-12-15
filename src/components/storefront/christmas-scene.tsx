@@ -53,17 +53,12 @@ export function ChristmasScene({ locale }: { locale: string }) {
               {isAr ? "أجواء كريسماس" : "Christmas atmosphere"}
             </p>
             <h2 id="christmas-scene-title" className="display-md text-ink">
-              {isAr ? "كريسماس كراكيب" : "Christmas Karakeeb"}
+              {isAr ? "الحكاية مش في الهدية…" : "It's not the gift…"}
             </h2>
             <p className="text-ink-soft mt-3 max-w-sm text-[13.5px] leading-relaxed md:text-sm">
               {isAr
                 ? "الدبدوب جاهز يصاحبك — أجواء كريسماس تجهز الموسم كله."
                 : "The crowned bear is ready to join you — a light Christmas mood for the whole season."}
-            </p>
-            <p className="text-ink-soft mt-3 max-w-sm text-[11px] leading-relaxed opacity-80 md:text-[12px]">
-              {isAr
-                ? "الثلج على الشاشة ومتغيّر الثيم الشتوي — كله بيدكِ في الإعدادات."
-                : "Snowfall is on, the bear waves, and the trees twinkle — all toggled from Settings."}
             </p>
             <Link
               href="/shop"
