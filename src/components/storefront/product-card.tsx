@@ -58,7 +58,7 @@ export function ProductCard({
   }
 
   return (
-    <article className={cn("group relative", className)}>
+    <article className={cn("group product-card relative", className)}>
       <div className="block">
         <div className="card-media relative aspect-[4/5] overflow-hidden bg-[#f1ede4]">
           <Link href={`/product/${product.slug}`} className="absolute inset-0 z-0">

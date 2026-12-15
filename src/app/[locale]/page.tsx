@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealMedia } from "@/components/storefront/reveal";
 import { HomeHero } from "@/components/storefront/home-hero";
+import { WinterCollectionBanner } from "@/components/storefront/winter-collection-banner";
 import { AutoCarousel } from "@/components/storefront/auto-carousel";
 import { ProductCard, AllProductsCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
@@ -18,7 +19,7 @@ import {
   getProducts,
   getTestimonials,
 } from "@/server/services/catalog";
-import { getSettings } from "@/server/services/settings";
+import { getSettings, settingValue } from "@/server/services/settings";
 import {
   bannerButton,
   bannerSubtitle,
@@ -43,6 +44,7 @@ export default async function HomePage({
   const tc = await getTranslations("common");
   const isAr = locale === "ar";
   const s = await getSettings();
+  const winterTheme = settingValue(s, "winter_theme", locale) === "true";
   const T = (key: string, fallback = "") => txt(s, key, locale, fallback);
 
   const [categories, featured, newArrivals, bestSellers, testimonials, banners] =
@@ -90,7 +92,9 @@ export default async function HomePage({
         ctaLink={T("hero_cta_link", "/shop")}
         secondaryCta={T("hero_secondary_cta")}
         secondaryLink={T("hero_secondary_link", "/about")}
+        winterTheme={winterTheme}
       />
+      {winterTheme && <WinterCollectionBanner locale={locale} />}
 
       {/* ───────── CATEGORIES ───────── */}
       {categories.length > 0 && (
