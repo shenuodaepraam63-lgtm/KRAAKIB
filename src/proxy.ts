@@ -33,7 +33,7 @@ function clientBucket(request: NextRequest) {
   const salt = process.env.ADMIN_SESSION_SECRET || "karakeeb-api-limit";
   const hash = createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
   const path = request.nextUrl.pathname;
-  if (path === "/api/checkout") return { key: `checkout:${hash}`, limit: 3, seconds: 600 };
+  if (path === "/api/checkout") return { key: `checkout:${hash}`, limit: 8, seconds: 120 };
   if (path.startsWith("/api/admin/")) return { key: `admin:${hash}`, limit: 90, seconds: 60 };
   return { key: `api:${hash}`, limit: 180, seconds: 60 };
 }
@@ -70,6 +70,12 @@ export async function proxy(request: NextRequest) {
         { error: "RATE_LIMITED", retryAfterSeconds: retryAfter },
         { status: 429, headers: { "Retry-After": String(retryAfter) } }
       );
+    }
+    if (request.nextUrl.pathname === "/api/checkout") {
+      const forwardedHeaders = new Headers(request.headers);
+      forwardedHeaders.set("x-checkout-limit-remaining", String(limited.remaining));
+      forwardedHeaders.set("x-checkout-limit-reset", String(limited.retry_after_seconds));
+      return NextResponse.next({ request: { headers: forwardedHeaders } });
     }
     return NextResponse.next();
   } catch {

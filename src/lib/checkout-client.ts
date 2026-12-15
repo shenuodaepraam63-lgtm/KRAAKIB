@@ -8,6 +8,8 @@ export interface CheckoutResponse {
   subtotal: number;
   shippingFee: number;
   adjusted: string[];
+  /** Remaining checkout attempts in the shared short window. */
+  rateLimitRemaining?: number;
 }
 
 /** Error that already carries a sentence fit to show the visitor. */
@@ -38,6 +40,9 @@ export async function requestCheckout(
         items: items.map((i) => ({
           productId: i.productId,
           slug: i.slug,
+          name: i.nameAr,
+          nameEn: i.nameEn,
+          price: i.price,
           color: i.color,
           size: i.size,
           quantity: i.quantity,
@@ -57,11 +62,20 @@ export async function requestCheckout(
     const code = data.error ?? "SERVER_ERROR";
     // Prefer the server's own sentence; fall back to the catalogue for old
     // responses. The raw code never reaches the visitor.
+    const remaining = Number(res.headers.get("X-RateLimit-Remaining"));
+    const warning = Number.isFinite(remaining) && remaining <= 2
+      ? locale === "ar"
+        ? ` تنبيه: متبقي ${remaining} ${remaining === 1 ? "محاولة" : "محاولتين"} خلال دقيقتين.`
+        : ` Heads up: ${remaining} checkout attempt${remaining === 1 ? "" : "s"} left in the next 2 minutes.`
+      : "";
     throw new CheckoutError(
-      data.message ?? messageFor(code, locale),
+      `${data.message ?? messageFor(code, locale)}${warning}`,
       code,
       data.details?.invalid
     );
   }
-  return (await res.json()) as CheckoutResponse;
+  const data = (await res.json()) as CheckoutResponse;
+  const remaining = res.headers.get("X-RateLimit-Remaining");
+  if (remaining !== null) data.rateLimitRemaining = Number(remaining);
+  return data;
 }
