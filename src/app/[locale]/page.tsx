@@ -1,10 +1,10 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowUpRight, ArrowRight, Instagram, Plus, Quote } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { Reveal, RevealLine, RevealMedia } from "@/components/storefront/reveal";
+import { Reveal, RevealMedia } from "@/components/storefront/reveal";
+import { HomeHero } from "@/components/storefront/home-hero";
 import { ProductCard, AllProductsCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
 import { MESSAGES } from "@/lib/messages";
@@ -54,7 +54,7 @@ export default async function HomePage({
       getBanners(),
     ]);
 
-  const hero = placement(banners, "hero")[0];
+  const heroBanners = placement(banners, "hero");
   const editorial = placement(banners, "editorial");
   const collectionBanners = placement(banners, "collection");
   const instagram = T("instagram_url");
@@ -72,78 +72,19 @@ export default async function HomePage({
 
   return (
     <>
-      {/* ───────── HERO (banner: placement = hero) ───────── */}
-      <section className="relative">
-        <div className="relative h-[68vh] min-h-[480px] w-full overflow-hidden md:h-[82vh]">
-          <div
-            className="reveal-media absolute inset-0"
-            style={{ "--d": "0.05s" } as CSSProperties}
-          >
-            {hero?.image_url && (
-              <Image
-                src={hero.image_url}
-                alt={bannerTitle(hero, locale)}
-                fill
-                priority
-                sizes="100vw"
-                className="animate-slow-zoom object-cover object-[70%_center] rtl:object-[30%_center]"
-              />
-            )}
-          </div>
-
-          {/* Legibility scrim: strong at the text edge, clear over the product.
-              Two layers so the photo stays vivid instead of being washed out. */}
-          <div className="from-paper/95 via-paper/60 md:from-paper/90 md:via-paper/35 absolute inset-0 bg-gradient-to-t to-transparent md:bg-gradient-to-r md:to-transparent md:rtl:bg-gradient-to-l" />
-          <div className="absolute inset-0 bg-[radial-gradient(120%_100%_at_0%_100%,rgba(0,38,44,0.28)_0%,transparent_55%)] rtl:bg-[radial-gradient(120%_100%_at_100%_100%,rgba(0,38,44,0.28)_0%,transparent_55%)]" />
-        </div>
-
-        <div className="shell absolute inset-0 flex items-end pb-14 md:items-center md:pb-0">
-          <div className="max-w-xl">
-            <p
-              className="eyebrow reveal-now mb-4 md:mb-5"
-              style={{ "--d": "0.35s" } as CSSProperties}
-            >
-              {T("hero_kicker")}
-            </p>
-
-            <h1 className="display-xl text-ink">
-              <RevealLine delay={0.44}>{T("hero_title")}</RevealLine>
-              <RevealLine delay={0.6} className="text-teal-800 italic">
-                {T("hero_title_accent")}
-              </RevealLine>
-            </h1>
-
-            <p
-              className="reveal-now text-ink-soft mt-5 max-w-md text-[13.5px] leading-relaxed md:mt-6 md:text-[14px]"
-              style={{ "--d": "0.78s" } as CSSProperties}
-            >
-              {T("hero_desc")}
-            </p>
-
-            <div
-              className="reveal-now mt-6 flex flex-wrap items-center gap-3 md:mt-7"
-              style={{ "--d": "0.9s" } as CSSProperties}
-            >
-              <Button asChild size="lg">
-                <Link href={T("hero_cta_link", "/shop")}>{T("hero_cta")}</Link>
-              </Button>
-              <Button asChild variant="link" size="lg">
-                <Link href={T("hero_secondary_link", "/about")}>
-                  {T("hero_secondary_cta")}
-                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div
-          className="text-ink/50 absolute inset-x-0 bottom-5 hidden justify-center md:flex"
-          style={{ "--d": "1.4s" } as CSSProperties}
-        >
-          <span className="scroll-cue" />
-        </div>
-      </section>
+      {/* ───────── HERO SLIDER (managed through active hero banners) ───────── */}
+      <HomeHero
+        banners={heroBanners}
+        locale={locale}
+        kicker={T("hero_kicker")}
+        title={T("hero_title")}
+        accent={T("hero_title_accent")}
+        description={T("hero_desc")}
+        cta={T("hero_cta")}
+        ctaLink={T("hero_cta_link", "/shop")}
+        secondaryCta={T("hero_secondary_cta")}
+        secondaryLink={T("hero_secondary_link", "/about")}
+      />
 
       {/* ───────── CATEGORIES ───────── */}
       {categories.length > 0 && (
@@ -373,61 +314,61 @@ export default async function HomePage({
         </section>
       )}
 
-      {/* ───────── COLLECTION BANNERS (placement = collection) ───────── */}
+      {/* ───────── MOMENT & OCCASION COLLECTIONS ───────── */}
       {collectionBanners.length > 0 && (
-        <section className="space-y-3">
-          {collectionBanners.map((banner, i) => (
-            <Reveal key={banner.id}>
-              <div className="relative h-[62vh] min-h-[420px] w-full overflow-hidden">
-                {banner.image_url && (
-                  <Image
-                    src={banner.image_url}
-                    alt={bannerTitle(banner, locale)}
-                    fill
-                    sizes="100vw"
-                    className="object-cover"
-                  />
-                )}
-                {/* Readable over the text, vivid over the product. The old
-                    0.94 overlay erased the photograph; this keeps it. */}
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      i % 2 === 0
-                        ? "linear-gradient(to right, rgba(250,248,244,0.92) 0%, rgba(250,248,244,0.55) 38%, rgba(250,248,244,0.08) 62%, rgba(250,248,244,0) 78%)"
-                        : "linear-gradient(to left, rgba(250,248,244,0.92) 0%, rgba(250,248,244,0.55) 38%, rgba(250,248,244,0.08) 62%, rgba(250,248,244,0) 78%)",
-                  }}
-                />
-                <div
-                  className={`shell absolute inset-0 flex items-center ${
-                    i % 2 === 0 ? "justify-start" : "justify-end"
-                  }`}
+        <section className="shell py-12 md:py-16">
+          <Reveal>
+            <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+              <div>
+                <p className="eyebrow mb-2">{T("brand_name")}</p>
+                <h2 className="display-md text-ink">{tc("collections")}</h2>
+              </div>
+              <Link
+                href="/shop"
+                className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+              >
+                {T("products_cta")}
+              </Link>
+            </div>
+          </Reveal>
+          <div className="grid gap-4 md:grid-cols-2">
+            {collectionBanners.map((banner, i) => (
+              <Reveal key={banner.id} delay={i * 0.06}>
+                <Link
+                  href={banner.link_url || "/shop"}
+                  className="group relative block min-h-[300px] overflow-hidden bg-teal-950 md:min-h-[360px]"
                 >
-                  <div className={`max-w-md ${i % 2 === 1 ? "text-end" : ""}`}>
-                    <p className="eyebrow mb-3">
+                  {banner.image_url && (
+                    <Image
+                      src={banner.image_url}
+                      alt={bannerTitle(banner, locale)}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition duration-700 group-hover:scale-[1.035]"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-teal-950/85 via-teal-950/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-7">
+                    <p className="mb-2 text-[10px] font-semibold tracking-[0.22em] text-white/75 uppercase">
                       {String(i + 1).padStart(2, "0")} — {T("brand_name")}
                     </p>
-                    <h2 className="display-md text-ink uppercase">
+                    <h3 className="display-md text-white">
                       {bannerTitle(banner, locale)}
-                    </h2>
-                    <p className="text-ink-soft mt-3 text-[13px] leading-relaxed">
-                      {bannerSubtitle(banner, locale)}
-                    </p>
-                    <Button asChild className="mt-6">
-                      <Link href={banner.link_url || "/shop"}>
-                        {bannerButton(banner, locale) || T("products_cta")}
-                        <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-                      </Link>
-                    </Button>
+                    </h3>
+                    {bannerSubtitle(banner, locale) && (
+                      <p className="mt-2 max-w-md text-[13px] leading-relaxed text-white/85">
+                        {bannerSubtitle(banner, locale)}
+                      </p>
+                    )}
+                    <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] uppercase">
+                      {bannerButton(banner, locale) || T("products_cta")}
+                      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
+                    </span>
                   </div>
-                </div>
-                <span className="text-ink/40 absolute end-5 top-5 text-[10px] font-semibold tracking-[0.3em] uppercase">
-                  0{i + 1}
-                </span>
-              </div>
-            </Reveal>
-          ))}
+                </Link>
+              </Reveal>
+            ))}
+          </div>
         </section>
       )}
 
