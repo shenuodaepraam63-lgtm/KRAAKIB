@@ -2,47 +2,41 @@
 
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
+import { Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Globe button that flips the current page between Arabic and English.
+ * Replaces the old "EN / ع" text pair — one universally recognised icon,
+ * always visible in the header next to the cart.
+ */
 export function LocaleSwitch({ className }: { className?: string }) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const next: "ar" | "en" = locale === "ar" ? "en" : "ar";
 
-  function switchTo(next: "ar" | "en") {
-    if (next === locale) return;
+  function switchTo() {
     const search = typeof window === "undefined" ? "" : window.location.search;
     const query = Object.fromEntries(new URLSearchParams(search).entries());
     router.replace({ pathname, query }, { locale: next });
   }
 
+  const label =
+    locale === "ar" ? "تبديل اللغة إلى الإنجليزية" : "Switch language to Arabic";
+
   return (
-    <div
+    <button
+      type="button"
+      onClick={switchTo}
+      aria-label={label}
+      title={label}
       className={cn(
-        "inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] uppercase",
+        "text-ink inline-flex size-9 items-center justify-center transition hover:opacity-60",
         className
       )}
-      role="group"
-      aria-label="Language"
     >
-      {(["en", "ar"] as const).map((code, i) => (
-        <span key={code} className="flex items-center gap-1.5">
-          {i === 1 && <span className="text-line-strong">/</span>}
-          <button
-            type="button"
-            onClick={() => switchTo(code)}
-            aria-pressed={locale === code}
-            className={cn(
-              "transition",
-              locale === code
-                ? "text-ink underline decoration-1 underline-offset-4"
-                : "text-muted hover:text-ink"
-            )}
-          >
-            {code === "ar" ? "ع" : "EN"}
-          </button>
-        </span>
-      ))}
-    </div>
+      <Globe className="size-[18px]" strokeWidth={1.5} />
+    </button>
   );
 }

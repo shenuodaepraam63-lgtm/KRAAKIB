@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Menu, Search, Heart, X, ChevronDown } from "lucide-react";
+import { Menu, Search, Heart, X, ChevronDown, House } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitch } from "./locale-switch";
 import { CartBadge } from "./cart-badge";
@@ -72,7 +72,12 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
                 </button>
               </SheetTrigger>
               <SheetContent side="right" className="bg-paper p-6">
-                <SheetTitle className="eyebrow">{brand}</SheetTitle>
+                {/* start-aligned so the globe never collides with the
+                    absolute close button on the opposite (end) side */}
+                <div className="flex items-center gap-3 pe-12">
+                  <SheetTitle className="eyebrow">{brand}</SheetTitle>
+                  <LocaleSwitch />
+                </div>
                 <nav className="mt-6 flex flex-col">
                   {navItems.map((item) => (
                     <Link
@@ -101,7 +106,7 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
                   </div>
                 </div>
                 <div className="mt-auto pt-6">
-                  <LocaleSwitch />
+                  <p className="eyebrow">{tc("tagline")}</p>
                 </div>
               </SheetContent>
             </Sheet>
@@ -157,6 +162,13 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
           </Link>
 
           <div className="flex items-center justify-end gap-1 lg:flex-1">
+            <Link
+              href="/"
+              aria-label={tc("home")}
+              className="text-ink inline-flex size-9 items-center justify-center transition hover:opacity-60"
+            >
+              <House className="size-[18px]" strokeWidth={1.5} />
+            </Link>
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
@@ -181,7 +193,7 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
                 </span>
               )}
             </Link>
-            <LocaleSwitch className="ms-1 hidden md:inline-flex" />
+            <LocaleSwitch className="ms-1" />
             <CartBadge />
           </div>
         </div>
