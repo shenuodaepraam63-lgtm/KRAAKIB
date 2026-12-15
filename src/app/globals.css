@@ -349,6 +349,21 @@
   }
 }
 
+@keyframes hero-copy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-copy-enter {
+  animation: hero-copy-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @keyframes cue-drop {
   0% {
     transform: scaleY(0);
@@ -436,6 +451,7 @@
   .reveal-now,
   .reveal-line > span,
   .reveal-media,
+  .hero-copy-enter,
   .scroll-cue {
     animation: none !important;
     opacity: 1 !important;

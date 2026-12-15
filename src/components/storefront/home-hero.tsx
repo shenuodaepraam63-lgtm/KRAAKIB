@@ -10,8 +10,10 @@ import { Button } from "@/components/ui/button";
 
 interface HomeHeroProps {
   banners: Banner[];
+  campaignStartIndex: number;
   locale: string;
   kicker: string;
+  campaignKicker: string;
   title: string;
   accent: string;
   description: string;
@@ -23,8 +25,10 @@ interface HomeHeroProps {
 
 export function HomeHero({
   banners,
+  campaignStartIndex,
   locale,
   kicker,
+  campaignKicker,
   title,
   accent,
   description,
@@ -38,6 +42,7 @@ export function HomeHero({
   const slides = banners.length ? banners : [null];
   const isAr = locale === "ar";
   const slide = slides[active] ?? slides[0];
+  const isCampaign = active >= campaignStartIndex && banners.length > campaignStartIndex;
   const next = () => setActive((index) => (index + 1) % slides.length);
   const previous = () =>
     setActive((index) => (index - 1 + slides.length) % slides.length);
@@ -65,7 +70,9 @@ export function HomeHero({
       .trim()
       .toLocaleLowerCase();
   const subheading =
-    accent.trim() && !normalizePhrase(heading).includes(normalizePhrase(accent))
+    !isCampaign &&
+    accent.trim() &&
+    !normalizePhrase(heading).includes(normalizePhrase(accent))
       ? accent
       : "";
   const body = (slide && bannerSubtitle(slide, locale)) || description;
@@ -95,8 +102,13 @@ export function HomeHero({
       </div>
 
       <div className="shell absolute inset-0 flex items-end pb-16 md:items-center md:pb-0">
-        <div className="max-w-xl" aria-live="polite" aria-atomic="true">
-          <p className="eyebrow mb-4 md:mb-5">{kicker}</p>
+        <div
+          key={slide?.id ?? active}
+          className="hero-copy-enter max-w-xl"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <p className="eyebrow mb-4 md:mb-5">{isCampaign ? campaignKicker : kicker}</p>
           <h1 className="display-xl text-ink">
             {heading}
             {subheading && (
@@ -110,12 +122,14 @@ export function HomeHero({
             <Button asChild size="lg">
               <Link href={href}>{action}</Link>
             </Button>
-            <Button asChild variant="link" size="lg">
-              <Link href={secondaryLink}>
-                {secondaryCta}
-                <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-              </Link>
-            </Button>
+            {!isCampaign && (
+              <Button asChild variant="link" size="lg">
+                <Link href={secondaryLink}>
+                  {secondaryCta}
+                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </div>
