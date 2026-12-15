@@ -448,38 +448,39 @@
 
 /* Optional winter season palette: enabled from Admin → Settings. */
 body.winter-theme {
-  --color-teal-950: #051c27;
-  --color-teal-900: #051c27;
-  --color-teal-800: #164a52;
-  --color-teal-700: #287d83;
-  --color-teal-600: #65c6c9;
-  --color-turquoise: #65c6c9;
-  --color-turquoise-soft: #9ad6d7;
-  --color-cream: #f2efde;
-  --color-cream-50: #faf8ec;
-  --color-teddy: #cd906a;
-  --color-teddy-soft: #e8b99b;
-  --color-pink: #f0c7b8;
-  --color-pink-soft: #fff0e9;
-  --color-gold: #9b7028;
-  --color-gold-soft: #f9d692;
-  --color-gold-tint: #fff8e7;
-  --color-paper: #f2efde;
-  --color-ink: #051c27;
-  --color-ink-soft: #315057;
-  --color-muted: #657a7c;
-  --color-line: #9ad6d7;
-  --color-line-strong: #76bfc2;
-  --color-page: #f2efde;
+  /* Pull the seasonal palette from the supplied Karakeeb artwork. */
+  --color-teal-950: #061d2a;
+  --color-teal-900: #082333;
+  --color-teal-800: #103b4b;
+  --color-teal-700: #287c85;
+  --color-teal-600: #60c6c9;
+  --color-turquoise: #60c6c9;
+  --color-turquoise-soft: #a8e2df;
+  --color-cream: #fff1cf;
+  --color-cream-50: #fff8e8;
+  --color-teddy: #c98968;
+  --color-teddy-soft: #e9b394;
+  --color-pink: #efb7c7;
+  --color-pink-soft: #f9e0e6;
+  --color-gold: #a67a34;
+  --color-gold-soft: #f1ce7c;
+  --color-gold-tint: #fff6df;
+  --color-paper: #071e2b;
+  --color-ink: #fff1cf;
+  --color-ink-soft: #c8dadd;
+  --color-muted: #a8bec3;
+  --color-line: #285363;
+  --color-line-strong: #5bbfc3;
+  --color-page: #071e2b;
 }
 
 .winter-theme main {
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(ellipse at 12% 8%, rgb(249 214 146 / 16%), transparent 34%),
-    radial-gradient(ellipse at 88% 30%, rgb(255 255 255 / 55%), transparent 38%),
-    radial-gradient(1.5px 1.5px at 18px 22px, rgb(255 255 255 / 72%) 98%, transparent),
-    radial-gradient(1px 1px at 91px 77px, rgb(101 198 201 / 20%) 98%, transparent);
+    radial-gradient(ellipse at 14% 9%, rgb(96 198 201 / 10%), transparent 36%),
+    radial-gradient(ellipse at 86% 24%, rgb(241 206 124 / 9%), transparent 34%),
+    radial-gradient(1.5px 1.5px at 18px 22px, rgb(255 241 207 / 78%) 98%, transparent),
+    radial-gradient(1px 1px at 91px 77px, rgb(168 226 223 / 68%) 98%, transparent);
   background-size:
     auto,
     auto,
@@ -488,23 +489,34 @@ body.winter-theme {
 }
 
 .winter-theme .product-card {
-  border: 1px solid rgb(154 214 215 / 48%);
-  background: linear-gradient(155deg, #fff 0%, #f2efde 100%);
+  border: 1px solid rgb(96 198 201 / 58%);
+  background: linear-gradient(155deg, #fff8e8 0%, #f5e9cf 100%);
   padding: 0.35rem;
+  color: #071e2b;
 }
 
 .winter-theme .product-card .card-media {
-  background-color: #fff;
+  background-color: #fff8e8;
+}
+
+.winter-theme .product-card .text-ink {
+  color: #071e2b;
+}
+
+.winter-theme .product-card .text-ink-soft,
+.winter-theme .product-card .text-muted {
+  color: #47636a;
 }
 
 .winter-theme .winter-section::before,
 .winter-theme .winter-section::after {
   position: absolute;
   z-index: 2;
-  color: rgb(101 198 201 / 38%);
+  color: rgb(96 198 201 / 72%);
   font-size: 1rem;
   line-height: 1;
   pointer-events: none;
+  text-shadow: 0 0 14px rgb(96 198 201 / 18%);
 }
 
 .winter-theme .winter-section::before {
@@ -517,20 +529,38 @@ body.winter-theme {
   content: "✳";
   inset-inline-start: 8%;
   bottom: 2.5rem;
-  color: rgb(249 214 146 / 70%);
+  color: rgb(241 206 124 / 85%);
   font-size: 0.75rem;
 }
 
-.winter-collection-banner {
-  border-color: rgb(154 214 215 / 70%);
+.winter-theme .winter-collection-banner {
+  border-color: rgb(96 198 201 / 62%);
+  color: #fff1cf;
   background:
-    radial-gradient(ellipse at 82% 12%, rgb(249 214 146 / 28%), transparent 35%),
-    linear-gradient(105deg, #f2efde 0%, #fff 60%, #e8f1ef 100%);
+    radial-gradient(ellipse at 82% 12%, rgb(241 206 124 / 16%), transparent 35%),
+    linear-gradient(115deg, #061d2a 0%, #0d3442 68%, #123b47 100%);
 }
 
-.winter-banner-glow {
-  background: #f9d692;
-  opacity: 0.34;
+.winter-theme .winter-collection-banner h2 {
+  color: #60c6c9;
+}
+
+.winter-theme .winter-collection-banner .eyebrow {
+  color: #f1ce7c;
+}
+
+.winter-theme .winter-collection-banner p:not(.eyebrow) {
+  color: #d8e6e4;
+}
+
+.winter-theme .winter-collection-banner a {
+  border-color: #60c6c9;
+  color: #fff1cf;
+}
+
+.winter-theme .winter-banner-glow {
+  background: #f1ce7c;
+  opacity: 0.24;
 }
 
 @media (prefers-reduced-motion: reduce) {
