@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/storefront/empty-state";
 import { ProductCard } from "@/components/storefront/product-card";
+import { AutoCarousel } from "@/components/storefront/auto-carousel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFavoritesStore } from "@/stores/favorites";
 import type { Product } from "@/types/db";
@@ -53,11 +54,14 @@ export function FavoritesView({ products }: { products: Product[] }) {
       <p className="text-muted mb-6 text-[10px] font-semibold tracking-[0.2em] uppercase">
         {saved.length} {locale === "ar" ? "قطعة" : "pieces"}
       </p>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4">
+      <AutoCarousel
+        locale={locale}
+        label={locale === "ar" ? "المنتجات المفضلة" : "Favorite products"}
+      >
         {saved.map((product) => (
           <ProductCard key={product.id} product={product} locale={locale} />
         ))}
-      </div>
+      </AutoCarousel>
       <span className="sr-only">{t("favorites")}</span>
     </>
   );
