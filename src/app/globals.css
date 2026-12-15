@@ -563,6 +563,71 @@ body.winter-theme {
   opacity: 0.24;
 }
 
+.greeting-mascot {
+  transform-origin: 63% 70%;
+  animation: mascot-say-hi 2.4s ease-in-out both;
+}
+
+@keyframes mascot-say-hi {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  12%,
+  32%,
+  52%,
+  72% {
+    transform: rotate(4deg);
+  }
+  22%,
+  42%,
+  62%,
+  82% {
+    transform: rotate(-3deg);
+  }
+}
+
+.winter-snowfall {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.winter-snowflake {
+  position: absolute;
+  top: -1rem;
+  left: var(--snow-left);
+  width: var(--snow-size);
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: #fff8e8;
+  box-shadow: 0 0 8px rgb(168 226 223 / 42%);
+  opacity: 0.72;
+  animation: snow-fall var(--snow-duration) var(--snow-delay) linear infinite;
+  will-change: transform;
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, -5vh, 0);
+  }
+  to {
+    transform: translate3d(var(--snow-drift), 110vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snowfall {
+    display: none;
+  }
+
+  .greeting-mascot {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .reveal-now,

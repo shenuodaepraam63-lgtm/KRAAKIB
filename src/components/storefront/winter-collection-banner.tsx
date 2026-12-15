@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { ArrowUpRight, Snowflake } from "lucide-react";
+import { GreetingMascot } from "@/components/storefront/greeting-mascot";
 import { Link } from "@/i18n/navigation";
 
 export function WinterCollectionBanner({ locale }: { locale: string }) {
@@ -30,13 +30,7 @@ export function WinterCollectionBanner({ locale }: { locale: string }) {
           </Link>
         </div>
         <div className="pointer-events-none absolute end-2 bottom-0 z-10 size-32 md:end-10 md:size-44">
-          <Image
-            src="/images/mascot-winter.png"
-            alt=""
-            fill
-            sizes="(max-width: 768px) 128px, 176px"
-            className="object-contain object-bottom"
-          />
+          <GreetingMascot />
         </div>
         <Snowflake
           className="text-turquoise/70 pointer-events-none absolute end-[35%] top-7 size-5"
