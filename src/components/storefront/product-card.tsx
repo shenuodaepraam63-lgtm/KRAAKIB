@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useUiCopy } from "@/components/storefront/ui-copy-provider";
 import { useState } from "react";
+import { Check, ShoppingBag } from "lucide-react";
+import { useCartStore } from "@/stores/cart";
+import { toCartItem } from "@/lib/cart-item";
 import { Link } from "@/i18n/navigation";
 import { formatPrice, cn } from "@/lib/utils";
 import { availabilityOf } from "@/lib/constants";
@@ -21,6 +24,8 @@ export function ProductCard({
   className?: string;
 }) {
   const [quickView, setQuickView] = useState(false);
+  const [added, setAdded] = useState(false);
+  const addItem = useCartStore((s) => s.addItem);
   const ui = useUiCopy;
 
   const name = locale === "ar" ? product.name_ar : product.name_en;
@@ -38,6 +43,19 @@ export function ProductCard({
   const percentOff = onSale
     ? Math.round((1 - product.price / product.compare_at_price!) * 100)
     : 0;
+
+  function addFromCard() {
+    if (soldOut) return;
+    addItem(
+      toCartItem(product, {
+        color: product.colors?.[0] ?? null,
+        size: product.sizes?.[0] ?? null,
+        quantity: 1,
+      })
+    );
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1800);
+  }
 
   return (
     <article className={cn("group relative", className)}>
@@ -114,6 +132,31 @@ export function ProductCard({
               </span>
             )}
           </div>
+          <button
+            type="button"
+            onClick={addFromCard}
+            disabled={soldOut}
+            className="border-line text-ink hover:border-ink hover:bg-ink hover:text-paper mt-2 inline-flex min-h-8 w-full items-center justify-center gap-1.5 border px-2 text-[10px] font-semibold tracking-[0.12em] uppercase transition disabled:cursor-not-allowed disabled:opacity-45"
+            aria-label={
+              added
+                ? ui(
+                    "quick_view_added",
+                    locale === "ar" ? "اتضافت للسلة" : "Added to cart"
+                  )
+                : ui("quick_view_add", locale === "ar" ? "أضيفي للسلة" : "Add to cart")
+            }
+          >
+            {added ? (
+              <Check className="size-3.5" />
+            ) : (
+              <ShoppingBag className="size-3.5" />
+            )}
+            {soldOut
+              ? ui("badge_sold_out", locale === "ar" ? "غير متوفر" : "Sold out")
+              : added
+                ? ui("quick_view_added", locale === "ar" ? "اتضافت للسلة" : "Added")
+                : ui("quick_view_add", locale === "ar" ? "أضيفي للسلة" : "Add to bag")}
+          </button>
           {(availability.key === "made_to_order" ||
             availability.key === "out_of_stock") && (
             <p className="text-teddy mt-1 text-[10px] tracking-[0.16em] uppercase">
