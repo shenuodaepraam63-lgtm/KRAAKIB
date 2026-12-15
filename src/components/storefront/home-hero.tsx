@@ -50,12 +50,7 @@ export function HomeHero({
     setActive((index) => (index - 1 + slides.length) % slides.length);
 
   useEffect(() => {
-    if (
-      slides.length < 2 ||
-      paused ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    if (slides.length < 2 || paused) return;
     const timer = window.setInterval(
       () => setActive((index) => (index + 1) % slides.length),
       6500
