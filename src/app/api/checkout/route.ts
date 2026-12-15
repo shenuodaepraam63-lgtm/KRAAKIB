@@ -9,7 +9,10 @@ import { MESSAGES } from "@/lib/messages";
 export async function POST(request: Request) {
   return handleRoute(
     async () => {
-      const limited = rateLimit(clientKey(request, "checkout"), 12, 60_000);
+      // Bound checkout attempts per client. Attempts (including rejected
+      // price/stock checks) count, preventing repeated probing from bypassing
+      // the cap. This is an in-memory per-instance limit, like other limits.
+      const limited = rateLimit(clientKey(request, "checkout"), 3, 10 * 60_000);
       if (!limited.ok) {
         return NextResponse.json(
           {
