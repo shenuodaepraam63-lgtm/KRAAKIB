@@ -1,5 +1,4 @@
-import { Snowflake, ArrowUpRight } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { Snowflake } from "lucide-react";
 import { ChristmasTree } from "@/components/storefront/christmas-tree";
 import { SantaBear } from "@/components/storefront/santa-bear";
 
@@ -53,20 +52,8 @@ export function ChristmasScene({ locale }: { locale: string }) {
               {isAr ? "أجواء كريسماس" : "Christmas atmosphere"}
             </p>
             <h2 id="christmas-scene-title" className="display-md text-ink">
-              {isAr ? "الحكاية مش في الهدية…" : "It's not the gift…"}
+              {isAr ? "كل عام وانتم بخير 2027" : "Happy New Year 2027"}
             </h2>
-            <p className="text-ink-soft mt-3 max-w-sm text-[13.5px] leading-relaxed md:text-sm">
-              {isAr
-                ? "الدبدوب جاهز يصاحبك — أجواء كريسماس تجهز الموسم كله."
-                : "The crowned bear is ready to join you — a light Christmas mood for the whole season."}
-            </p>
-            <Link
-              href="/shop"
-              className="christmas-cta group mt-5 inline-flex items-center gap-2 border-b border-teal-800 pb-1 text-[10px] font-semibold tracking-[0.16em] uppercase transition hover:opacity-75"
-            >
-              {isAr ? "تسوّقي الشتاء" : "Shop winter favorites"}
-              <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
-            </Link>
           </div>
 
           {/* diorama: trees + Santa bear + sparkles */}
