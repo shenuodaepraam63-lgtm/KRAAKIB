@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowUpRight, ArrowRight, Instagram, Plus, Quote } from "lucide-react";
+import { ArrowUpRight, Instagram, Quote } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealMedia } from "@/components/storefront/reveal";
@@ -58,10 +58,8 @@ export default async function HomePage({
     ]);
 
   const heroBanners = placement(banners, "hero");
-  const editorial = placement(banners, "editorial");
   const collectionBanners = placement(banners, "collection");
   const instagram = T("instagram_url");
-  const lookPieces = featured.items.slice(0, 4);
   const gridItems = featured.items.slice(0, 7);
   const dealItems = featured.items
     .filter((product) => (product.compare_at_price ?? 0) > product.price)
@@ -339,130 +337,8 @@ export default async function HomePage({
         </section>
       )}
 
-      {/* ───────── SHOP THE LOOK ───────── */}
-      {lookPieces.length > 0 && (
-        <section className="bg-gold-tint py-12 md:py-16">
-          <div className="shell">
-            <Reveal>
-              <div className="mb-8 max-w-lg">
-                <p className="eyebrow mb-2">
-                  {T("home_styling_eyebrow", isAr ? "تنسيق" : "Styling")}
-                </p>
-                <h2 className="display-md text-ink uppercase">{T("look_title")}</h2>
-                <p className="text-muted mt-3 text-[13px] leading-relaxed">
-                  {T("look_subtitle")}
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal>
-              <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-[21/9]">
-                <SettingImage
-                  src={img(s, "look_image", "")}
-                  alt={T("look_title")}
-                  fill
-                  sizes="100vw"
-                  className="object-cover"
-                />
-                <div className="from-[#071e2b]/60 absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t to-transparent p-5 md:p-7">
-                  <p className="text-cream text-[10px] font-semibold tracking-[0.24em] uppercase">
-                    {String(lookPieces.length).padStart(2, "0")} {T("look_pieces_label")}
-                  </p>
-                  <Link
-                    href="/shop"
-                    className="text-cream hidden items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase md:flex"
-                  >
-                    {tc("shopNow")} <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                  </Link>
-                </div>
-              </div>
-            </Reveal>
-
-            <AutoCarousel
-              locale={locale}
-              label={isAr ? "اختيارات منسقة" : "Curated picks"}
-              className="mt-4"
-            >
-              {lookPieces.map((product, i) => (
-                <Reveal key={product.id} delay={i * 0.05}>
-                  <Link
-                    href={`/product/${product.slug}`}
-                    className="group bg-paper flex items-center gap-3 p-2.5 transition hover:bg-white"
-                  >
-                    <div className="relative size-16 shrink-0 overflow-hidden bg-[#f1ede4] md:size-20">
-                      <Image
-                        src={product.product_images?.[0]?.url ?? ""}
-                        alt={isAr ? product.name_ar : product.name_en}
-                        fill
-                        sizes="80px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-ink truncate text-[12.5px] font-medium">
-                        {isAr ? product.name_ar : product.name_en}
-                      </p>
-                      <p className="text-muted mt-0.5 text-[11.5px]">
-                        {product.compare_at_price && (
-                          <span className="me-1.5 line-through">
-                            {product.compare_at_price}
-                          </span>
-                        )}
-                        {product.price} {tc("currency")}
-                      </p>
-                    </div>
-                    <span className="border-line-strong group-hover:border-ink group-hover:bg-ink group-hover:text-paper text-ink flex size-6 shrink-0 items-center justify-center border transition">
-                      <Plus className="size-3" />
-                    </span>
-                  </Link>
-                </Reveal>
-              ))}
-            </AutoCarousel>
-          </div>
-        </section>
-      )}
-
-      {/* ───────── EDITORIAL GALLERY (banners: placement = editorial) ───────── */}
-      {editorial.length > 0 && (
-        <section className="shell py-12 md:py-16">
-          <Reveal>
-            <h2 className="display-md text-ink mx-auto max-w-2xl text-center">
-              {T("editorial_title")}
-            </h2>
-          </Reveal>
-
-          <AutoCarousel
-            locale={locale}
-            label={isAr ? "صور المجموعة" : "Collection gallery"}
-            className="mt-8"
-          >
-            {editorial.map((banner, i) => (
-              <Reveal key={banner.id} delay={i * 0.07}>
-                <Link href={banner.link_url || "/shop"} className="group block">
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    {banner.image_url && (
-                      <Image
-                        src={banner.image_url}
-                        alt={bannerTitle(banner, locale)}
-                        fill
-                        sizes="(max-width: 768px) 50vw, 33vw"
-                        className="object-cover transition duration-700 group-hover:scale-[1.03]"
-                      />
-                    )}
-                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 to-transparent" />
-                    <p className="text-cream absolute inset-x-4 bottom-4 text-[10px] font-semibold tracking-[0.22em] uppercase">
-                      {bannerTitle(banner, locale)}
-                    </p>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </AutoCarousel>
-        </section>
-      )}
-
       {/* ───────── BRAND STORY ───────── */}
-      <section className="border-line border-y bg-gold-tint">
+      <section className="border-line bg-gold-tint border-y">
         <div className="shell grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
           <Reveal>
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#e7e0d2]">
@@ -583,7 +459,7 @@ export default async function HomePage({
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
                 )}
-                <span className="bg-[#071e2b]/0 group-hover:bg-[#071e2b]/45 text-cream absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+                <span className="text-cream absolute inset-0 flex items-center justify-center bg-[#071e2b]/0 opacity-0 transition group-hover:bg-[#071e2b]/45 group-hover:opacity-100">
                   <Instagram className="size-5" strokeWidth={1.5} />
                 </span>
               </a>
