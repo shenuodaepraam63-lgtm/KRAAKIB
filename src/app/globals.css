@@ -475,7 +475,12 @@ body.winter-theme {
 }
 
 .winter-theme main {
-  background-color: var(--color-paper);
+  /* NOTE: no background-color here on purpose. The snowfall canvas is a
+     fixed layer with z-index 1 painted UNDER <main> (see body.winter-theme
+     main below) — an opaque background on main would hide every flake.
+     The dark page color already comes from body.bg-paper, and the
+     background-image glows below are translucent, so snow stays visible
+     through this element while cards/sections remain readable above it. */
   background-image:
     radial-gradient(ellipse at 14% 9%, rgb(96 198 201 / 10%), transparent 36%),
     radial-gradient(ellipse at 86% 24%, rgb(241 206 124 / 9%), transparent 34%),
