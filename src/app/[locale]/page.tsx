@@ -12,6 +12,7 @@ import { CategoryCard } from "@/components/storefront/category-card";
 import { MESSAGES } from "@/lib/messages";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
 import { TestimonialsCarousel } from "@/components/storefront/testimonials-carousel";
+import { ReviewForm } from "@/components/storefront/review-form";
 import {
   catalogUnavailable,
   getBanners,
@@ -394,26 +395,29 @@ export default async function HomePage({
       </section>
 
       {/* ───────── TESTIMONIALS ───────── */}
-      {testimonials.length > 0 && (
-        <section className="text-cream bg-teal-900 py-14 md:py-20">
-          <div className="shell">
-            <Reveal>
-              <div className="mb-10 max-w-lg">
-                <p className="eyebrow !text-turquoise mb-2">
-                  {T("home_reviews_eyebrow", isAr ? "آراء" : "Reviews")}
-                </p>
-                <h2 className="display-md text-cream uppercase">
-                  {T("testimonials_title")}
-                </h2>
-                <p className="text-cream/60 mt-3 text-[13px]">
-                  {T("testimonials_subtitle")}
-                </p>
-              </div>
-            </Reveal>
+      <section className="text-cream bg-teal-900 py-14 md:py-20">
+        <div className="shell">
+          <Reveal>
+            <div className="mb-10 max-w-lg">
+              <p className="eyebrow !text-turquoise mb-2">
+                {T("home_reviews_eyebrow", isAr ? "آراء" : "Reviews")}
+              </p>
+              <h2 className="display-md text-cream uppercase">
+                {T("testimonials_title")}
+              </h2>
+              <p className="text-cream/60 mt-3 text-[13px]">
+                {T("testimonials_subtitle")}
+              </p>
+            </div>
+          </Reveal>
+          {testimonials.length > 0 && (
             <TestimonialsCarousel testimonials={testimonials} locale={locale} />
+          )}
+          <div className={testimonials.length > 0 ? "mt-10" : ""}>
+            <ReviewForm locale={locale} />
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* ───────── INSTAGRAM ───────── */}
       <section className="shell py-12 md:py-14">

@@ -186,9 +186,14 @@ export const getTestimonials = cache(async (): Promise<Testimonial[]> =>
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("testimonials")
-      .select("*")
+      // Never select `phone` — it is admin-only and must not reach the client.
+      .select(
+        "id, name_ar, name_en, message_ar, message_en, rating, is_active, sort_order, status"
+      )
       .eq("is_active", true)
-      .order("sort_order");
+      .eq("status", "published")
+      .order("sort_order")
+      .order("created_at", { ascending: false });
     if (error) throw error;
     return (data ?? []) as Testimonial[];
   }, emptyTestimonials)

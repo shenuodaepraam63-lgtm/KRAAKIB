@@ -285,5 +285,22 @@
     "title": "Page not found",
     "body": "That link may be old, or the piece has moved. Let's find something else.",
     "cta": "Browse the shop"
+  },
+  "reviews": {
+    "cta": "Write a review",
+    "name": "Your name",
+    "phone": "Mobile number",
+    "phoneHint": "Your number is never shown — for contact only",
+    "rating": "Your rating out of five stars",
+    "message": "Tell us your experience",
+    "placeholder": "Write about your experience with the product…",
+    "submit": "Submit review",
+    "cancel": "Cancel",
+    "success": "Thanks! Your review will show after moderation",
+    "errorRequired": "Fill in all fields first",
+    "errorPhone": "Valid Egyptian mobile (01xxxxxxxxx)",
+    "errorLength": "Between 10 and 500 characters",
+    "errorRate": "Pick a rating from 1 to 5",
+    "errorSend": "Something went wrong — try again"
   }
 }
