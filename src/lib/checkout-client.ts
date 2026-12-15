@@ -24,9 +24,18 @@ export class CheckoutError extends Error {
   }
 }
 
+export interface DeliveryPayload {
+  phone: string;
+  phone2?: string;
+  governorate: string;
+  center: string;
+  addressDetails: string;
+}
+
 export async function requestCheckout(
   items: CartItem[],
   locale: Locale,
+  delivery: DeliveryPayload,
   note?: string
 ): Promise<CheckoutResponse> {
   let res: Response;
@@ -37,6 +46,11 @@ export async function requestCheckout(
       body: JSON.stringify({
         locale,
         note: note?.trim() || undefined,
+        phone: delivery.phone.trim(),
+        phone2: delivery.phone2?.trim() || undefined,
+        governorate: delivery.governorate,
+        center: delivery.center,
+        addressDetails: delivery.addressDetails.trim(),
         items: items.map((i) => ({
           productId: i.productId,
           slug: i.slug,

@@ -84,6 +84,18 @@ export const MESSAGES = {
     ar: "الكمية المتاحة اتغيّرت — راجعي السلة واضغطي تحديث.",
     en: "Availability changed. Review your bag and press update.",
   },
+  INVALID_PHONE: {
+    ar: "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01 — راجعيه وجرّبي تاني.",
+    en: "The mobile number must be 11 digits starting with 01 — please check it.",
+  },
+  INVALID_GOVERNORATE: {
+    ar: "اختاري المحافظة من القايمة عشان نحسب الشحن.",
+    en: "Pick your governorate from the list so we can calculate shipping.",
+  },
+  INVALID_DELIVERY: {
+    ar: "بيانات التوصيل ناقصة — كمّلي المركز والعنوان بالتفصيل.",
+    en: "Delivery details are incomplete — finish your area and full address.",
+  },
   UNAUTHORIZED: {
     ar: "الجلسة انتهت — سجّلي الدخول تاني وكمّلي.",
     en: "Your session expired. Please sign in again.",
@@ -128,6 +140,9 @@ const FIXABLE = new Set<string>([
   "UNAUTHORIZED",
   "PRICE_CHANGED",
   "STOCK_CHANGED",
+  "INVALID_PHONE",
+  "INVALID_GOVERNORATE",
+  "INVALID_DELIVERY",
 ]);
 
 /** Codes that mean the platform is broken and the admin must know. */
@@ -184,6 +199,11 @@ export const FIELD_LABELS: Record<string, Message> = {
   message: { ar: "الرسالة", en: "Message" },
   items: { ar: "القطع في السلة", en: "Cart items" },
   name: { ar: "الاسم", en: "Name" },
+  phone: { ar: "رقم الموبايل", en: "Mobile number" },
+  phone2: { ar: "رقم موبايل تاني", en: "Second mobile" },
+  governorate: { ar: "المحافظة", en: "Governorate" },
+  center: { ar: "المركز / الحي", en: "Area / centre" },
+  addressDetails: { ar: "العنوان بالتفصيل", en: "Full address" },
 };
 
 /** Turns Zod issues into a sentence naming each field and what to change. */

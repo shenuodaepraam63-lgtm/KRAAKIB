@@ -12,6 +12,15 @@ export async function POST(request: Request) {
       const result = await prepareCheckout(payload, request);
 
       if (!result.ok) {
+        // The visitor can fix these by editing the delivery form.
+        if (
+          result.code === "INVALID_PHONE" ||
+          result.code === "INVALID_GOVERNORATE" ||
+          result.code === "INVALID_DELIVERY"
+        ) {
+          throw new ApiError(result.code, 400);
+        }
+
         // Nothing was created and nothing opened: the customer must see the
         // new price (or the stock limit) and confirm before we continue.
         if (result.code === "PRICE_CHANGED" || result.code === "STOCK") {

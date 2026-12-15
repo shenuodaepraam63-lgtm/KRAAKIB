@@ -18,6 +18,15 @@ import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EmptyState } from "@/components/storefront/empty-state";
 import { useCartStore, selectSubtotal } from "@/stores/cart";
 import { useCartReady } from "@/stores/cart-hydration";
@@ -27,18 +36,26 @@ import { MESSAGES } from "@/lib/messages";
 import { applyChanges, checkCartFreshness, type LineChange } from "@/lib/cart-sync";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import {
+  GOVERNORATES,
+  governorateByCode,
+  normalizeEgyptianMobile,
+} from "@/lib/egypt-regions";
 import type { Locale } from "@/types/db";
 
 interface CartViewProps {
   shippingFee: number;
   freeShippingThreshold: number;
   shippingNote: string;
+  /** Per-governorate fees from the admin table; empty map → global fee. */
+  governorateFees: Record<string, number>;
 }
 
 export function CartView({
   shippingFee,
   freeShippingThreshold,
   shippingNote,
+  governorateFees,
 }: CartViewProps) {
   const locale = useLocale() as Locale;
   const t = useTranslations("cart");
@@ -56,11 +73,20 @@ export function CartView({
   const [checking, setChecking] = useState(false);
   const [catalogDown, setCatalogDown] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [govCode, setGovCode] = useState("");
+  const [center, setCenter] = useState("");
+  const [phone, setPhone] = useState("");
+  const [phone2, setPhone2] = useState("");
+  const [addressDetails, setAddressDetails] = useState("");
 
   const isAr = locale === "ar";
   const count = items.reduce((s, i) => s + i.quantity, 0);
   const freeShipping = freeShippingThreshold > 0 && subtotal >= freeShippingThreshold;
-  const effectiveShipping = items.length === 0 || freeShipping ? 0 : shippingFee;
+  const selectedGov = govCode ? governorateByCode(govCode) : undefined;
+  // Before a governorate is picked we show the flat default; once it is, the
+  // owner's per-governorate rate takes over. Checkout re-reads the fee anyway.
+  const govFee = govCode ? (governorateFees[govCode] ?? shippingFee) : shippingFee;
+  const effectiveShipping = items.length === 0 || freeShipping ? 0 : govFee;
   const remaining = Math.max(0, freeShippingThreshold - subtotal);
 
   // The bag is local storage and may be weeks old: check it against the
@@ -117,9 +143,42 @@ export function CartView({
       );
       return;
     }
+    // The delivery form is part of the order: no governorate, no centre, no
+    // phone, no address — no message to WhatsApp.
+    if (!govCode) {
+      toast.error(tch("errGovernorate"));
+      return;
+    }
+    if (!center) {
+      toast.error(tch("errCenter"));
+      return;
+    }
+    if (!normalizeEgyptianMobile(phone)) {
+      toast.error(tch("errPhone"));
+      return;
+    }
+    if (phone2.trim() && !normalizeEgyptianMobile(phone2)) {
+      toast.error(tch("errPhone"));
+      return;
+    }
+    if (addressDetails.trim().length < 8) {
+      toast.error(tch("errAddress"));
+      return;
+    }
     setLoading(true);
     try {
-      const data = await requestCheckout(items, locale, note);
+      const data = await requestCheckout(
+        items,
+        locale,
+        {
+          phone,
+          phone2: phone2.trim() || undefined,
+          governorate: govCode,
+          center,
+          addressDetails,
+        },
+        note
+      );
       if (data.rateLimitRemaining !== undefined && data.rateLimitRemaining <= 2) {
         toast.warning(
           isAr
@@ -352,6 +411,124 @@ export function CartView({
             );
           })}
 
+          {/* Delivery data: where it goes and how to reach the customer.
+              Everything here lands on the admin orders page. */}
+          <div className="space-y-3 pt-2">
+            <h2 className="text-ink text-sm font-bold tracking-wide uppercase">
+              {tch("deliveryTitle")}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label
+                  htmlFor="delivery-gov"
+                  className="text-ink mb-1.5 block text-xs font-semibold"
+                >
+                  {tch("governorate")}
+                </Label>
+                <Select
+                  value={govCode || undefined}
+                  onValueChange={(v) => {
+                    setGovCode(v);
+                    setCenter("");
+                  }}
+                >
+                  <SelectTrigger id="delivery-gov">
+                    <SelectValue placeholder={tch("selectGovernorate")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GOVERNORATES.map((g) => (
+                      <SelectItem key={g.code} value={g.code}>
+                        {isAr ? g.nameAr : g.nameEn}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label
+                  htmlFor="delivery-center"
+                  className="text-ink mb-1.5 block text-xs font-semibold"
+                >
+                  {tch("center")}
+                </Label>
+                <Select
+                  value={center || undefined}
+                  onValueChange={setCenter}
+                  disabled={!selectedGov}
+                >
+                  <SelectTrigger id="delivery-center">
+                    <SelectValue
+                      placeholder={
+                        selectedGov ? tch("selectCenter") : tch("selectGovernorate")
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {selectedGov?.centers.map((c) => {
+                      const label = isAr ? c.nameAr : c.nameEn;
+                      return (
+                        <SelectItem key={c.nameAr} value={label}>
+                          {label}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label
+                  htmlFor="delivery-phone"
+                  className="text-ink mb-1.5 block text-xs font-semibold"
+                >
+                  {tch("phone")}
+                </Label>
+                <Input
+                  id="delivery-phone"
+                  type="tel"
+                  inputMode="tel"
+                  dir="ltr"
+                  autoComplete="tel"
+                  placeholder="01xxxxxxxxx"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.slice(0, 20))}
+                />
+              </div>
+              <div>
+                <Label
+                  htmlFor="delivery-phone2"
+                  className="text-ink mb-1.5 block text-xs font-semibold"
+                >
+                  {tch("phone2")}
+                </Label>
+                <Input
+                  id="delivery-phone2"
+                  type="tel"
+                  inputMode="tel"
+                  dir="ltr"
+                  autoComplete="tel"
+                  placeholder="01xxxxxxxxx"
+                  value={phone2}
+                  onChange={(e) => setPhone2(e.target.value.slice(0, 20))}
+                />
+              </div>
+            </div>
+            <div>
+              <Label
+                htmlFor="delivery-address"
+                className="text-ink mb-1.5 block text-xs font-semibold"
+              >
+                {tch("address")}
+              </Label>
+              <Textarea
+                id="delivery-address"
+                value={addressDetails}
+                onChange={(e) => setAddressDetails(e.target.value.slice(0, 600))}
+                placeholder={tch("addressPlaceholder")}
+                maxLength={600}
+              />
+            </div>
+          </div>
+
           <div className="pt-2">
             <label
               htmlFor="order-notes"
@@ -392,6 +569,10 @@ export function CartView({
             </div>
           </dl>
 
+          {!govCode && (
+            <p className="text-muted text-[11px]">{tch("pickFeeHint")}</p>
+          )}
+
           {freeShippingThreshold > 0 && !freeShipping && (
             <p className="text-ink bg-gold-tint px-3 py-2 text-[11px] font-medium">
               {t("freeShippingHint", { amount: formatPrice(remaining, locale) })}
@@ -415,6 +596,16 @@ export function CartView({
                     </span>
                   </li>
                 ))}
+                {selectedGov && center && (
+                  <li className="text-muted">
+                    {isAr ? selectedGov.nameAr : selectedGov.nameEn} · {center}
+                  </li>
+                )}
+                {phone.trim() && (
+                  <li className="text-muted" dir="ltr">
+                    {normalizeEgyptianMobile(phone) ?? phone}
+                  </li>
+                )}
                 {note.trim() && (
                   <li className="text-muted pt-1 italic">“{note.trim().slice(0, 80)}”</li>
                 )}

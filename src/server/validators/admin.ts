@@ -89,5 +89,23 @@ export const settingsSchema = z.object({
     .max(200),
 });
 
+/** Per-governorate shipping fees, edited from the settings page. */
+export const shippingSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        code: z.string().trim().min(2).max(40),
+        fee: z.number().int().min(0).max(100_000),
+      })
+    )
+    .min(1)
+    .max(60),
+});
+
+export const orderStatusSchema = z.object({
+  status: z.enum(["pending", "completed", "cancelled"]),
+});
+
 export type ProductInput = z.infer<typeof productSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
+export type ShippingInput = z.infer<typeof shippingSchema>;
