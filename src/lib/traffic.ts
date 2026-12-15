@@ -1,6 +1,6 @@
 /**
- * Pure traffic math. No database, no `server-only`, so it can be tested
- * directly and reused anywhere.
+ * Pure traffic math. No database or `server-only` dependency, so it can be
+ * reused anywhere in the application.
  *
  * The rules that make the numbers trustworthy:
  *   - one row per visitor per day -> a reload is not a new person

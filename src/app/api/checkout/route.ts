@@ -2,28 +2,12 @@ import { NextResponse } from "next/server";
 import { recordWhatsappClick } from "@/server/services/whatsapp";
 import { checkoutSchema } from "@/server/validators/checkout";
 import { prepareCheckout } from "@/server/services/checkout";
-import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { ApiError, handleRoute, parseBody } from "@/server/api-helpers";
 import { MESSAGES } from "@/lib/messages";
 
 export async function POST(request: Request) {
-  return handleRoute(
+  const response = await handleRoute(
     async () => {
-      // Bound checkout attempts per client. Attempts (including rejected
-      // price/stock checks) count, preventing repeated probing from bypassing
-      // the cap. This is an in-memory per-instance limit, like other limits.
-      const limited = rateLimit(clientKey(request, "checkout"), 3, 10 * 60_000);
-      if (!limited.ok) {
-        return NextResponse.json(
-          {
-            error: "RATE_LIMITED",
-            message: MESSAGES.RATE_LIMITED.ar,
-            retryAfterSeconds: limited.retryAfterSeconds,
-          },
-          { status: 429, headers: { "Retry-After": String(limited.retryAfterSeconds) } }
-        );
-      }
-
       const payload = await parseBody(request, checkoutSchema);
       const result = await prepareCheckout(payload, request);
 
@@ -77,4 +61,9 @@ export async function POST(request: Request) {
     },
     { route: "/api/checkout", request }
   );
+  const remaining = request.headers.get("x-checkout-limit-remaining");
+  const reset = request.headers.get("x-checkout-limit-reset");
+  if (remaining !== null) response.headers.set("X-RateLimit-Remaining", remaining);
+  if (reset !== null) response.headers.set("X-RateLimit-Reset", reset);
+  return response;
 }

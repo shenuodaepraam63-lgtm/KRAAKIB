@@ -120,6 +120,14 @@ export function CartView({
     setLoading(true);
     try {
       const data = await requestCheckout(items, locale, note);
+      if (data.rateLimitRemaining !== undefined && data.rateLimitRemaining <= 2) {
+        toast.warning(
+          isAr
+            ? `تنبيه: متبقي ${data.rateLimitRemaining} ${data.rateLimitRemaining === 1 ? "محاولة" : "محاولتين"} لإتمام الطلب خلال دقيقتين.`
+            : `Heads up: ${data.rateLimitRemaining} checkout attempt${data.rateLimitRemaining === 1 ? "" : "s"} left in this 2-minute window.`,
+          { duration: 7000 }
+        );
+      }
       if (data.adjusted?.length) {
         const lines = items.filter((i) => data.adjusted.includes(i.slug));
         lines.forEach((line) => removeItem(cartLineKey(line)));
