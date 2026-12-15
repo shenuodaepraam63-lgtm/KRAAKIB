@@ -9,7 +9,7 @@ const badgeVariants = cva(
       variant: {
         default: "border-ink bg-ink text-paper",
         turquoise: "border-teal-900/20 bg-turquoise-soft text-ink",
-        cream: "border-teddy/30 bg-cream text-ink",
+        cream: "border-teddy/30 bg-cream text-[#071e2b]",
         pink: "border-pink/50 bg-pink-soft text-ink",
         lavender: "border-lavender/40 bg-lavender-soft text-ink",
         outline: "border-line-strong bg-transparent text-muted",

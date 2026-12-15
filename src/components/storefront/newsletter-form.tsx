@@ -79,7 +79,7 @@ export function NewsletterForm({
         <button
           type="submit"
           disabled={busy}
-          className="bg-ink text-paper shrink-0 px-5 text-[10px] font-semibold tracking-[0.18em] uppercase transition hover:bg-teal-800 disabled:opacity-60"
+          className="bg-ink text-paper shrink-0 px-5 text-[10px] font-semibold tracking-[0.18em] uppercase transition hover:bg-teal-800 hover:text-cream disabled:opacity-60"
         >
           {busy ? <Loader2 className="size-4 animate-spin" /> : cta}
         </button>

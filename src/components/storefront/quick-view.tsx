@@ -166,7 +166,7 @@ export function QuickView({
               type="button"
               onClick={handleAdd}
               disabled={soldOut}
-              className="bg-ink text-paper inline-flex h-12 items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="bg-ink text-paper inline-flex h-12 items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase transition hover:bg-teal-800 hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
             >
               {soldOut ? (
                 isAr ? (

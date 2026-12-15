@@ -129,14 +129,14 @@ export default async function CollectionPage({
               className="object-cover object-center"
             />
           )}
-          <div className="from-ink/60 to-ink/10 absolute inset-0 bg-gradient-to-t" />
+          <div className="from-[#061d2a]/85 via-[#061d2a]/30 to-transparent absolute inset-0 bg-gradient-to-t" />
         </div>
         <div className="shell absolute inset-0 flex flex-col justify-end pb-8">
-          <p className="eyebrow !text-paper/70 mb-2">{collectionEyebrow}</p>
-          <h1 className="display-xl text-paper text-[2.5rem] uppercase md:text-[4rem]">
+          <p className="eyebrow text-cream/70 mb-2">{collectionEyebrow}</p>
+          <h1 className="display-xl text-cream text-[2.5rem] uppercase md:text-[4rem]">
             {locale === "ar" ? category.name_ar : category.name_en}
           </h1>
-          <p className="text-paper/80 mt-2 max-w-xl text-[13px] leading-relaxed">
+          <p className="text-cream/80 mt-2 max-w-xl text-[13px] leading-relaxed">
             {locale === "ar" ? category.description_ar : category.description_en}
           </p>
         </div>
