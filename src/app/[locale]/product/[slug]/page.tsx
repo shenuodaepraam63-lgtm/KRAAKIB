@@ -7,6 +7,7 @@ import { ProductGallery } from "@/components/storefront/product-gallery";
 import { AddToCartForm } from "@/components/storefront/add-to-cart";
 import { FavoriteButton } from "@/components/storefront/favorite-button";
 import { ProductCard } from "@/components/storefront/product-card";
+import { AutoCarousel } from "@/components/storefront/auto-carousel";
 import { WhatsappLink } from "@/components/storefront/whatsapp-link";
 import { EmptyState } from "@/components/storefront/empty-state";
 import { Button } from "@/components/ui/button";
@@ -344,11 +345,14 @@ export default async function ProductPage({
               {tc("viewAll")}
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-4">
+          <AutoCarousel
+            locale={locale}
+            label={locale === "ar" ? "منتجات مشابهة" : "Related products"}
+          >
             {related.map((item) => (
               <ProductCard key={item.id} product={item} locale={locale} />
             ))}
-          </div>
+          </AutoCarousel>
         </section>
       )}
     </div>

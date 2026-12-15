@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { MESSAGES, type Locale } from "@/lib/messages";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "./product-card";
+import { AutoCarousel } from "./auto-carousel";
 import { EmptyState } from "./empty-state";
 import { Link } from "@/i18n/navigation";
 import type { Product } from "@/types/db";
@@ -77,7 +78,7 @@ export function ProductGrid({
       <p className="text-muted text-[10px] font-semibold tracking-[0.2em] uppercase">
         {t("results", { count: total })}
       </p>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4">
+      <AutoCarousel locale={locale} label={locale === "ar" ? "المنتجات" : "Products"}>
         {products.map((product, i) => (
           <ProductCard
             key={product.id}
@@ -86,7 +87,7 @@ export function ProductGrid({
             priority={i < 4}
           />
         ))}
-      </div>
+      </AutoCarousel>
       {products.length < total && (
         <div className="flex justify-center">
           <Button onClick={loadMore} disabled={loading} variant="outline" size="lg">

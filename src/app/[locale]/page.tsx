@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealMedia } from "@/components/storefront/reveal";
 import { HomeHero } from "@/components/storefront/home-hero";
+import { AutoCarousel } from "@/components/storefront/auto-carousel";
 import { ProductCard, AllProductsCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
 import { MESSAGES } from "@/lib/messages";
@@ -105,7 +106,7 @@ export default async function HomePage({
               </p>
             </div>
           </Reveal>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+          <AutoCarousel locale={locale} label={isAr ? "الأقسام" : "Categories"}>
             {categories.map((category, i) => (
               <Reveal key={category.id} delay={i * 0.06}>
                 <CategoryCard
@@ -115,7 +116,7 @@ export default async function HomePage({
                 />
               </Reveal>
             ))}
-          </div>
+          </AutoCarousel>
         </section>
       )}
 
@@ -136,7 +137,10 @@ export default async function HomePage({
               </Link>
             </div>
           </Reveal>
-          <div className="grid gap-4 md:grid-cols-2">
+          <AutoCarousel
+            locale={locale}
+            label={isAr ? "كولكشنات المناسبات" : "Occasion collections"}
+          >
             {collectionBanners.map((banner, i) => (
               <Reveal key={banner.id} delay={i * 0.06}>
                 <Link
@@ -173,7 +177,7 @@ export default async function HomePage({
                 </Link>
               </Reveal>
             ))}
-          </div>
+          </AutoCarousel>
         </section>
       )}
 
@@ -196,13 +200,13 @@ export default async function HomePage({
                 </Link>
               </div>
             </Reveal>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+            <AutoCarousel locale={locale} label={isAr ? "وصل حديثاً" : "New arrivals"}>
               {newArrivals.items.map((product, i) => (
                 <Reveal key={product.id} delay={i * 0.05}>
                   <ProductCard product={product} locale={locale} />
                 </Reveal>
               ))}
-            </div>
+            </AutoCarousel>
 
             {dealItems.length > 0 && (
               <section className="mt-12" aria-labelledby="home-deals-title">
@@ -224,13 +228,16 @@ export default async function HomePage({
                     </Link>
                   </div>
                 </Reveal>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+                <AutoCarousel
+                  locale={locale}
+                  label={isAr ? "خصومات مختارة" : "Special offers"}
+                >
                   {dealItems.map((product, i) => (
                     <Reveal key={product.id} delay={i * 0.05}>
                       <ProductCard product={product} locale={locale} />
                     </Reveal>
                   ))}
-                </div>
+                </AutoCarousel>
               </section>
             )}
 
@@ -249,13 +256,13 @@ export default async function HomePage({
                 </Link>
               </div>
             </Reveal>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+            <AutoCarousel locale={locale} label={isAr ? "الأكثر مبيعاً" : "Best sellers"}>
               {bestSellers.items.map((product, i) => (
                 <Reveal key={product.id} delay={i * 0.05}>
                   <ProductCard product={product} locale={locale} />
                 </Reveal>
               ))}
-            </div>
+            </AutoCarousel>
           </section>
         </>
       )}
@@ -281,7 +288,10 @@ export default async function HomePage({
               </div>
             </Reveal>
 
-            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:grid-cols-4">
+            <AutoCarousel
+              locale={locale}
+              label={isAr ? "منتجات المتجر" : "Store products"}
+            >
               <Reveal>
                 <AllProductsCard
                   locale={locale}
@@ -295,7 +305,7 @@ export default async function HomePage({
                   <ProductCard product={product} locale={locale} priority={i < 3} />
                 </Reveal>
               ))}
-            </div>
+            </AutoCarousel>
 
             <div className="mt-10 flex justify-center">
               <Button asChild variant="outline" size="lg">
@@ -381,7 +391,11 @@ export default async function HomePage({
               </div>
             </Reveal>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <AutoCarousel
+              locale={locale}
+              label={isAr ? "اختيارات منسقة" : "Curated picks"}
+              className="mt-4"
+            >
               {lookPieces.map((product, i) => (
                 <Reveal key={product.id} delay={i * 0.05}>
                   <Link
@@ -416,7 +430,7 @@ export default async function HomePage({
                   </Link>
                 </Reveal>
               ))}
-            </div>
+            </AutoCarousel>
           </div>
         </section>
       )}
@@ -430,13 +444,13 @@ export default async function HomePage({
             </h2>
           </Reveal>
 
-          <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
+          <AutoCarousel
+            locale={locale}
+            label={isAr ? "صور المجموعة" : "Collection gallery"}
+            className="mt-8"
+          >
             {editorial.map((banner, i) => (
-              <Reveal
-                key={banner.id}
-                delay={i * 0.07}
-                className={i === 2 ? "col-span-2 md:col-span-1" : ""}
-              >
+              <Reveal key={banner.id} delay={i * 0.07}>
                 <Link href={banner.link_url || "/shop"} className="group block">
                   <div className="relative aspect-[4/5] overflow-hidden">
                     {banner.image_url && (
@@ -456,7 +470,7 @@ export default async function HomePage({
                 </Link>
               </Reveal>
             ))}
-          </div>
+          </AutoCarousel>
         </section>
       )}
 
@@ -560,7 +574,11 @@ export default async function HomePage({
           </div>
         </Reveal>
         {instagramPhotos.length > 0 && (
-          <div className="mt-6 grid grid-cols-3 gap-2 md:grid-cols-6">
+          <AutoCarousel
+            locale={locale}
+            label={isAr ? "صور إنستجرام" : "Instagram photos"}
+            className="mt-6"
+          >
             {instagramPhotos.map((photo) => (
               <a
                 key={photo.id}
@@ -583,7 +601,7 @@ export default async function HomePage({
                 </span>
               </a>
             ))}
-          </div>
+          </AutoCarousel>
         )}
       </section>
 
