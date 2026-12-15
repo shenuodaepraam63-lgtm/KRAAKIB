@@ -1,24 +1,21 @@
 import "server-only";
 import { cache } from "react";
-import { createPublicClient } from "@/server/integrations/supabase/public";
-import { liveOrFallback } from "@/server/services/fallback";
+import { callPublicBackend } from "@/server/integrations/backend";
+import { canUseLiveData, markOffline } from "@/server/services/fallback";
 import type { SettingsMap } from "@/types/db";
 
-export const getSettings = cache(async (): Promise<SettingsMap> =>
-  liveOrFallback<SettingsMap>(async () => {
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("site_settings")
-      .select("key, value_ar, value_en");
-    if (error) throw error;
-
-    const map: SettingsMap = {};
-    for (const row of data ?? []) {
-      map[row.key] = { ar: row.value_ar ?? "", en: row.value_en ?? "" };
-    }
-    return map;
-  }, {})
-);
+export const getSettings = cache(async (): Promise<SettingsMap> => {
+  if (!canUseLiveData()) return {};
+  try {
+    const response = await callPublicBackend("content/settings");
+    if (!response.ok) return {};
+    const payload = await response.json();
+    return (payload.settings ?? {}) as SettingsMap;
+  } catch {
+    markOffline();
+    return {};
+  }
+});
 
 export function settingValue(settings: SettingsMap, key: string, locale: string) {
   const entry = settings[key];

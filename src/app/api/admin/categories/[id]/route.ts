@@ -6,7 +6,7 @@ import {
   parseBody,
   requireAdminApi,
 } from "@/server/api-helpers";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import { categorySchema } from "@/server/validators/admin";
 import { z } from "zod";
 
@@ -20,7 +20,7 @@ export async function PATCH(
       const { id } = await params;
       if (!z.string().uuid().safeParse(id).success) throw new ApiError("INVALID_ID", 400);
       const input = await parseBody(request, categorySchema);
-      const supabase = createAdminClient();
+      const supabase = createBackendClient();
       const { error } = await supabase.from("categories").update(input).eq("id", id);
       if (error) throw new Error(error.message);
       await revalidateSite();
@@ -39,7 +39,7 @@ export async function DELETE(
       await requireAdminApi();
       const { id } = await params;
       if (!z.string().uuid().safeParse(id).success) throw new ApiError("INVALID_ID", 400);
-      const supabase = createAdminClient();
+      const supabase = createBackendClient();
       const { error } = await supabase.from("categories").delete().eq("id", id);
       if (error) throw new Error(error.message);
       await revalidateSite();

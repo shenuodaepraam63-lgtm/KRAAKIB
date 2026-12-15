@@ -5,7 +5,7 @@ import {
   parseBody,
   requireAdminApi,
 } from "@/server/api-helpers";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import { testimonialSchema } from "@/server/validators/admin";
 import { z } from "zod";
 
@@ -19,7 +19,7 @@ export async function PATCH(
       const { id } = await params;
       if (!z.string().uuid().safeParse(id).success) throw new ApiError("INVALID_ID", 400);
       const input = await parseBody(request, testimonialSchema);
-      const supabase = createAdminClient();
+      const supabase = createBackendClient();
       const { error } = await supabase.from("testimonials").update(input).eq("id", id);
       if (error) throw new Error(error.message);
       return jsonOk({ id });
@@ -37,7 +37,7 @@ export async function DELETE(
       await requireAdminApi();
       const { id } = await params;
       if (!z.string().uuid().safeParse(id).success) throw new ApiError("INVALID_ID", 400);
-      const supabase = createAdminClient();
+      const supabase = createBackendClient();
       const { error } = await supabase.from("testimonials").delete().eq("id", id);
       if (error) throw new Error(error.message);
       return jsonOk({ id });

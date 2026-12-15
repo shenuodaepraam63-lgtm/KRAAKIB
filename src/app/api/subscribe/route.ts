@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleRoute, jsonError, parseBody } from "@/server/api-helpers";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import { canUseLiveData } from "@/server/services/fallback";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { MESSAGES } from "@/lib/messages";
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       const input = await parseBody(request, schema);
       if (!canUseLiveData()) return jsonError("SERVER_ERROR", 503);
 
-      const supabase = createAdminClient();
+      const supabase = createBackendClient();
       // The unique index is on lower(email), so "already subscribed" is not an
       // error the customer should see — they asked to be on the list, they are.
       const { error } = await supabase.from("subscribers").insert({

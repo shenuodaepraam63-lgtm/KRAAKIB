@@ -1,5 +1,5 @@
 import "server-only";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 
 export interface AdminStats {
   totalProducts: number;
@@ -51,7 +51,7 @@ const EMPTY: AdminStats = {
 
 export async function getAdminStats(): Promise<AdminStats> {
   try {
-    const supabase = createAdminClient();
+    const supabase = createBackendClient();
     const [products, categories, clicks] = await Promise.all([
       supabase.from("products").select("is_active, availability"),
       supabase.from("categories").select("id", { count: "exact", head: true }),
@@ -64,7 +64,7 @@ export async function getAdminStats(): Promise<AdminStats> {
     // A server error here used to be swallowed into zeros; surface it instead.
     if (products.error || clicks.error) return EMPTY;
 
-    const rows = products.data ?? [];
+    const rows = (products.data ?? []) as { is_active: boolean; availability: string }[];
     const clickRows = (clicks.data ?? []) as {
       created_at: string;
       source: string | null;

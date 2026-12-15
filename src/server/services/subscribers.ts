@@ -1,4 +1,4 @@
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import { canUseLiveData } from "@/server/services/fallback";
 
 export type Subscriber = {
@@ -16,7 +16,7 @@ export async function getSubscribers(): Promise<{
 }> {
   if (!canUseLiveData()) return { items: [], unavailable: true };
   try {
-    const supabase = createAdminClient();
+    const supabase = createBackendClient();
     const { data, error } = await supabase
       .from("subscribers")
       .select("id, email, locale, source, is_active, created_at")

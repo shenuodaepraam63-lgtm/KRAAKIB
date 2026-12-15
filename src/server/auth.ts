@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/server/integrations/supabase/server";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import { getFallbackSession } from "@/server/auth/password-fallback";
 
 export interface AdminSession {
@@ -34,7 +34,8 @@ export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
     const user = userData.user;
     if (!user) return null;
 
-    const { data: profile } = await supabase
+    const profileDb = createBackendClient();
+    const { data: profile } = await profileDb
       .from("admin_profiles")
       .select("id, email, role")
       .eq("id", user.id)
@@ -61,7 +62,7 @@ export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
 
 async function resolveRole(userId: string): Promise<"admin" | "owner"> {
   try {
-    const supabase = createAdminClient();
+    const supabase = createBackendClient();
     const { data } = await supabase
       .from("admin_profiles")
       .select("role")

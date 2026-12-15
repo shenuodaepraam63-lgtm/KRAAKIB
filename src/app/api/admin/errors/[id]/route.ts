@@ -6,7 +6,7 @@ import {
   parseBody,
   requireAdminApi,
 } from "@/server/api-helpers";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 
 const patchSchema = z.object({ resolved: z.boolean() });
 
@@ -22,7 +22,7 @@ export async function PATCH(
         throw new ApiError("INVALID_INPUT", 400);
       const input = await parseBody(request, patchSchema);
 
-      const supabase = createAdminClient();
+      const supabase = createBackendClient();
       const { error } = await supabase
         .from("error_reports")
         .update({ resolved: input.resolved })

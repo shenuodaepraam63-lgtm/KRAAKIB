@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/server/integrations/supabase/server";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   clearFallbackSession,
@@ -33,7 +33,7 @@ function tooManyAttempts(email: string, ip: string) {
 
 async function auditBypassLogin(userId: string, email: string, reason: string) {
   try {
-    const supabase = createAdminClient();
+    const supabase = createBackendClient();
     await supabase.from("auth_fallback_log").insert({
       user_id: userId,
       username: email,
