@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useUiCopy } from "@/components/storefront/ui-copy-provider";
 import Image from "next/image";
 import { X, ArrowRight, MessageCircle, Check } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { formatPrice, cn } from "@/lib/utils";
 import { availabilityOf } from "@/lib/constants";
 import { useCartStore } from "@/stores/cart";
@@ -27,6 +27,7 @@ export function QuickView({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [added, setAdded] = useState(false);
+  const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
 
   const isAr = locale === "ar";
@@ -69,6 +70,14 @@ export function QuickView({
     addItem(toCartItem(product, { quantity: 1 }));
     setAdded(true);
     setTimeout(() => setAdded(false), 2200);
+  }
+
+  /** Buy now: drop the piece in the bag and head straight to the cart. */
+  function handleBuyNow() {
+    if (soldOut) return;
+    addItem(toCartItem(product, { quantity: 1 }));
+    onClose();
+    router.push("/cart");
   }
 
   return (
@@ -166,7 +175,7 @@ export function QuickView({
               type="button"
               onClick={handleAdd}
               disabled={soldOut}
-              className="bg-ink text-paper inline-flex h-12 items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase transition hover:bg-teal-800 hover:text-cream disabled:cursor-not-allowed disabled:opacity-40"
+              className="bg-ink text-paper hover:text-cream inline-flex h-12 items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {soldOut ? (
                 isAr ? (
@@ -184,6 +193,15 @@ export function QuickView({
               ) : (
                 "Add to cart"
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              disabled={soldOut}
+              className="text-cream inline-flex h-12 items-center justify-center gap-2 bg-teal-900 text-[11px] font-semibold tracking-[0.2em] uppercase transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {isAr ? "اشتري الآن" : "Buy now"}
             </button>
 
             <Link

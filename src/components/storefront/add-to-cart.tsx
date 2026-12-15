@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useCartStore } from "@/stores/cart";
 import { toCartItem } from "@/lib/cart-item";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/db";
 import { useUiCopy } from "@/components/storefront/ui-copy-provider";
@@ -14,6 +15,7 @@ import { useUiCopy } from "@/components/storefront/ui-copy-provider";
 export function AddToCartForm({ product, locale }: { product: Product; locale: string }) {
   const t = useTranslations("product");
   const ui = useUiCopy;
+  const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
   const [quantity, setQuantity] = useState(1);
   const [color, setColor] = useState<string | null>(product.colors?.[0] ?? null);
@@ -37,6 +39,13 @@ export function AddToCartForm({ product, locale }: { product: Product; locale: s
     });
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1800);
+  }
+
+  /** Buy now: the configured piece goes in the bag and the bag is the next
+   * stop — delivery details and the order are one short form away. */
+  function handleBuyNow() {
+    addItem(toCartItem(product, { color, size, quantity }));
+    router.push("/cart");
   }
 
   return (
@@ -117,10 +126,21 @@ export function AddToCartForm({ product, locale }: { product: Product; locale: s
           </button>
         </div>
 
-        <Button size="lg" onClick={handleAdd} disabled={unavailable} className="flex-1">
-          {justAdded && <Check className="size-4" />}
-          {unavailable ? t("outOfStock") : justAdded ? t("added") : t("addToCart")}
-        </Button>
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row">
+          <Button size="lg" onClick={handleAdd} disabled={unavailable} className="flex-1">
+            {justAdded && <Check className="size-4" />}
+            {unavailable ? t("outOfStock") : justAdded ? t("added") : t("addToCart")}
+          </Button>
+          <Button
+            size="lg"
+            variant="solid"
+            onClick={handleBuyNow}
+            disabled={unavailable}
+            className="flex-1"
+          >
+            {t("buyNow")}
+          </Button>
+        </div>
       </div>
 
       {!unavailable && stockLeft !== null && stockLeft <= 5 && (
