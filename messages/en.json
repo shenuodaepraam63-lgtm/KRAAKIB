@@ -162,7 +162,8 @@
     "sku": "Product ID",
     "share": "Share",
     "favorite": "Add to favorites",
-    "unfavorite": "Remove from favorites"
+    "unfavorite": "Remove from favorites",
+    "buyNow": "Buy now"
   },
   "cart": {
     "title": "Shopping cart",
