@@ -50,3 +50,30 @@ export function bannerButton(banner: Banner | undefined, locale: string): string
   if (!banner) return "";
   return (locale === "ar" ? banner.button_label_ar : banner.button_label_en) ?? "";
 }
+
+/**
+ * Does `heading` already contain the `accent` phrase? The hero appends the
+ * accent line under the heading unless the heading says the same words, so a
+ * banner title written "it's the details" must still match an accent written
+ * "it is the details" — compared after punctuation stripping and contraction
+ * expansion ("it's" → "it is", "don't" → "do not", …).
+ */
+export function phraseIncluded(heading: string, accent: string): boolean {
+  const normalize = (value: string) =>
+    value
+      .normalize("NFKC")
+      .replace(/[.…,:;!?؟،؛]/g, "")
+      .replace(/(\w+)['’]s\b/gi, "$1 is")
+      .replace(/(\w+)['’]re\b/gi, "$1 are")
+      .replace(/(\w+)['’]ll\b/gi, "$1 will")
+      .replace(/(\w+)['’]ve\b/gi, "$1 have")
+      .replace(/\b(\w+)n['’]t\b/gi, "$1 not")
+      .replace(/\bcan['’]t\b/gi, "can not")
+      .replace(/\bwon['’]t\b/gi, "will not")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLocaleLowerCase();
+  const headingText = normalize(heading);
+  const accentText = normalize(accent);
+  return accentText.length > 0 && headingText.includes(accentText);
+}
