@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/server/integrations/supabase/env";
 import { sessionSecretFingerprint } from "@/server/auth/password-fallback";
-import { createClient } from "@supabase/supabase-js";
+import { callPublicBackend } from "@/server/integrations/backend";
 
 export const dynamic = "force-dynamic";
 
@@ -16,16 +16,8 @@ export async function GET() {
   let reachable = false;
   try {
     if (isSupabaseConfigured()) {
-      const supabase = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-        { auth: { persistSession: false } }
-      );
-      const { error } = await supabase
-        .from("site_settings")
-        .select("key", { head: true, count: "exact" })
-        .limit(1);
-      reachable = !error;
+      const response = await callPublicBackend("health");
+      reachable = response.ok;
     }
   } catch {
     reachable = false;

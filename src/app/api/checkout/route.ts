@@ -28,6 +28,19 @@ export async function POST(request: Request) {
       const result = await prepareCheckout(payload, request);
 
       if (!result.ok) {
+        if (result.code === "RATE_LIMITED") {
+          return NextResponse.json(
+            {
+              error: "RATE_LIMITED",
+              message: MESSAGES.RATE_LIMITED.ar,
+              retryAfterSeconds: 600,
+            },
+            {
+              status: 429,
+              headers: { "Retry-After": "600", "Cache-Control": "no-store" },
+            }
+          );
+        }
         // Nothing was created and nothing opened: the customer must see the
         // new price (or the stock limit) and confirm before we continue.
         if (result.code === "PRICE_CHANGED" || result.code === "STOCK") {

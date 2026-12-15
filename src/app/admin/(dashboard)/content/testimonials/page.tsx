@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/admin/page-header";
 import { DataWarning } from "@/components/admin/data-warning";
 import { TestimonialsManager } from "@/components/admin/testimonials-manager";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import type { Testimonial } from "@/types/db";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ export default async function AdminTestimonialsPage() {
   let testimonials: Testimonial[] = [];
   let error: string | null = null;
   try {
-    const supabase = createAdminClient();
+    const supabase = createBackendClient();
     const res = await supabase.from("testimonials").select("*").order("sort_order");
     testimonials = (res.data ?? []) as Testimonial[];
     error = res.error?.message ?? null;

@@ -1,5 +1,5 @@
 import { ApiError, handleRoute, jsonOk, requireAdminApi } from "@/server/api-helpers";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { callStorageBackend } from "@/server/integrations/backend";
 import { ALLOWED_IMAGE_TYPES, IMAGE_BUCKET, MAX_UPLOAD_BYTES } from "@/lib/constants";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
@@ -75,16 +75,18 @@ export async function POST(request: Request) {
         : "misc";
       const path = `${safeFolder}/${session.userId.slice(0, 8)}-${Date.now()}.${ext}`;
 
-      const supabase = createAdminClient();
-      const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, bytes, {
-        contentType: file.type,
-        upsert: false,
-        cacheControl: "31536000",
+      const response = await callStorageBackend("upload", {
+        method: "POST",
+        body: JSON.stringify({
+          bucket: IMAGE_BUCKET,
+          path,
+          contentType: file.type,
+          base64: Buffer.from(bytes).toString("base64"),
+        }),
       });
-      if (error) throw new ApiError("UPLOAD_FAILED", 502, error.message);
-
-      const { data } = supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path);
-      return jsonOk({ url: data.publicUrl, path }, { status: 201 });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new ApiError("UPLOAD_FAILED", 502, payload?.error);
+      return jsonOk({ url: payload.url, path }, { status: 201 });
     },
     { route: "/api/admin/upload", request }
   );

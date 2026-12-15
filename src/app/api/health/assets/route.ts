@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireDiagnostics } from "@/server/diagnostics";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 
   const paths = new Set<string>();
   try {
-    const supabase = createAdminClient();
+    const supabase = createBackendClient();
 
     const [{ data: productImages }, { data: categories }, { data: banners }] =
       await Promise.all([

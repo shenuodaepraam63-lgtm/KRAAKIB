@@ -1,12 +1,12 @@
 import { handleRoute, jsonOk, parseBody, requireAdminApi } from "@/server/api-helpers";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import { testimonialSchema } from "@/server/validators/admin";
 
 export async function GET() {
   return handleRoute(
     async () => {
       await requireAdminApi();
-      const supabase = createAdminClient();
+      const supabase = createBackendClient();
       const { data, error } = await supabase
         .from("testimonials")
         .select("*")
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     async () => {
       await requireAdminApi();
       const input = await parseBody(request, testimonialSchema);
-      const supabase = createAdminClient();
+      const supabase = createBackendClient();
       const { data, error } = await supabase
         .from("testimonials")
         .insert(input)

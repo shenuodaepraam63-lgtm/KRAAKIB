@@ -1,5 +1,5 @@
 import "server-only";
-import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { createBackendClient } from "@/server/integrations/backend-client";
 import { canUseLiveData, withTimeout } from "@/server/services/fallback";
 import { looksLikeBot } from "@/lib/bot-detect";
 import {
@@ -50,7 +50,7 @@ export async function recordVisit(input: SessionInput, userAgent: string | null)
 
   const day = cairoDay();
   const increment = input.pageview === false ? 0 : 1;
-  const supabase = createAdminClient();
+  const supabase = createBackendClient();
 
   try {
     // One atomic statement, so two tabs opening at once cannot create two rows
@@ -89,7 +89,7 @@ export async function getAnalytics(): Promise<{
 }> {
   if (!canUseLiveData()) return { aggregate: EMPTY_AGGREGATE, unavailable: true };
 
-  const supabase = createAdminClient();
+  const supabase = createBackendClient();
   const since = cairoDay(-59);
 
   try {
