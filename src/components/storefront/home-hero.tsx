@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Banner } from "@/types/db";
-import { bannerButton, bannerSubtitle, bannerTitle } from "@/lib/content";
+import { bannerButton, bannerSubtitle, bannerTitle, phraseIncluded } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 
 interface HomeHeroProps {
@@ -59,19 +59,8 @@ export function HomeHero({
   }, [paused, slides.length]);
 
   const heading = (slide && bannerTitle(slide, locale)) || title;
-  const normalizePhrase = (value: string) =>
-    value
-      .normalize("NFKC")
-      .replace(/[.…,:;!?؟،؛]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLocaleLowerCase();
   const subheading =
-    !isCampaign &&
-    accent.trim() &&
-    !normalizePhrase(heading).includes(normalizePhrase(accent))
-      ? accent
-      : "";
+    !isCampaign && accent.trim() && !phraseIncluded(heading, accent) ? accent : "";
   const body = (slide && bannerSubtitle(slide, locale)) || description;
   const action = (slide && bannerButton(slide, locale)) || cta;
   const href = slide?.link_url || ctaLink;
@@ -117,7 +106,9 @@ export function HomeHero({
           <h1 className="display-xl text-ink">
             {heading}
             {subheading && (
-              <span className="hero-subheading block text-teal-800 italic">{subheading}</span>
+              <span className="hero-subheading block text-teal-800 italic">
+                {subheading}
+              </span>
             )}
           </h1>
           <p className="text-ink-soft mt-5 max-w-md text-[13.5px] leading-relaxed md:mt-6 md:text-[14px]">
@@ -154,7 +145,7 @@ export function HomeHero({
                   isAr ? `انتقل إلى العرض ${index + 1}` : `Go to slide ${index + 1}`
                 }
                 aria-current={active === index}
-                className={`h-1 rounded-full transition-all ${active === index ? "w-9 bg-ink" : "bg-ink/30 hover:bg-ink/60 w-4"}`}
+                className={`h-1 rounded-full transition-all ${active === index ? "bg-ink w-9" : "bg-ink/30 hover:bg-ink/60 w-4"}`}
               />
             ))}
           </div>
