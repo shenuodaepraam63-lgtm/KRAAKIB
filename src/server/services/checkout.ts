@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { canUseLiveData, withTimeout } from "@/server/services/fallback";
 import { getSettings, settingNumber, settingValue } from "@/server/services/settings";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { governorateByCode, normalizeEgyptianMobile } from "@/lib/egypt-regions";
+import { getGovernorateShipping } from "@/server/services/governorates";
 import type { CheckoutInput } from "@/server/validators/checkout";
 import type { CartItem } from "@/lib/cart-item";
 import { isFixable } from "@/lib/messages";
@@ -36,7 +38,15 @@ export type CheckoutResult =
     }
   | {
       ok: false;
-      code: "EMPTY" | "UNAVAILABLE" | "NOT_FOUND" | "PRICE_CHANGED" | "STOCK";
+      code:
+        | "EMPTY"
+        | "UNAVAILABLE"
+        | "NOT_FOUND"
+        | "PRICE_CHANGED"
+        | "STOCK"
+        | "INVALID_PHONE"
+        | "INVALID_GOVERNORATE"
+        | "INVALID_DELIVERY";
       changed: ChangedLine[];
       /** Bumped so a corrected retry is not served from the client cache. */
       recomputed?: boolean;
@@ -227,9 +237,32 @@ export async function prepareCheckout(
   const locale = input.locale;
   const whatsapp = settingValue(settings, "whatsapp_number", locale) || "";
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+  // Delivery data: phones must be real Egyptian mobiles, the address must
+  // say something, and the governorate must exist so the shipping fee is the
+  // owner's rate — never a guess.
+  const phone = normalizeEgyptianMobile(input.phone);
+  if (!phone) return { ok: false, code: "INVALID_PHONE", changed: [] };
+  const phone2Raw = (input.phone2 ?? "").trim();
+  const phone2 = phone2Raw ? normalizeEgyptianMobile(phone2Raw) : "";
+  if (phone2Raw && !phone2) return { ok: false, code: "INVALID_PHONE", changed: [] };
+  const addressDetails = input.addressDetails.trim();
+  if (addressDetails.length < 8)
+    return { ok: false, code: "INVALID_DELIVERY", changed: [] };
+
   const shippingFee = settingNumber(settings, "shipping_fee");
   const freeThreshold = settingNumber(settings, "free_shipping_threshold");
-  const finalShipping = freeThreshold > 0 && subtotal >= freeThreshold ? 0 : shippingFee;
+  const governorate = await getGovernorateShipping(input.governorate, shippingFee);
+  if (!governorate) return { ok: false, code: "INVALID_GOVERNORATE", changed: [] };
+  const finalShipping =
+    freeThreshold > 0 && subtotal >= freeThreshold ? 0 : governorate.fee;
+
+  // Persist the Arabic names the admin reads, whichever language the
+  // customer shopped in.
+  const staticGov = governorateByCode(input.governorate);
+  const center =
+    staticGov?.centers.find((c) => c.nameAr === input.center || c.nameEn === input.center)
+      ?.nameAr ?? input.center.trim();
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const reference = newReference();
@@ -242,6 +275,13 @@ export async function prepareCheckout(
     siteUrl,
     note: input.note,
     reference,
+    delivery: {
+      governorate: governorate.nameAr,
+      center,
+      address: addressDetails,
+      phone,
+      phone2: phone2 || undefined,
+    },
   });
   const url = buildWhatsAppUrl(whatsapp, message);
 
@@ -264,6 +304,11 @@ export async function prepareCheckout(
           p_whatsapp_url: url.slice(0, 2000),
           p_ip_hash: hashIp(request),
           p_user_agent: request?.headers.get("user-agent") ?? null,
+          p_phone: phone,
+          p_phone2: phone2 || null,
+          p_governorate: governorate.nameAr,
+          p_center: center,
+          p_address_details: addressDetails,
           p_items: items.map((i) => ({
             product_id: i.productId,
             slug: i.slug,

@@ -1,6 +1,15 @@
 import type { CartItem } from "@/lib/cart-item";
 import type { Locale } from "@/types/db";
 
+export interface DeliveryInfo {
+  /** Arabic display name — the admin reads the record in Arabic. */
+  governorate: string;
+  center: string;
+  address: string;
+  phone: string;
+  phone2?: string;
+}
+
 export interface OrderMessageInput {
   items: CartItem[];
   subtotal: number;
@@ -10,6 +19,7 @@ export interface OrderMessageInput {
   note?: string;
   /** Short order reference, so the conversation can be matched to the record. */
   reference?: string;
+  delivery: DeliveryInfo;
 }
 
 export function buildOrderMessage({
@@ -19,6 +29,7 @@ export function buildOrderMessage({
   locale,
   note,
   reference,
+  delivery,
 }: OrderMessageInput): string {
   const isAr = locale === "ar";
   const total = subtotal + shippingFee;
@@ -58,15 +69,22 @@ export function buildOrderMessage({
     `${isAr ? "المجموع الفرعي" : "Subtotal"}: ${subtotal} ${isAr ? "ج.م" : "EGP"}`
   );
   lines.push(
-    `${isAr ? "الشحن (تقديري)" : "Shipping (estimated)"}: ${shippingFee} ${
+    `${isAr ? "الشحن (حسب المحافظة)" : "Shipping (by governorate)"}: ${shippingFee} ${
       isAr ? "ج.م" : "EGP"
     }`
   );
-  lines.push(
-    `*${isAr ? "الإجمالي التقديري" : "Estimated total"}: ${total} ${isAr ? "ج.م" : "EGP"}*`
-  );
+  lines.push(`*${isAr ? "الإجمالي" : "Total"}: ${total} ${isAr ? "ج.م" : "EGP"}*`);
   lines.push("");
   lines.push(isAr ? "الدفع: عند الاستلام 💵" : "Payment: Cash on delivery 💵");
+  lines.push("");
+  lines.push(isAr ? "*بيانات التوصيل*" : "*Delivery details*");
+  lines.push(`${isAr ? "المحافظة" : "Governorate"}: ${delivery.governorate}`);
+  lines.push(`${isAr ? "المركز / الحي" : "Area"}: ${delivery.center}`);
+  lines.push(`${isAr ? "العنوان" : "Address"}: ${delivery.address}`);
+  lines.push(`${isAr ? "موبايل" : "Mobile"}: ${delivery.phone}`);
+  if (delivery.phone2) {
+    lines.push(`${isAr ? "موبايل تاني" : "Second mobile"}: ${delivery.phone2}`);
+  }
   if (note?.trim()) {
     lines.push("");
     lines.push(`${isAr ? "ملاحظات" : "Notes"}: ${note.trim()}`);
@@ -75,8 +93,8 @@ export function buildOrderMessage({
   lines.push(isAr ? "اللغة المختارة: العربية" : "Selected language: English");
   lines.push(
     isAr
-      ? "من فضلك أرسلي العنوان بالتفصيل وأكدّي التوفّر والسعر النهائي للشحن 🙏"
-      : "Please share the full address and confirm availability plus final shipping fees 🙏"
+      ? "أكدي الطلب والعنوان، ولو في أي تفصيلة ناقصة في العنوان قوليها 🙏"
+      : "Please confirm the order and address — and flag anything missing 🙏"
   );
 
   return lines.join("\n");

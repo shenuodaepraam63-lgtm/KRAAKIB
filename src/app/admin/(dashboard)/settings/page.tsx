@@ -1,7 +1,9 @@
 import { PageHeader } from "@/components/admin/page-header";
 import { DataWarning } from "@/components/admin/data-warning";
 import { SettingsManager } from "@/components/admin/settings-manager";
+import { GovernorateShipping } from "@/components/admin/governorate-shipping";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
+import { getGovernoratesForAdmin } from "@/server/services/governorates";
 import type { SiteSetting } from "@/types/db";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +20,8 @@ export default async function AdminSettingsPage() {
     error = (e as Error).message;
   }
 
+  const governorates = await getGovernoratesForAdmin();
+
   return (
     <div>
       <PageHeader
@@ -26,6 +30,14 @@ export default async function AdminSettingsPage() {
       />
       {error && <DataWarning what="الإعدادات" detail={error} />}
       <SettingsManager settings={settings} />
+      {governorates.unavailable ? (
+        <DataWarning
+          what="تسعير الشحن للمحافظات"
+          detail="الجداول مش متاحة — جرّبي تحديث الصفحة."
+        />
+      ) : (
+        <GovernorateShipping items={governorates.items} />
+      )}
     </div>
   );
 }
