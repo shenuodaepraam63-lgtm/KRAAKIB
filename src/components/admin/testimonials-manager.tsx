@@ -2,16 +2,36 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Save, Trash2, Pencil, Plus, Eye, EyeOff } from "lucide-react";
+import {
+  Loader2,
+  Save,
+  Trash2,
+  Pencil,
+  Plus,
+  Eye,
+  EyeOff,
+  Check,
+  X,
+  Phone,
+} from "lucide-react";
 import { toast } from "sonner";
 import { readApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import type { Testimonial } from "@/types/db";
+import { cn } from "@/lib/utils";
+import type { AdminTestimonial } from "@/types/db";
 
-type Form = Omit<Testimonial, "id"> & { id?: string };
+type Form = Omit<AdminTestimonial, "id" | "phone" | "status"> & { id?: string };
+
+type Status = AdminTestimonial["status"];
+
+const STATUS_META: Record<Status, { label: string; className: string }> = {
+  pending: { label: "قيد المراجعة", className: "bg-amber-100 text-amber-700" },
+  published: { label: "منشور", className: "bg-emerald-100 text-emerald-700" },
+  rejected: { label: "مرفوض", className: "bg-red-100 text-red-600" },
+};
 
 const EMPTY: Form = {
   name_ar: "",
@@ -28,10 +48,30 @@ async function failMessage(res: Response, fallback = "فشل الحفظ") {
   return message || fallback;
 }
 
-export function TestimonialsManager({ testimonials }: { testimonials: Testimonial[] }) {
+export function TestimonialsManager({
+  testimonials,
+}: {
+  testimonials: AdminTestimonial[];
+}) {
   const router = useRouter();
   const [form, setForm] = useState<Form | null>(null);
   const [saving, setSaving] = useState(false);
+
+  async function moderate(id: string, status: Status) {
+    try {
+      const res = await fetch(`/api/admin/testimonials/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!res.ok) throw new Error(await failMessage(res));
+      await fetch("/api/admin/settings/revalidate", { method: "POST" }).catch(() => null);
+      toast.success(status === "published" ? "تم نشر الرأي" : "تم رفض الرأي");
+      router.refresh();
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  }
 
   function set<K extends keyof Form>(key: K, value: Form[K]) {
     setForm((f) => (f ? { ...f, [key]: value } : f));
@@ -62,7 +102,7 @@ export function TestimonialsManager({ testimonials }: { testimonials: Testimonia
     }
   }
 
-  async function toggle(t: Testimonial) {
+  async function toggle(t: AdminTestimonial) {
     try {
       const res = await fetch(`/api/admin/testimonials/${t.id}`, {
         method: "PATCH",
@@ -102,10 +142,28 @@ export function TestimonialsManager({ testimonials }: { testimonials: Testimonia
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {testimonials.map((t) => (
-          <div key={t.id} className="border-line rounded-xl border bg-white p-4">
+          <div
+            key={t.id}
+            className={cn(
+              "border-line rounded-xl border bg-white p-4",
+              t.status === "pending" && "border-amber-300 bg-amber-50/40"
+            )}
+          >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-ink truncate text-[13px] font-semibold">{t.name_ar}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-ink truncate text-[13px] font-semibold">
+                    {t.name_ar}
+                  </p>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[9.5px] font-semibold",
+                      STATUS_META[t.status].className
+                    )}
+                  >
+                    {STATUS_META[t.status].label}
+                  </span>
+                </div>
                 <p className="text-teddy text-[10px]">{"★".repeat(t.rating)}</p>
               </div>
               <div className="flex shrink-0 gap-1">
@@ -132,6 +190,49 @@ export function TestimonialsManager({ testimonials }: { testimonials: Testimonia
             <p className="text-muted mt-2 line-clamp-3 text-[12px] leading-relaxed">
               {t.message_ar}
             </p>
+            {t.phone && (
+              <a
+                href={`tel:${t.phone}`}
+                dir="ltr"
+                className="text-muted hover:text-ink mt-2 flex items-center gap-1.5 text-[11.5px] transition"
+              >
+                <Phone className="size-3" />
+                {t.phone}
+              </a>
+            )}
+            {(t.status === "pending" || t.status === "rejected") && (
+              <div className="mt-3 flex gap-2">
+                <Button
+                  size="sm"
+                  className="h-8 flex-1"
+                  onClick={() => moderate(t.id, "published")}
+                >
+                  <Check className="size-3.5" /> نشر
+                </Button>
+                {t.status === "pending" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 flex-1 text-red-600"
+                    onClick={() => moderate(t.id, "rejected")}
+                  >
+                    <X className="size-3.5" /> رفض
+                  </Button>
+                )}
+              </div>
+            )}
+            {t.status === "published" && (
+              <div className="mt-3">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 text-red-600"
+                  onClick={() => moderate(t.id, "rejected")}
+                >
+                  <X className="size-3.5" /> إزالة من النشر
+                </Button>
+              </div>
+            )}
           </div>
         ))}
         {testimonials.length === 0 && (

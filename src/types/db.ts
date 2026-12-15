@@ -89,6 +89,13 @@ export interface Testimonial {
   rating: number;
   is_active: boolean;
   sort_order: number;
+  /** pending → published only after admin moderation. */
+  status: "pending" | "published" | "rejected";
+}
+
+/** Admin-only view: carries the customer's phone, which the public never sees. */
+export interface AdminTestimonial extends Testimonial {
+  phone: string | null;
 }
 
 export type SettingsMap = Record<string, { ar: string; en: string }>;
