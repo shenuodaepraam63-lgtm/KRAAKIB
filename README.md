@@ -123,9 +123,9 @@ npm run start   # serve production build
 
 ## Notes
 
-When Supabase is unreachable (e.g. offline sandbox preview), the storefront
-falls back to a local mirror of the seeded catalog (`src/lib/fallback-data.ts`)
-so pages still render. Admin writes always require a live database.
+When Supabase is unreachable, the storefront shows its unavailable or empty
+state instead of substituting sample catalog content. Admin writes always
+require a live database.
 
 ## تشخيص مشاكل الدخول للوحة الإدارة
 

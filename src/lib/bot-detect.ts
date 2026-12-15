@@ -1,7 +1,7 @@
 /**
  * Recognises crawlers, preview fetchers and scripted clients.
  *
- * Kept free of `server-only` so it can be unit-tested in isolation.
+ * Kept independent of server-only modules for reuse across server code.
  * The pattern is deliberately broad on purpose: counting a bot as a person is
  * worse than missing an exotic client.
  */
