@@ -60,6 +60,9 @@ export default async function HomePage({
   const instagram = T("instagram_url");
   const lookPieces = featured.items.slice(0, 4);
   const gridItems = featured.items.slice(0, 7);
+  const dealItems = featured.items
+    .filter((product) => (product.compare_at_price ?? 0) > product.price)
+    .slice(0, 4);
   const showcaseCount = Math.max(3, Math.min(6, num(s, "instagram_count", 6)));
   // The feed strip is content, not code: the owner picks the photos in the
   // dashboard (banners → Instagram grid) and the count cap lives in settings.
@@ -74,9 +77,11 @@ export default async function HomePage({
     <>
       {/* ───────── HERO SLIDER (managed through active hero banners) ───────── */}
       <HomeHero
-        banners={heroBanners}
+        banners={[...heroBanners, ...collectionBanners]}
+        campaignStartIndex={heroBanners.length}
         locale={locale}
         kicker={T("hero_kicker")}
+        campaignKicker={isAr ? "اختاري مناسبتك" : "Shop the moment"}
         title={T("hero_title")}
         accent={T("hero_title_accent")}
         description={T("hero_desc")}
@@ -112,6 +117,147 @@ export default async function HomePage({
             ))}
           </div>
         </section>
+      )}
+
+      {/* ───────── MOMENT & OCCASION COLLECTIONS ───────── */}
+      {collectionBanners.length > 0 && (
+        <section className="shell py-12 md:py-16">
+          <Reveal>
+            <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+              <div>
+                <p className="eyebrow mb-2">{T("brand_name")}</p>
+                <h2 className="display-md text-ink">{tc("collections")}</h2>
+              </div>
+              <Link
+                href="/shop"
+                className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+              >
+                {T("products_cta")}
+              </Link>
+            </div>
+          </Reveal>
+          <div className="grid gap-4 md:grid-cols-2">
+            {collectionBanners.map((banner, i) => (
+              <Reveal key={banner.id} delay={i * 0.06}>
+                <Link
+                  href={banner.link_url || "/shop"}
+                  className="group relative block min-h-[300px] overflow-hidden bg-teal-950 md:min-h-[360px]"
+                >
+                  {banner.image_url && (
+                    <Image
+                      src={banner.image_url}
+                      alt={bannerTitle(banner, locale)}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition duration-700 group-hover:scale-[1.035]"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-teal-950/85 via-teal-950/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-7">
+                    <p className="mb-2 text-[10px] font-semibold tracking-[0.22em] text-white/75 uppercase">
+                      {String(i + 1).padStart(2, "0")} — {T("brand_name")}
+                    </p>
+                    <h3 className="display-md text-white">
+                      {bannerTitle(banner, locale)}
+                    </h3>
+                    {bannerSubtitle(banner, locale) && (
+                      <p className="mt-2 max-w-md text-[13px] leading-relaxed text-white/85">
+                        {bannerSubtitle(banner, locale)}
+                      </p>
+                    )}
+                    <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] uppercase">
+                      {bannerButton(banner, locale) || T("products_cta")}
+                      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ───────── NEW + BEST ───────── */}
+      {(newArrivals.items.length > 0 || bestSellers.items.length > 0) && (
+        <>
+          <section className="shell py-12 md:py-16">
+            <Reveal>
+              <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+                <div>
+                  <p className="eyebrow mb-2">✧</p>
+                  <h2 className="display-md text-ink uppercase">{T("new_title")}</h2>
+                  <p className="text-muted mt-1 text-[12.5px]">{T("new_subtitle")}</p>
+                </div>
+                <Link
+                  href="/shop?sort=newest"
+                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+                >
+                  {tc("viewAll")}
+                </Link>
+              </div>
+            </Reveal>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+              {newArrivals.items.map((product, i) => (
+                <Reveal key={product.id} delay={i * 0.05}>
+                  <ProductCard product={product} locale={locale} />
+                </Reveal>
+              ))}
+            </div>
+
+            {dealItems.length > 0 && (
+              <section className="mt-12" aria-labelledby="home-deals-title">
+                <Reveal>
+                  <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+                    <div>
+                      <p className="eyebrow mb-2">
+                        % — {isAr ? "لفترة محدودة" : "Limited offers"}
+                      </p>
+                      <h2 id="home-deals-title" className="display-md text-ink uppercase">
+                        {T("discounts_title", isAr ? "خصومات مختارة" : "Special offers")}
+                      </h2>
+                    </div>
+                    <Link
+                      href="/shop?sort=featured"
+                      className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+                    >
+                      {tc("viewAll")}
+                    </Link>
+                  </div>
+                </Reveal>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+                  {dealItems.map((product, i) => (
+                    <Reveal key={product.id} delay={i * 0.05}>
+                      <ProductCard product={product} locale={locale} />
+                    </Reveal>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <Reveal>
+              <div className="border-line mt-12 mb-8 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+                <div>
+                  <p className="eyebrow mb-2">★</p>
+                  <h2 className="display-md text-ink uppercase">{T("best_title")}</h2>
+                  <p className="text-muted mt-1 text-[12.5px]">{T("best_subtitle")}</p>
+                </div>
+                <Link
+                  href="/shop"
+                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+                >
+                  {tc("viewAll")}
+                </Link>
+              </div>
+            </Reveal>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+              {bestSellers.items.map((product, i) => (
+                <Reveal key={product.id} delay={i * 0.05}>
+                  <ProductCard product={product} locale={locale} />
+                </Reveal>
+              ))}
+            </div>
+          </section>
+        </>
       )}
 
       {/* ───────── PRODUCT GRID ───────── */}
@@ -312,117 +458,6 @@ export default async function HomePage({
             ))}
           </div>
         </section>
-      )}
-
-      {/* ───────── MOMENT & OCCASION COLLECTIONS ───────── */}
-      {collectionBanners.length > 0 && (
-        <section className="shell py-12 md:py-16">
-          <Reveal>
-            <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-              <div>
-                <p className="eyebrow mb-2">{T("brand_name")}</p>
-                <h2 className="display-md text-ink">{tc("collections")}</h2>
-              </div>
-              <Link
-                href="/shop"
-                className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-              >
-                {T("products_cta")}
-              </Link>
-            </div>
-          </Reveal>
-          <div className="grid gap-4 md:grid-cols-2">
-            {collectionBanners.map((banner, i) => (
-              <Reveal key={banner.id} delay={i * 0.06}>
-                <Link
-                  href={banner.link_url || "/shop"}
-                  className="group relative block min-h-[300px] overflow-hidden bg-teal-950 md:min-h-[360px]"
-                >
-                  {banner.image_url && (
-                    <Image
-                      src={banner.image_url}
-                      alt={bannerTitle(banner, locale)}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition duration-700 group-hover:scale-[1.035]"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-teal-950/85 via-teal-950/20 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-7">
-                    <p className="mb-2 text-[10px] font-semibold tracking-[0.22em] text-white/75 uppercase">
-                      {String(i + 1).padStart(2, "0")} — {T("brand_name")}
-                    </p>
-                    <h3 className="display-md text-white">
-                      {bannerTitle(banner, locale)}
-                    </h3>
-                    {bannerSubtitle(banner, locale) && (
-                      <p className="mt-2 max-w-md text-[13px] leading-relaxed text-white/85">
-                        {bannerSubtitle(banner, locale)}
-                      </p>
-                    )}
-                    <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] uppercase">
-                      {bannerButton(banner, locale) || T("products_cta")}
-                      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ───────── NEW + BEST ───────── */}
-      {(newArrivals.items.length > 0 || bestSellers.items.length > 0) && (
-        <>
-          <section className="shell py-12 md:py-16">
-            <Reveal>
-              <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-                <div>
-                  <p className="eyebrow mb-2">✧</p>
-                  <h2 className="display-md text-ink uppercase">{T("new_title")}</h2>
-                  <p className="text-muted mt-1 text-[12.5px]">{T("new_subtitle")}</p>
-                </div>
-                <Link
-                  href="/shop?sort=newest"
-                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-                >
-                  {tc("viewAll")}
-                </Link>
-              </div>
-            </Reveal>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
-              {newArrivals.items.map((product, i) => (
-                <Reveal key={product.id} delay={i * 0.05}>
-                  <ProductCard product={product} locale={locale} />
-                </Reveal>
-              ))}
-            </div>
-
-            <Reveal>
-              <div className="border-line mt-12 mb-8 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
-                <div>
-                  <p className="eyebrow mb-2">★</p>
-                  <h2 className="display-md text-ink uppercase">{T("best_title")}</h2>
-                  <p className="text-muted mt-1 text-[12.5px]">{T("best_subtitle")}</p>
-                </div>
-                <Link
-                  href="/shop"
-                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-                >
-                  {tc("viewAll")}
-                </Link>
-              </div>
-            </Reveal>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
-              {bestSellers.items.map((product, i) => (
-                <Reveal key={product.id} delay={i * 0.05}>
-                  <ProductCard product={product} locale={locale} />
-                </Reveal>
-              ))}
-            </div>
-          </section>
-        </>
       )}
 
       {/* ───────── BRAND STORY ───────── */}
