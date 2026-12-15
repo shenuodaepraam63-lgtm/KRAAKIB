@@ -468,9 +468,9 @@ body.winter-theme {
   --color-paper: #071e2b;
   --color-ink: #fff1cf;
   --color-ink-soft: #c8dadd;
-  --color-muted: #a8bec3;
-  --color-line: #285363;
-  --color-line-strong: #5bbfc3;
+  --color-muted: #bfd0d4;
+  --color-line: #347384;
+  --color-line-strong: #60c6c9;
   --color-page: #071e2b;
 }
 
@@ -486,6 +486,10 @@ body.winter-theme {
     auto,
     180px 160px,
     240px 210px;
+}
+
+.winter-theme main .bg-white {
+  background-color: #fff8e8;
 }
 
 .winter-theme .product-card {
@@ -563,27 +567,31 @@ body.winter-theme {
   opacity: 0.24;
 }
 
-.greeting-mascot {
-  transform-origin: 63% 70%;
-  animation: mascot-say-hi 2.4s ease-in-out both;
+.mascot-wave-frame {
+  opacity: 0;
+  animation: mascot-hand-wave 2.8s steps(1, end) both;
 }
 
-@keyframes mascot-say-hi {
+@keyframes mascot-hand-wave {
   0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  12%,
-  32%,
+  13%,
+  26%,
+  39%,
   52%,
-  72% {
-    transform: rotate(4deg);
+  65%,
+  78%,
+  91%,
+  100% {
+    opacity: 0;
   }
-  22%,
-  42%,
-  62%,
-  82% {
-    transform: rotate(-3deg);
+  13.1%,
+  26.1%,
+  39.1%,
+  52.1%,
+  65.1%,
+  78.1%,
+  91.1% {
+    opacity: 1;
   }
 }
 
@@ -623,8 +631,9 @@ body.winter-theme {
     display: none;
   }
 
-  .greeting-mascot {
+  .mascot-wave-frame {
     animation: none;
+    opacity: 0;
   }
 }
 

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-const flakes = Array.from({ length: 28 }, (_, index) => ({
+const flakes = Array.from({ length: 42 }, (_, index) => ({
   id: index,
   left: `${(index * 37 + 9) % 100}%`,
   duration: `${12 + ((index * 7) % 15)}s`,
