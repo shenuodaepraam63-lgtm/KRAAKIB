@@ -115,8 +115,8 @@ export function HomeHero({
               ? campaignKicker
               : winterTheme
                 ? isAr
-                  ? "Winter Collection — كولكشن الشتاء"
-                  : "Winter Collection"
+                  ? "كريسماس كراكيب — أجواء الموسم"
+                  : "Christmas Karakeeb — the winter mood"
                 : kicker}
           </p>
           <h1 className="display-xl text-ink">

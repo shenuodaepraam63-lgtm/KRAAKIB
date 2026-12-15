@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealMedia } from "@/components/storefront/reveal";
 import { HomeHero } from "@/components/storefront/home-hero";
-import { WinterCollectionBanner } from "@/components/storefront/winter-collection-banner";
+import { ChristmasScene } from "@/components/storefront/christmas-scene";
 import { AutoCarousel } from "@/components/storefront/auto-carousel";
 import { ProductCard, AllProductsCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
@@ -94,7 +94,7 @@ export default async function HomePage({
         secondaryLink={T("hero_secondary_link", "/about")}
         winterTheme={winterTheme}
       />
-      {winterTheme && <WinterCollectionBanner locale={locale} />}
+      {winterTheme && <ChristmasScene locale={locale} />}
 
       {/* ───────── CATEGORIES ───────── */}
       {categories.length > 0 && (
