@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 
 /**
  * A winter snowfall that is driven by requestAnimationFrame, not by a CSS
- * keyframe: every flake is a small spring-mounted particle that drifts down
- * with a sideways sway. This guarantees the snow falls on every browser,
+ * keyframe: every flake is a small particle that drifts down with a
+ * sideways sway. This guarantees the snow falls on every browser,
  * independent of animation quirks in the stylesheet.
  */
 export function WinterSnowfall() {
@@ -43,21 +43,23 @@ export function WinterSnowfall() {
       swaySpeed: number; // sway angular speed
       phase: number; // sway phase
       opacity: number;
-      blur: boolean; // smaller, softer far-field flake
+      near: boolean; // near-field flake: bigger, brighter, faster
     };
 
-    const flakes: Flake[] = Array.from({ length: 64 }, () => {
-      const r = 1.4 + Math.random() * 3.4;
+    const flakes: Flake[] = Array.from({ length: 96 }, () => {
+      // Roughly a third of the flakes are near-field: big, bright, fast.
+      const near = Math.random() < 0.35;
+      const r = near ? 3.2 + Math.random() * 3.6 : 1.4 + Math.random() * 2.2;
       return {
         x: Math.random(),
         y: Math.random() * 1.1 - 0.05,
         r,
-        speed: 28 + r * 16 + Math.random() * 45,
-        sway: 12 + Math.random() * 34,
-        swaySpeed: 0.35 + Math.random() * 0.8,
+        speed: near ? 65 + Math.random() * 95 : 34 + Math.random() * 60,
+        sway: 18 + Math.random() * 34,
+        swaySpeed: 0.4 + Math.random() * 0.9,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.45 + Math.random() * 0.5,
-        blur: r < 2.6,
+        opacity: near ? 0.75 + Math.random() * 0.25 : 0.5 + Math.random() * 0.35,
+        near,
       };
     });
 
@@ -83,21 +85,21 @@ export function WinterSnowfall() {
         const py = f.y * height * dpr;
         const radius = f.r * dpr;
 
-        ctx.beginPath();
-        ctx.arc(px, py, radius, 0, Math.PI * 2);
-        ctx.fillStyle = f.blur
-          ? `rgba(168, 226, 223, ${f.opacity * 0.7})`
-          : `rgba(255, 248, 232, ${f.opacity})`;
-        ctx.fill();
-
-        if (!f.blur) {
-          // A soft glow around the near-field flakes keeps them readable
-          // against the deep teal paper.
+        if (f.near) {
+          // Soft halo around near-field flakes keeps them readable against
+          // the deep teal paper.
           ctx.beginPath();
-          ctx.arc(px, py, radius * 1.9, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 241, 207, ${0.12 * f.opacity})`;
+          ctx.arc(px, py, radius * 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 241, 207, ${0.16 * f.opacity})`;
           ctx.fill();
         }
+
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fillStyle = f.near
+          ? `rgba(255, 248, 232, ${f.opacity})`
+          : `rgba(200, 230, 232, ${f.opacity})`;
+        ctx.fill();
       }
 
       raf = requestAnimationFrame(tick);
