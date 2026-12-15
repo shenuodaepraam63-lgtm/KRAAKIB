@@ -57,7 +57,17 @@ export function HomeHero({
   }, [paused, slides.length]);
 
   const heading = (slide && bannerTitle(slide, locale)) || title;
-  const subheading = accent;
+  const normalizePhrase = (value: string) =>
+    value
+      .normalize("NFKC")
+      .replace(/[.…,:;!?؟،؛]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLocaleLowerCase();
+  const subheading =
+    accent.trim() && !normalizePhrase(heading).includes(normalizePhrase(accent))
+      ? accent
+      : "";
   const body = (slide && bannerSubtitle(slide, locale)) || description;
   const action = (slide && bannerButton(slide, locale)) || cta;
   const href = slide?.link_url || ctaLink;
@@ -89,7 +99,9 @@ export function HomeHero({
           <p className="eyebrow mb-4 md:mb-5">{kicker}</p>
           <h1 className="display-xl text-ink">
             {heading}
-            <span className="block text-teal-800 italic">{subheading}</span>
+            {subheading && (
+              <span className="block text-teal-800 italic">{subheading}</span>
+            )}
           </h1>
           <p className="text-ink-soft mt-5 max-w-md text-[13.5px] leading-relaxed md:mt-6 md:text-[14px]">
             {body}
