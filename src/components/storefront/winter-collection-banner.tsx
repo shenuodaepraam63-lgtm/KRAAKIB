@@ -31,7 +31,7 @@ export function WinterCollectionBanner({ locale }: { locale: string }) {
         </div>
         <div className="pointer-events-none absolute end-2 bottom-0 z-10 size-32 md:end-10 md:size-44">
           <Image
-            src="/images/mascot-winter.png"
+            src="/images/mascot-christmas.png"
             alt=""
             fill
             sizes="(max-width: 768px) 128px, 176px"

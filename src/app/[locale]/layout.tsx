@@ -21,6 +21,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { getCategories } from "@/server/services/catalog";
 import { WhatsAppFab } from "@/components/storefront/whatsapp-fab";
+import { WinterSnowfall } from "@/components/storefront/winter-snowfall";
 import { VisitTracker } from "@/components/storefront/visit-tracker";
 import { ogImageFor } from "@/lib/seo";
 
@@ -131,6 +132,7 @@ export default async function LocaleLayout({
       >
         {/* Pure-CSS intro curtain: paints before hydration, lifts on first frame. */}
         <div className="intro-curtain" aria-hidden />
+        {winterTheme && <WinterSnowfall />}
         <NextIntlClientProvider>
           <UiCopyProvider value={uiCopy}>
             <a
