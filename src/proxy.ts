@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { getServiceRoleJwt } from "@/server/integrations/service-token";
+import { createClient } from "@supabase/supabase-js";
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
@@ -12,6 +12,18 @@ const intlMiddleware = createMiddleware(routing);
  * guards remain as a fast first layer for sensitive operations.
  */
 type LimitResult = { allowed: boolean; remaining: number; retry_after_seconds: number };
+let adminClient: ReturnType<typeof createClient> | undefined;
+
+function getLimiterClient() {
+  if (adminClient) return adminClient;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !secret) throw new Error("Rate-limit database is not configured");
+  adminClient = createClient(url, secret, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return adminClient;
+}
 
 function clientBucket(request: NextRequest) {
   const ip =
@@ -28,32 +40,18 @@ function clientBucket(request: NextRequest) {
 
 async function consumeLimit(request: NextRequest): Promise<LimitResult> {
   const bucket = clientBucket(request);
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
-  const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!base || !publishable) throw new Error("Rate-limit backend is not configured");
-  const serviceJwt = getServiceRoleJwt();
-  const response = await fetch(`${base}/functions/v1/kraakib-data/db`, {
-    method: "POST",
-    headers: {
-      apikey: publishable,
-      Authorization: `Bearer ${serviceJwt}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      operation: "rpc",
-      name: "consume_api_rate_limit",
-      args: {
-        p_bucket_key: bucket.key,
-        p_limit: bucket.limit,
-        p_window_seconds: bucket.seconds,
-      },
-    }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(3000),
+  const client = getLimiterClient() as unknown as {
+    rpc(
+      name: string,
+      args: Record<string, string | number>
+    ): Promise<{ data: unknown; error: { message: string } | null }>;
+  };
+  const { data, error } = await client.rpc("consume_api_rate_limit", {
+    p_bucket_key: bucket.key,
+    p_limit: bucket.limit,
+    p_window_seconds: bucket.seconds,
   });
-  if (!response.ok) throw new Error("Rate-limit backend unavailable");
-  const payload = await response.json();
-  const data = payload.data;
+  if (error) throw new Error("Rate-limit store unavailable");
   const result = Array.isArray(data) ? data[0] : data;
   if (!result || typeof result.allowed !== "boolean")
     throw new Error("Rate-limit response invalid");

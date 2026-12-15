@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/admin/page-header";
 import { ErrorsManager, type ErrorReport } from "@/components/admin/errors-manager";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { messageFor } from "@/lib/messages";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ export default async function AdminErrorsPage() {
   let loadError: string | null = null;
 
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
     const res = await supabase
       .from("error_reports")
       .select("*")

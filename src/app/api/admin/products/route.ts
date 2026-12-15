@@ -1,13 +1,13 @@
 import { revalidateSite } from "@/server/revalidate";
 import { handleRoute, jsonOk, requireAdminApi, parseBody } from "@/server/api-helpers";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { productSchema } from "@/server/validators/admin";
 
 export async function GET() {
   return handleRoute(
     async () => {
       await requireAdminApi();
-      const supabase = createBackendClient();
+      const supabase = createAdminClient();
       const { data, error } = await supabase
         .from("products")
         .select("*, product_images(*), categories(name_ar, name_en)")
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     async () => {
       await requireAdminApi();
       const input = await parseBody(request, productSchema);
-      const supabase = createBackendClient();
+      const supabase = createAdminClient();
 
       const { images, ...product } = input;
       const { data, error } = await supabase

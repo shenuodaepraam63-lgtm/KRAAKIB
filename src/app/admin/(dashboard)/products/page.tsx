@@ -1,14 +1,14 @@
 import { PageHeader } from "@/components/admin/page-header";
 import { DataWarning } from "@/components/admin/data-warning";
 import { ProductsManager } from "@/components/admin/products-manager";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import type { Category, Product } from "@/types/db";
 
 export const dynamic = "force-dynamic";
 
 async function loadData() {
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
     const [products, categories] = await Promise.all([
       supabase
         .from("products")

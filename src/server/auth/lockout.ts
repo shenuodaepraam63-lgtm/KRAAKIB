@@ -1,5 +1,5 @@
 import "server-only";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 
 /**
  * Durable brute-force lockout for the admin login.
@@ -24,7 +24,7 @@ const UNLOCKED: LockoutState = { locked: false, retryAfterSeconds: 0 };
 
 export async function checkLockout(email: string, ip: string): Promise<LockoutState> {
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
     const since = new Date(Date.now() - WINDOW_MINUTES * 60_000).toISOString();
 
     const [{ count: emailFails }, { count: ipFails }] = await Promise.all([
@@ -59,7 +59,7 @@ export async function recordAttempt(
   succeeded: boolean
 ): Promise<void> {
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
     await supabase.from("admin_login_attempts").insert({ email, ip, succeeded });
 
     // A successful sign-in clears that address's failure history.
@@ -78,7 +78,7 @@ export async function recordAttempt(
 /** Housekeeping: drop attempts older than a day. */
 export async function pruneAttempts(): Promise<void> {
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
     const cutoff = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
     await supabase.from("admin_login_attempts").delete().lt("created_at", cutoff);
   } catch {

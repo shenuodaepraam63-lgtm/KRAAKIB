@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/admin/page-header";
 import { MediaLibrary } from "@/components/admin/media-library";
-import { callStorageBackend } from "@/server/integrations/backend";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -14,41 +14,34 @@ export default async function AdminMediaPage() {
   let error: string | null = null;
 
   try {
-    const rootResponse = await callStorageBackend("list", {
-      method: "POST",
-      body: JSON.stringify({ bucket: "product-images", folder: "", limit: 100 }),
-    });
-    if (!rootResponse.ok) throw new Error("Storage backend unavailable");
-    const root = await rootResponse.json();
-    const folders = (root.files ?? [])
-      .filter((item: { id: string | null }) => !item.id)
-      .map((item: { name: string }) => item.name)
+    const supabase = createAdminClient();
+    const { data, error: listError } = await supabase.storage
+      .from("product-images")
+      .list("", { limit: 100, sortBy: { column: "updated_at", order: "desc" } });
+
+    if (listError) throw listError;
+
+    // walk the top-level folders
+    const folders = (data ?? [])
+      .filter((item) => !item.id)
+      .map((item) => item.name)
       .slice(0, 20);
     const nested = await Promise.all(
-      folders.map(async (folder: string) => {
-        const response = await callStorageBackend("list", {
-          method: "POST",
-          body: JSON.stringify({ bucket: "product-images", folder, limit: 200 }),
-        });
-        if (!response.ok) return [];
-        const payload = await response.json();
-        return (payload.files ?? [])
-          .filter((file: { id: string | null }) => file.id)
-          .map(
-            (file: {
-              name: string;
-              size: number | null;
-              updated: string | null;
-              url: string;
-            }) => ({
-              name: `${folder}/${file.name}`,
-              size: file.size,
-              updated: file.updated,
-              url: file.url,
-            })
-          );
+      folders.map(async (folder) => {
+        const { data: items } = await supabase.storage
+          .from("product-images")
+          .list(folder, { limit: 200, sortBy: { column: "updated_at", order: "desc" } });
+        return (items ?? []).map((file) => ({
+          name: `${folder}/${file.name}`,
+          size: (file.metadata?.size as number) ?? null,
+          updated: file.updated_at ?? null,
+          url: supabase.storage
+            .from("product-images")
+            .getPublicUrl(`${folder}/${file.name}`).data.publicUrl,
+        }));
       })
     );
+
     files = nested.flat();
   } catch (e) {
     error = (e as Error).message;

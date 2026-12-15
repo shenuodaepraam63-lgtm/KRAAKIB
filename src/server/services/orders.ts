@@ -1,5 +1,5 @@
 import "server-only";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { canUseLiveData, withTimeout } from "@/server/services/fallback";
 
 export type OrderRow = {
@@ -30,7 +30,7 @@ export async function getOrders(limit = 100): Promise<{
 }> {
   if (!canUseLiveData()) return { items: [], unavailable: true };
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
     const { data, error } = await withTimeout(
       supabase
         .from("orders")
