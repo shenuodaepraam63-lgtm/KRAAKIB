@@ -63,12 +63,7 @@ export function AutoCarousel({
       const delta = isAr
         ? itemRect.right - trackRect.right
         : itemRect.left - trackRect.left;
-      track.scrollTo({
-        left: track.scrollLeft + delta,
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : behavior,
-      });
+      track.scrollTo({ left: track.scrollLeft + delta, behavior });
       setIndex(clamped);
       pauseAndResumeLater();
     },
@@ -102,13 +97,7 @@ export function AutoCarousel({
 
   useEffect(() => {
     const track = trackRef.current;
-    if (
-      !track ||
-      track.children.length < 2 ||
-      paused ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
+    if (!track || track.children.length < 2 || paused) return;
     timerRef.current = window.setInterval(() => {
       const count = track.children.length;
       const next = index >= count - 1 ? 0 : index + 1;

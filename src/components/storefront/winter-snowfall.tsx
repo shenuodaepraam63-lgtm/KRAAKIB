@@ -12,8 +12,6 @@ export function WinterSnowfall() {
   const [snowflakeCount, setSnowflakeCount] = useState<number | null>(null);
 
   useEffect(() => {
-    // Respect the visitor's motion preference: no snowfall at all.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Fewer flakes on narrow screens to keep the frame rate smooth.
     setSnowflakeCount(window.matchMedia("(max-width: 768px)").matches ? 44 : 88);
   }, []);
