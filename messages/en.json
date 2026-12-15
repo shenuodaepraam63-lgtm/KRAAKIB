@@ -179,8 +179,8 @@
     "freeShipping": "Free shipping",
     "total": "Estimated total",
     "continueShopping": "Continue shopping",
-    "checkout": "Complete order on WhatsApp",
-    "checkoutNote": "When you tap “Complete order” we open WhatsApp with your order details. Your order is not confirmed until Raheel replies and confirms it.",
+    "checkout": "Place order",
+    "checkoutNote": "Pressing “Place order” records your order with us right away — we'll call the mobile you gave to confirm and arrange delivery. Cash on delivery.",
     "clearCart": "Clear cart",
     "notes": "Extra notes (optional)",
     "notesPlaceholder": "Anything you'd like to add — a name to embroider, a size, a date…",
@@ -190,11 +190,11 @@
   "checkout": {
     "title": "One last step",
     "summary": "Order summary",
-    "opening": "Opening WhatsApp…",
-    "ready": "Your message is ready",
+    "opening": "Placing your order…",
+    "ready": "Order placed",
     "error": "Something went wrong, please try again.",
     "emptyError": "Your cart is empty.",
-    "disclaimer": "Opening WhatsApp does not confirm your order. It is confirmed only after Raheel accepts it and shipping details are agreed.",
+    "disclaimer": "Your order is on record — we'll call the mobile you gave to confirm and arrange delivery.",
     "deliveryTitle": "Delivery details",
     "governorate": "Governorate",
     "center": "Area / centre",
@@ -208,7 +208,11 @@
     "errCenter": "Select your area.",
     "errPhone": "The mobile number must be 11 digits starting with 01.",
     "errAddress": "Write the full address (at least 10 characters).",
-    "pickFeeHint": "Pick your governorate for the exact shipping fee"
+    "pickFeeHint": "Pick your governorate for the exact shipping fee",
+    "placedTitle": "Your order is in 🎉",
+    "placedBody": "We've got your order and it's now on our orders board. We'll call the mobile you gave to confirm the details and arrange delivery.",
+    "orderReference": "Order ref",
+    "placedTotal": "Total"
   },
   "about": {
     "title": "About us",
@@ -252,13 +256,13 @@
   "policies": {
     "title": "Policies",
     "shipping": "Shipping policy",
-    "shippingBody": "We ship to all Egyptian governorates. Delivery takes 2 to 5 business days depending on the governorate and can be longer in peak seasons. Final shipping fees are confirmed with Raheel on WhatsApp before the order is accepted.",
+    "shippingBody": "We ship to all Egyptian governorates. Delivery takes 2 to 5 business days depending on the governorate and can be longer in peak seasons. Shipping is priced per governorate and shown in your cart before you place the order.",
     "returns": "Returns & exchanges",
     "returnsBody": "Ready-made pieces can be exchanged within 3 days of delivery if they are sealed and in original condition. Custom and made-to-order pieces cannot be returned unless they arrive damaged.",
     "privacy": "Privacy policy",
-    "privacyBody": "We only collect the details you share on WhatsApp to fulfil your order (name, address, phone). We never sell or share your data with third parties, and your cart is stored on your own device only.",
+    "privacyBody": "We only collect the details you enter on the order form to fulfil your order (governorate, area, full address and mobile numbers). We never sell or share your data with third parties, and your cart is stored on your own device only.",
     "terms": "Terms & conditions",
-    "termsBody": "By using this site you agree that prices are in Egyptian pounds and may be updated, and that an order is confirmed only after Karakeeb accepts it on WhatsApp. Photos are illustrative and small variations are expected because every piece is handmade.",
+    "termsBody": "By using this site you agree that prices are in Egyptian pounds and may be updated, and that an order is recorded as pending until we confirm the details and delivery with you by phone. Photos are illustrative and small variations are expected because every piece is handmade.",
     "lastUpdated": "Last updated"
   },
   "footer": {

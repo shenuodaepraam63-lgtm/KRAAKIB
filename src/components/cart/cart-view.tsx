@@ -11,7 +11,8 @@ import {
   ArrowLeft,
   ShieldCheck,
   Truck,
-  MessageCircle,
+  Check,
+  CheckCircle2,
   ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -78,6 +79,10 @@ export function CartView({
   const [phone, setPhone] = useState("");
   const [phone2, setPhone2] = useState("");
   const [addressDetails, setAddressDetails] = useState("");
+  /** Set once the order is on the admin board — shows the success screen. */
+  const [placed, setPlaced] = useState<{ reference: string; total: number } | null>(
+    null
+  );
 
   const isAr = locale === "ar";
   const count = items.reduce((s, i) => s + i.quantity, 0);
@@ -197,8 +202,13 @@ export function CartView({
         );
       }
       setChanges({});
-      window.open(data.url, "_blank", "noopener,noreferrer");
-      toast.success(isAr ? "رسالتك جاهزة على واتساب" : "Your WhatsApp message is ready", {
+      // The order lives on the admin board now — the bag has done its job.
+      clear();
+      setPlaced({
+        reference: data.reference,
+        total: data.subtotal + data.shippingFee,
+      });
+      toast.success(isAr ? "تم تسجيل طلبك ✓" : "Order placed ✓", {
         description: tch("disclaimer"),
         duration: 8000,
       });
@@ -241,6 +251,39 @@ export function CartView({
         <div className="mx-auto flex max-w-md flex-col items-center gap-3">
           <Loader2 className="text-ink size-6 animate-spin" />
           <p className="text-muted text-sm">{tc("loading")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Order placed: the bag is cleared, so this must win over the empty state.
+  if (placed) {
+    return (
+      <div className="container-page py-16">
+        <div className="border-line mx-auto max-w-md space-y-4 rounded-2xl border bg-white p-8 text-center">
+          <CheckCircle2 className="mx-auto size-11 text-emerald-600" />
+          <h1 className="display-md text-ink">{tch("placedTitle")}</h1>
+          <p className="text-muted mx-auto max-w-sm text-sm leading-relaxed">
+            {tch("placedBody")}
+          </p>
+          <p className="text-ink bg-paper border-line rounded-xl border px-4 py-3 text-sm">
+            {tch("orderReference")}:{" "}
+            <span dir="ltr" className="font-mono text-base font-bold">
+              {placed.reference}
+            </span>
+          </p>
+          <p className="text-ink text-sm font-semibold">
+            {tch("placedTotal")}: {formatPrice(placed.total, locale)} ·{" "}
+            {isAr ? "الدفع عند الاستلام" : "Cash on delivery"}
+          </p>
+          <div className="flex flex-col gap-2 pt-2">
+            <Button asChild size="lg" variant="solid">
+              <Link href="/shop">{t("startShopping")}</Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/">{isAr ? "الصفحة الرئيسية" : "Home"}</Link>
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -330,8 +373,8 @@ export function CartView({
           className="border-line bg-cream/60 text-muted mb-6 border p-4 text-[12px] leading-relaxed"
         >
           {isAr
-            ? "مش قادرين نتأكد من الأسعار والتوفّر دلوقتي. ممكن تكمّلي، ورحيل هتأكد السعر النهائي على واتساب."
-            : "We cannot confirm prices or availability right now. You can continue; the final price is confirmed on WhatsApp."}
+            ? "مش قادرين نتأكد من الأسعار والتوفّر دلوقتي. ممكن تكمّلي، وهنأكد السعر النهائي معاكي على الموبايل."
+            : "We cannot confirm prices or availability right now. You can continue; we'll confirm the final price by phone."}
         </div>
       )}
 
@@ -582,7 +625,7 @@ export function CartView({
           {items.length > 0 && (
             <details className="border-line group border">
               <summary className="text-ink flex cursor-pointer items-center justify-between px-3 py-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase">
-                {isAr ? "هيبعت إيه على واتساب؟" : "What gets sent on WhatsApp?"}
+                {isAr ? "ملخص الطلب" : "Order summary"}
                 <ChevronDown className="size-3.5 transition group-open:rotate-180" />
               </summary>
               <ul className="border-line text-muted space-y-1 border-t px-3 py-2.5 text-[11.5px]">
@@ -623,7 +666,7 @@ export function CartView({
             {loading ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
-              <MessageCircle className="size-4" />
+              <Check className="size-4" />
             )}
             {loading ? tch("opening") : t("checkout")}
           </Button>

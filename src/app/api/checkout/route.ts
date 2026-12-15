@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { recordWhatsappClick } from "@/server/services/whatsapp";
 import { checkoutSchema } from "@/server/validators/checkout";
 import { prepareCheckout } from "@/server/services/checkout";
 import { ApiError, handleRoute, parseBody } from "@/server/api-helpers";
@@ -44,23 +43,11 @@ export async function POST(request: Request) {
         );
       }
 
-      // The cart hand-off is the most valuable click to know about: someone who
-      // built a bag and actually went to message.
-      await recordWhatsappClick(
-        {
-          source: "cart",
-          itemCount: payload.items.reduce((s, i) => s + i.quantity, 0),
-          subtotal: result.subtotal,
-          locale: payload.locale,
-        },
-        request.headers.get("user-agent")
-      );
-
+      // The order is on the admin board the moment this returns — the
+      // customer only needs their reference back.
       return NextResponse.json(
         {
           reference: result.reference,
-          url: result.url,
-          message: result.message,
           subtotal: result.subtotal,
           shippingFee: result.shippingFee,
           adjusted: result.adjusted,
