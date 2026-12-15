@@ -2,8 +2,8 @@ import "server-only";
 import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { createHash } from "node:crypto";
 import { canUseLiveData, withTimeout } from "@/server/services/fallback";
-import { getSettings, settingNumber, settingValue } from "@/server/services/settings";
-import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getSettings, settingNumber } from "@/server/services/settings";
+import { buildOrderMessage } from "@/lib/whatsapp";
 import { governorateByCode, normalizeEgyptianMobile } from "@/lib/egypt-regions";
 import { getGovernorateShipping } from "@/server/services/governorates";
 import type { CheckoutInput } from "@/server/validators/checkout";
@@ -30,8 +30,6 @@ export type CheckoutResult =
       ok: true;
       reference: string;
       orderId: string;
-      url: string;
-      message: string;
       subtotal: number;
       shippingFee: number;
       adjusted: string[];
@@ -235,7 +233,6 @@ export async function prepareCheckout(
 
   const settings = await getSettings();
   const locale = input.locale;
-  const whatsapp = settingValue(settings, "whatsapp_number", locale) || "";
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   // Delivery data: phones must be real Egyptian mobiles, the address must
@@ -283,10 +280,9 @@ export async function prepareCheckout(
       phone2: phone2 || undefined,
     },
   });
-  const url = buildWhatsAppUrl(whatsapp, message);
-
-  // Persist first. If this fails the customer still gets a valid link, but we
-  // must not silently lose the order — so the caller is told.
+  // Persist first: the order IS the record now — it lands straight on the
+  // admin board as قيد الانتظار, with no WhatsApp hand-off in between. If the
+  // write fails, nothing may claim the order was placed.
   let orderId = "";
   try {
     const supabase = createAdminClient();
@@ -301,7 +297,7 @@ export async function prepareCheckout(
           p_item_count: items.reduce((sum, i) => sum + i.quantity, 0),
           p_note: input.note?.slice(0, 600) ?? null,
           p_message: message,
-          p_whatsapp_url: url.slice(0, 2000),
+          p_whatsapp_url: null,
           p_ip_hash: hashIp(request),
           p_user_agent: request?.headers.get("user-agent") ?? null,
           p_phone: phone,
@@ -341,8 +337,6 @@ export async function prepareCheckout(
     ok: true,
     reference,
     orderId,
-    url,
-    message,
     subtotal,
     shippingFee: finalShipping,
     adjusted: unavailableSlugs,

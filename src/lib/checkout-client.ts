@@ -3,8 +3,8 @@ import type { Locale } from "@/types/db";
 import { MESSAGES, messageFor } from "@/lib/messages";
 
 export interface CheckoutResponse {
-  url: string;
-  message: string;
+  /** Short order reference the customer keeps — the order is on the admin board. */
+  reference: string;
   subtotal: number;
   shippingFee: number;
   adjusted: string[];
