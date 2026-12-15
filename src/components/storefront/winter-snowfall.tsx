@@ -23,11 +23,11 @@ export function WinterSnowfall() {
       color="#fff1cf"
       snowflakeCount={snowflakeCount}
       radius={[1.2, 4.5]}
-      /* Gentle drift: every flake stays under 1 px/frame (≈24–54 px/s), and
-         wind is kept below the fall speed so flakes travel downward rather
-         than sideways. */
-      speed={[0.4, 0.9]}
-      wind={[-0.5, 0.5]}
+      /* Very gentle drift: flakes fall at ≈12–30 px/s (half the previous
+         step), with wind kept well below the fall speed so they travel
+         downward rather than sideways. */
+      speed={[0.2, 0.5]}
+      wind={[-0.3, 0.3]}
       opacity={[0.4, 0.95]}
       rotationSpeed={[-1, 1]}
       style={{
