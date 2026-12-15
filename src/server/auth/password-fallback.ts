@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 
 /**
  * Owner sign-in that does not depend on GoTrue's admin API.
@@ -115,7 +115,7 @@ export async function verifyAdminPassword(
   const normalized = email.trim().toLowerCase();
 
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
 
     // One round trip: bcrypt check plus the user row, joined to the profile so
     // a valid password for a non-admin account can never mint an admin cookie.

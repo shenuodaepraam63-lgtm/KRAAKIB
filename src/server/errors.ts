@@ -1,5 +1,5 @@
 import "server-only";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { isFixable, isOurFault, messageFor, type Locale } from "@/lib/messages";
 
 /**
@@ -64,7 +64,7 @@ export async function reportError({
   const reference = newReference();
 
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
     await supabase.from("error_reports").insert({
       reference,
       kind: isOurFault(code) ? "platform" : "unexpected",

@@ -1,5 +1,5 @@
 import "server-only";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { canUseLiveData, withTimeout } from "@/server/services/fallback";
 import { looksLikeBot } from "@/lib/bot-detect";
 import { WHATSAPP_SOURCES, type WhatsappSource } from "@/lib/whatsapp-sources";
@@ -34,7 +34,7 @@ export async function recordWhatsappClick(
   if (looksLikeBot(userAgent)) return { ok: true };
 
   try {
-    const supabase = createBackendClient();
+    const supabase = createAdminClient();
     await withTimeout(
       supabase
         .from("whatsapp_clicks")

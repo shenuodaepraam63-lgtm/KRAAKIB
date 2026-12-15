@@ -1,5 +1,5 @@
 import { handleRoute, jsonOk, requireAdminApi } from "@/server/api-helpers";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
       const openOnly = url.searchParams.get("filter") === "open";
       const limit = Math.min(Number(url.searchParams.get("limit") ?? 100) || 100, 300);
 
-      const supabase = createBackendClient();
+      const supabase = createAdminClient();
       let query = supabase
         .from("error_reports")
         .select("*")

@@ -6,7 +6,7 @@ import {
   parseBody,
   requireAdminApi,
 } from "@/server/api-helpers";
-import { callAuthBackend } from "@/server/integrations/backend";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
@@ -31,11 +31,11 @@ export async function PUT(request: Request) {
 
       const { password } = await parseBody(request, schema);
 
-      const response = await callAuthBackend("password", {
-        method: "POST",
-        body: JSON.stringify({ userId: session.userId, password }),
+      const supabase = createAdminClient();
+      const { error } = await supabase.auth.admin.updateUserById(session.userId, {
+        password,
       });
-      if (!response.ok) throw new Error("Auth backend rejected password update");
+      if (error) throw new Error(error.message);
 
       return jsonOk({ updated: true, email: session.email });
     },

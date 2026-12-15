@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { handleRoute, parseBody } from "@/server/api-helpers";
-import { createBackendClient } from "@/server/integrations/backend-client";
+import { createAdminClient } from "@/server/integrations/supabase/admin";
 import { canUseLiveData } from "@/server/services/fallback";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       if (!items.length) return NextResponse.json({ lines: [] });
       if (!canUseLiveData()) return NextResponse.json({ lines: [], unavailable: true });
 
-      const supabase = createBackendClient();
+      const supabase = createAdminClient();
       const { data, error } = await supabase
         .from("products")
         .select(
