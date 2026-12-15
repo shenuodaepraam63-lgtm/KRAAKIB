@@ -595,25 +595,9 @@ body.winter-theme {
   }
 }
 
-.winter-snowfall {
-  position: fixed;
-  inset: 0;
-  /* Above the winter background, below the content: buttons, text and cards
-     stay readable and fully clickable. */
-  z-index: 1;
-  display: block;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-}
-
-.winter-snowfall-layer {
-  position: absolute;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-}
-
+/* The snowfall canvas is styled inline by the component (fixed, z-index 1).
+   The main content is raised above it so buttons, text and cards stay
+   readable and fully clickable. */
 body.winter-theme main,
 body.winter-theme footer {
   position: relative;
@@ -621,10 +605,6 @@ body.winter-theme footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .winter-snowfall {
-    display: none;
-  }
-
   .mascot-wave-frame {
     animation: none;
     opacity: 0;
