@@ -537,34 +537,94 @@ body.winter-theme {
   font-size: 0.75rem;
 }
 
-.winter-theme .winter-collection-banner {
+/* Christmas diorama: same dark winter palette, new scene. The bear + trees
+   live entirely inside the winter_theme toggle (Admin → Settings). */
+body.winter-theme .winter-christmas-scene {
   border-color: rgb(96 198 201 / 62%);
   color: #fff1cf;
   background:
-    radial-gradient(ellipse at 82% 12%, rgb(241 206 124 / 16%), transparent 35%),
+    radial-gradient(ellipse at 82% 12%, rgb(241 206 124 / 16%), transparent 38%),
+    radial-gradient(ellipse at 12% 88%, rgb(96 198 201 / 12%), transparent 42%),
     linear-gradient(115deg, #061d2a 0%, #0d3442 68%, #123b47 100%);
 }
 
-.winter-theme .winter-collection-banner h2 {
+body.winter-theme .winter-christmas-scene h2 {
   color: #60c6c9;
 }
 
-.winter-theme .winter-collection-banner .eyebrow {
+body.winter-theme .winter-christmas-scene .eyebrow {
   color: #f1ce7c;
 }
 
-.winter-theme .winter-collection-banner p:not(.eyebrow) {
+body.winter-theme .winter-christmas-scene p:not(.eyebrow) {
   color: #d8e6e4;
 }
 
-.winter-theme .winter-collection-banner a {
+body.winter-theme .winter-christmas-scene .christmas-cta {
   border-color: #60c6c9;
   color: #fff1cf;
 }
 
-.winter-theme .winter-banner-glow {
-  background: #f1ce7c;
-  opacity: 0.24;
+body.winter-theme .winter-christmas-scene .christmas-cta:hover {
+  border-color: #f1ce7c;
+  color: #fff1cf;
+}
+
+/* Warm auroral glow behind the diorama */
+.christmas-glow {
+  background: radial-gradient(ellipse at 78% 62%, rgb(241 206 124 / 22%), transparent 58%);
+  filter: blur(10px);
+}
+
+/* Twinkling lights / sparkles */
+.christmas-twinkle,
+.christmas-sparkle {
+  animation: christmas-twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes christmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Gold star pulse */
+.christmas-star {
+  animation: christmas-star-pulse 2.8s ease-in-out infinite;
+  transform-origin: 60px 13px;
+}
+
+@keyframes christmas-star-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    filter: drop-shadow(0 0 3px rgb(241 206 124 / 70%));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgb(255 233 163 / 95%));
+  }
+}
+
+/* Gentle float for bear and trees — the whole diorama is alive */
+.christmas-float {
+  animation: christmas-float 5.5s ease-in-out infinite;
+}
+
+@keyframes christmas-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
 /*
@@ -695,12 +755,12 @@ body.winter-theme {
   color: #7fd8db;
 }
 
-.mascot-wave-frame {
+.santa-bear-wave {
   opacity: 0;
-  animation: mascot-hand-wave 2.8s steps(1, end) both;
+  animation: santa-bear-hand-wave 3s steps(1, end) both;
 }
 
-@keyframes mascot-hand-wave {
+@keyframes santa-bear-hand-wave {
   0%,
   13%,
   26%,
@@ -733,9 +793,16 @@ body.winter-theme footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mascot-wave-frame {
+  .santa-bear-wave {
     animation: none;
     opacity: 0;
+  }
+
+  .christmas-twinkle,
+  .christmas-sparkle,
+  .christmas-star,
+  .christmas-float {
+    animation: none;
   }
 }
 
