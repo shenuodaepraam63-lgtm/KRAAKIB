@@ -7,7 +7,7 @@ import { Reveal, RevealMedia } from "@/components/storefront/reveal";
 import { HomeHero } from "@/components/storefront/home-hero";
 import { ChristmasScene } from "@/components/storefront/christmas-scene";
 import { AutoCarousel } from "@/components/storefront/auto-carousel";
-import { ProductCard, AllProductsCard } from "@/components/storefront/product-card";
+import { ProductCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
 import { MESSAGES } from "@/lib/messages";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
@@ -296,29 +296,12 @@ export default async function HomePage({
               locale={locale}
               label={isAr ? "منتجات المتجر" : "Store products"}
             >
-              <Reveal>
-                <AllProductsCard
-                  locale={locale}
-                  label={`— ${T("products_cta")}`}
-                  title={T("products_title")}
-                  cta={T("products_cta")}
-                />
-              </Reveal>
               {gridItems.map((product, i) => (
                 <Reveal key={product.id} delay={(i % 4) * 0.05}>
                   <ProductCard product={product} locale={locale} priority={i < 3} />
                 </Reveal>
               ))}
             </AutoCarousel>
-
-            <div className="mt-10 flex justify-center">
-              <Button asChild variant="outline" size="lg">
-                <Link href="/shop">
-                  {T("products_cta")}
-                  <ArrowUpRight className="size-3.5 rtl:-scale-x-100" />
-                </Link>
-              </Button>
-            </div>
           </section>
         </>
       )}

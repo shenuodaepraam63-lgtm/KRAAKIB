@@ -176,29 +176,3 @@ export function ProductCard({
     </article>
   );
 }
-
-export function AllProductsCard({
-  locale,
-  label,
-  title,
-  cta,
-}: {
-  locale: string;
-  label: string;
-  title: string;
-  cta: string;
-}) {
-  return (
-    <Link href="/shop" className="group block">
-      <div className="text-ink relative flex aspect-[4/5] flex-col justify-between overflow-hidden bg-gold-tint p-5">
-        <span className="eyebrow text-ink/70 relative">{label}</span>
-        <div className="relative">
-          <h3 className="display-md text-ink text-[1.6rem] leading-tight">{title}</h3>
-          <span className="border-ink mt-3 inline-flex items-center gap-2 border-b pb-1 text-[10px] font-semibold tracking-[0.2em] uppercase">
-            {cta}
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-}
