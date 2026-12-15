@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { getServiceRoleJwt } from "@/server/integrations/service-token";
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
@@ -29,13 +30,13 @@ async function consumeLimit(request: NextRequest): Promise<LimitResult> {
   const bucket = clientBucket(request);
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!base || !publishable || !serviceKey) throw new Error("Rate-limit backend is not configured");
+  if (!base || !publishable) throw new Error("Rate-limit backend is not configured");
+  const serviceJwt = getServiceRoleJwt();
   const response = await fetch(`${base}/functions/v1/kraakib-data/db`, {
     method: "POST",
     headers: {
       apikey: publishable,
-      Authorization: `Bearer ${serviceKey}`,
+      Authorization: `Bearer ${serviceJwt}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

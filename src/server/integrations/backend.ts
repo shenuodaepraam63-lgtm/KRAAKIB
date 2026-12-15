@@ -1,4 +1,5 @@
 import "server-only";
+import { getServiceRoleJwt } from "@/server/integrations/service-token";
 
 /** Calls a server-only Supabase Edge backend using deployment credentials. */
 async function callFunction(
@@ -8,14 +9,14 @@ async function callFunction(
 ): Promise<Response> {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!base || !publishable || !serviceKey)
-    throw new Error("Separate backend credentials are not configured");
+  if (!base || !publishable)
+    throw new Error("Supabase URL and publishable key are required for the backend");
+  const serviceJwt = getServiceRoleJwt();
   return fetch(`${base}/functions/v1/${functionName}/${path.replace(/^\//, "")}`, {
     ...init,
     headers: {
       apikey: publishable,
-      Authorization: `Bearer ${serviceKey}`,
+      Authorization: `Bearer ${serviceJwt}`,
       "Content-Type": "application/json",
       ...init?.headers,
     },
