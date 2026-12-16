@@ -181,7 +181,8 @@
     "notes": "Extra notes (optional)",
     "notesPlaceholder": "Anything you'd like to add — a name to embroider, a size, a date…",
     "freeShippingHint": "Add {amount} more for free shipping!",
-    "removeConfirm": "Remove this item from the cart?"
+    "removeConfirm": "Remove this item from the cart?",
+    "backToCart": "Back to cart"
   },
   "checkout": {
     "title": "One last step",
@@ -208,7 +209,9 @@
     "placedTitle": "Your order is in 🎉",
     "placedBody": "We've got your order and it's now on our orders board. We'll call the mobile you gave to confirm the details and arrange delivery.",
     "orderReference": "Order ref",
-    "placedTotal": "Total"
+    "placedTotal": "Total",
+    "pageTitle": "Checkout",
+    "pageSubtitle": "Last step — delivery details and order confirmation"
   },
   "about": {
     "title": "About us",
