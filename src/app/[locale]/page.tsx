@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowLeft, Instagram } from "lucide-react";
+import { ArrowLeft, Instagram, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/storefront/reveal";
@@ -108,8 +108,21 @@ export default async function HomePage({
     image: showcase[i]?.product_images?.[0]?.url ?? "",
   }));
 
+  // Reels / video strip — use Instagram banners or product images
+  const reelItems =
+    instagramPhotos.length > 0
+      ? instagramPhotos.slice(0, 6)
+      : showcase.slice(0, 6).map((p, i) => ({
+          id: p.id,
+          image_url: p.product_images?.[0]?.url ?? "",
+          link_url: `/product/${p.slug}`,
+          title_ar: p.name_ar,
+          title_en: p.name_en,
+        }));
+
   return (
     <>
+      {/* 1. Hero */}
       <StoreHero
         locale={locale}
         kicker={th("heroKicker")}
@@ -119,7 +132,7 @@ export default async function HomePage({
         primaryCta={T("hero_cta", th("shopNow"))}
         primaryHref={T("hero_cta_link", "/shop")}
         secondaryCta={T("hero_secondary_cta", th("occTitle"))}
-        secondaryHref={T("hero_secondary_link", "/shop")}
+        secondaryHref={T("hero_secondary_link", "#occasions")}
         image={heroImage}
         secondaryImage={heroSecondary}
         ratingLabel={
@@ -128,11 +141,12 @@ export default async function HomePage({
         ratingValue={String(testimonials.length)}
       />
 
+      {/* 2. Trust ticker */}
       <TrustStrip items={pills} />
 
       {winterTheme && <ChristmasScene locale={locale} />}
 
-      {/* ── CATEGORIES ─────────────────────────────────────────── */}
+      {/* 3. Categories */}
       <section id="categories" className="section">
         <div className="shell">
           <SectionHeading
@@ -171,7 +185,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ── FEATURED PRODUCTS ──────────────────────────────────── */}
+      {/* 4. Featured products */}
       <section id="products" className="section bg-cream-50">
         <div className="shell">
           <SectionHeading
@@ -213,8 +227,67 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ── OCCASIONS ──────────────────────────────────────────── */}
-      <section id="occasions" className="section">
+      {/* 5. Videos / reels strip (Fares-style) */}
+      {reelItems.length > 0 ? (
+        <section id="videos" className="section">
+          <div className="shell">
+            <SectionHeading
+              eyebrow={isAr ? "فيديوهات" : "Videos"}
+              title={isAr ? "شوف الهدايا بالفيديو" : "See the gifts on video"}
+              subtitle={
+                isAr
+                  ? "لقطات قصيرة من هدايانا وتغليفنا"
+                  : "Short clips from our gifts and packaging"
+              }
+            />
+            <div className="mt-2 flex gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {reelItems.map((item: any, i: number) => {
+                const src = item.image_url || "";
+                const href = item.link_url || T("instagram_url", "#");
+                const label =
+                  locale === "ar"
+                    ? item.title_ar || bannerTitle(item, locale) || ""
+                    : item.title_en || bannerTitle(item, locale) || "";
+                return (
+                  <a
+                    key={item.id || i}
+                    href={href}
+                    target={href.startsWith("http") ? "_blank" : undefined}
+                    rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className="group relative block w-[42vw] max-w-[200px] shrink-0 overflow-hidden rounded-[1.35rem] bg-cream-50 shadow-[0_20px_40px_-28px_rgba(31,10,18,0.45)] ring-1 ring-[var(--color-line)] sm:w-44"
+                  >
+                    <div className="relative aspect-[9/14] w-full">
+                      {src ? (
+                        <Image
+                          src={src}
+                          alt={label}
+                          fill
+                          sizes="200px"
+                          className="object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      ) : null}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="grid size-11 place-items-center rounded-full bg-white/90 text-teal-900 shadow-md backdrop-blur transition group-hover:scale-110">
+                          <Play className="size-4 fill-current" strokeWidth={0} />
+                        </span>
+                      </span>
+                      {label ? (
+                        <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-center text-[11px] font-semibold text-white drop-shadow">
+                          {label}
+                        </span>
+                      ) : null}
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* 6. Occasions */}
+      <section id="occasions" className="section bg-cream-50">
         <div className="shell">
           <SectionHeading
             eyebrow={th("occEyebrow")}
@@ -225,7 +298,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ── REVIEWS ────────────────────────────────────────────── */}
+      {/* 7. Reviews */}
       <ReviewsWall
         testimonials={testimonials}
         locale={locale}
@@ -241,7 +314,7 @@ export default async function HomePage({
         authorFallback={th("revAuthor")}
       />
 
-      {/* ── JOURNEY ────────────────────────────────────────────── */}
+      {/* 8. Gift journey */}
       <JourneyBand
         eyebrow={th("jrEyebrow")}
         title={th("jrTitle")}
@@ -249,7 +322,7 @@ export default async function HomePage({
         steps={journeySteps}
       />
 
-      {/* ── INSTAGRAM ──────────────────────────────────────────── */}
+      {/* 9. Instagram */}
       {instagramPhotos.length > 0 ? (
         <section className="section">
           <div className="shell">
@@ -303,7 +376,7 @@ export default async function HomePage({
         </section>
       ) : null}
 
-      {/* ── NEWSLETTER ─────────────────────────────────────────── */}
+      {/* 10. Newsletter */}
       <section className="section pt-0 md:pt-0">
         <div className="shell">
           <div className="border-line from-pink-soft via-cream to-cream-50 overflow-hidden rounded-[2rem] border bg-gradient-to-bl">
