@@ -14,6 +14,7 @@ import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource-variable/manrope";
 import "../globals.css";
+import "../globals-extra.css";
 import { routing } from "@/i18n/routing";
 import { getSettings, settingValue } from "@/server/services/settings";
 import { UiCopyProvider } from "@/components/storefront/ui-copy-provider";
@@ -68,9 +69,6 @@ export async function generateMetadata({
       description: t("tagline"),
       images: [
         {
-          // WhatsApp, Facebook and Twitter all lay the preview out as a 1.91:1
-          // card. Declaring the size and type up front means the crawler knows
-          // the shape without downloading the image first.
           url: ogImage,
           width: 1200,
           height: 630,
@@ -130,7 +128,6 @@ export default async function LocaleLayout({
       <body
         className={`bg-paper flex min-h-screen flex-col antialiased ${winterTheme ? "winter-theme" : ""}`}
       >
-        {/* Pure-CSS intro curtain: paints before hydration, lifts on first frame. */}
         <div className="intro-curtain" aria-hidden />
         {winterTheme && <WinterSnowfall />}
         <NextIntlClientProvider>
