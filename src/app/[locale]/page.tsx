@@ -122,7 +122,9 @@ export default async function HomePage({
         secondaryHref={T("hero_secondary_link", "/shop")}
         image={heroImage}
         secondaryImage={heroSecondary}
-        ratingLabel={th("heroVerified")}
+        ratingLabel={
+          isAr || testimonials.length !== 1 ? th("heroVerified") : th("heroVerifiedOne")
+        }
         ratingValue={String(testimonials.length)}
       />
 
@@ -230,11 +232,11 @@ export default async function HomePage({
         eyebrow={th("revEyebrow")}
         title={th("revTitle")}
         subtitle={th("revSubtitle")}
-        countLabel={
-          isAr
-            ? `${num(s, "reviews_base", 0) + testimonials.length} رأي`
-            : `${num(s, "reviews_base", 0) + testimonials.length} reviews`
-        }
+        countLabel={(() => {
+          const total = num(s, "reviews_base", 0) + testimonials.length;
+          if (isAr) return total === 1 ? "رأي واحد" : `${total} رأي`;
+          return `${total} ${total === 1 ? "review" : "reviews"}`;
+        })()}
         sourceLabel={th("revSource")}
         authorFallback={th("revAuthor")}
       />
