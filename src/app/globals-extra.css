@@ -1,0 +1,86 @@
+/* Supplemental styles: motion details + winter theme — imported after globals.css */
+
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  padding-block-end: 0.14em;
+  margin-block-end: -0.14em;
+}
+
+.reveal-line > span {
+  display: block;
+  animation: line-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes line-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0) rotate(1.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal-media {
+  animation: media-unveil 1.3s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes media-unveil {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+body.winter-theme {
+  --color-teal-950: #1c040d;
+  --color-teal-900: #2c0714;
+  --color-teal-800: #4a1024;
+  --color-teal-700: #c9336a;
+  --color-teal-600: #ff9dba;
+  --color-turquoise: #ff9dba;
+  --color-turquoise-soft: #ffdfe8;
+  --color-cream: #fff3ee;
+  --color-cream-50: #fffaf7;
+  --color-paper: #1c040d;
+  --color-ink: #fff3ee;
+  --color-ink-soft: #ecc9d3;
+  --color-muted: #d0a9b5;
+  --color-line: #7a2740;
+  --color-line-strong: #ff9dba;
+  --color-page: #1c040d;
+}
+
+.winter-theme main .bg-white {
+  background-color: #fff9f7;
+}
+
+.winter-theme .product-card {
+  border: 1px solid rgb(255 157 177 / 58%);
+  background: linear-gradient(155deg, #fff9f7 0%, #f9e7e6 100%);
+  padding: 0.35rem;
+  color: #190510;
+}
+
+.winter-theme .product-card .text-ink {
+  color: #190510;
+}
+
+.winter-theme .product-card .text-ink-soft,
+.winter-theme .product-card .text-muted {
+  color: #7a5560;
+}
+
+body.winter-theme main,
+body.winter-theme footer {
+  position: relative;
+  z-index: 2;
+}
