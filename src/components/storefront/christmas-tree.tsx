@@ -6,9 +6,9 @@
 export function ChristmasTree({ className = "" }: { className?: string }) {
   const lights = [
     { x: 44, y: 72, c: "#f1ce7c", delay: "0s" },
-    { x: 74, y: 74, c: "#60c6c9", delay: "0.8s" },
+    { x: 74, y: 74, c: "#ff9db1", delay: "0.8s" },
     { x: 58, y: 92, c: "#efb7c7", delay: "1.4s" },
-    { x: 36, y: 102, c: "#a8e2df", delay: "0.4s" },
+    { x: 36, y: 102, c: "#ffdce4", delay: "0.4s" },
     { x: 84, y: 104, c: "#fff1cf", delay: "1.9s" },
     { x: 58, y: 118, c: "#f1ce7c", delay: "2.3s" },
   ];
@@ -25,9 +25,27 @@ export function ChristmasTree({ className = "" }: { className?: string }) {
       {/* trunk */}
       <rect x="53" y="126" width="14" height="18" rx="2" fill="#3a2415" />
       {/* tiers */}
-      <polygon points="60,58 4,132 116,132" fill="#0f3a44" stroke="#061d2a" strokeWidth="1.5" strokeLinejoin="round" />
-      <polygon points="60,30 16,90 104,90" fill="#14434e" stroke="#061d2a" strokeWidth="1.5" strokeLinejoin="round" />
-      <polygon points="60,8 29,62 91,62" fill="#1a4d58" stroke="#061d2a" strokeWidth="1.5" strokeLinejoin="round" />
+      <polygon
+        points="60,58 4,132 116,132"
+        fill="#0f3a44"
+        stroke="#061d2a"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="60,30 16,90 104,90"
+        fill="#14434e"
+        stroke="#061d2a"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="60,8 29,62 91,62"
+        fill="#1a4d58"
+        stroke="#061d2a"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
       {/* warm twinkle lights */}
       {lights.map((l, i) => (
         <circle

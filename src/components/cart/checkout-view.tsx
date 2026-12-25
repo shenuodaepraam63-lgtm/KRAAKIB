@@ -459,7 +459,7 @@ export function CheckoutView({
           </form>
         </div>
 
-        <aside className="border-line h-fit space-y-4 rounded-none border bg-white p-5 lg:sticky lg:top-28">
+        <aside className="border-line h-fit space-y-4 rounded-xl border bg-white p-5 lg:sticky lg:top-28">
           <h2 className="text-ink text-xl">{tch("summary")}</h2>
           <dl className="space-y-2 text-sm">
             <div className="text-muted flex justify-between">

@@ -102,7 +102,7 @@ export function QuickView({
 
         {/* Gallery */}
         <div className="relative">
-          <div className="relative aspect-square w-full overflow-hidden bg-[#f1ede4]">
+          <div className="bg-gold-tint relative aspect-square w-full overflow-hidden">
             {images[active]?.url && (
               <Image
                 src={images[active].url}

@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const RESUME_DELAY_MS = 2600;
 const ADVANCE_INTERVAL_MS = 5800;
@@ -19,11 +20,13 @@ export function AutoCarousel({
   locale,
   label,
   className = "",
+  itemClassName,
 }: {
   children: ReactNode;
   locale: string;
   label: string;
   className?: string;
+  itemClassName?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -195,7 +198,11 @@ export function AutoCarousel({
         {items.map((child, i) => (
           <div
             key={i}
-            className="w-[calc(50%-0.5rem)] shrink-0 snap-start sm:w-[calc(33.333%-0.7rem)] lg:w-[calc(25%-0.75rem)] xl:w-[calc(20%-0.8rem)]"
+            className={cn(
+              "shrink-0 snap-start",
+              itemClassName ??
+                "w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.7rem)] lg:w-[calc(25%-0.75rem)] xl:w-[calc(20%-0.8rem)]"
+            )}
           >
             {child}
           </div>

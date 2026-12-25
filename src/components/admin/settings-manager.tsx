@@ -138,10 +138,7 @@ export function SettingsManager({ settings }: { settings: SiteSetting[] }) {
   return (
     <div className="space-y-4">
       {GROUPS.map((group) => (
-        <section
-          key={group.title}
-          className="border-line rounded-none border bg-white p-4"
-        >
+        <section key={group.title} className="border-line rounded-xl border bg-white p-4">
           <h2 className="text-ink mb-3 text-lg">{group.title}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {group.fields.map((field) => (

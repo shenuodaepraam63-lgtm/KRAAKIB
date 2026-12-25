@@ -31,7 +31,7 @@ export function NewsletterForm({
 
   if (done) {
     return (
-      <p className="border-line-strong bg-paper text-ink border px-4 py-3 text-[12px] font-medium">
+      <p className="border-line-strong bg-paper text-ink rounded-full border px-4 py-3 text-[12px] font-medium">
         {successLabel}
       </p>
     );
@@ -63,7 +63,7 @@ export function NewsletterForm({
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <div className="border-ink/30 bg-paper flex border">
+      <div className="border-ink/20 bg-paper flex overflow-hidden rounded-full border">
         <input
           type="email"
           required
@@ -74,12 +74,12 @@ export function NewsletterForm({
           }}
           placeholder={placeholder}
           dir={locale === "ar" ? "rtl" : "ltr"}
-          className="text-ink placeholder:text-muted min-w-0 flex-1 bg-transparent px-4 py-3 text-[13px] outline-none"
+          className="text-ink placeholder:text-muted min-w-0 flex-1 bg-transparent px-5 py-3 text-[13px] outline-none"
         />
         <button
           type="submit"
           disabled={busy}
-          className="bg-ink text-paper shrink-0 px-5 text-[10px] font-semibold tracking-[0.18em] uppercase transition hover:bg-teal-800 hover:text-cream disabled:opacity-60"
+          className="text-cream shrink-0 bg-teal-700 px-6 text-[10px] font-semibold tracking-[0.18em] uppercase transition hover:bg-teal-800 disabled:opacity-60"
         >
           {busy ? <Loader2 className="size-4 animate-spin" /> : cta}
         </button>

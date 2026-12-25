@@ -70,11 +70,11 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-[#E4E9F0] bg-white transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(20,36,58,.09)]",
+        "group border-line flex h-full flex-col overflow-hidden rounded-xl border bg-white transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(32,18,22,.10)]",
         className
       )}
     >
-      <div className="relative aspect-square overflow-hidden bg-[#F6F8FB]">
+      <div className="bg-cream-50 relative aspect-square overflow-hidden">
         <Link
           href={`/product/${product.slug}`}
           className="absolute inset-0 block"
@@ -93,26 +93,26 @@ export function ProductCard({
               )}
             />
           ) : (
-            <div className="absolute inset-0 grid place-items-center text-[#718096]">
+            <div className="text-muted absolute inset-0 grid place-items-center">
               <ShoppingBag className="h-10 w-10" strokeWidth={1.3} />
             </div>
           )}
         </Link>
 
         {onSale && percentOff > 0 && (
-          <span className="absolute end-3 top-3 z-[1] rounded-md bg-[#D64C4C] px-2 py-1 text-xs font-bold text-white">
+          <span className="absolute end-3 top-3 z-[1] rounded-full bg-teal-700 px-2 py-1 text-xs font-bold text-white">
             {locale === "ar" ? `خصم ${percentOff}%` : `-${percentOff}%`}
           </span>
         )}
 
         {!onSale && product.is_new_arrival && (
-          <span className="absolute end-3 top-3 z-[1] rounded-md bg-[#3157D5] px-2 py-1 text-[10px] font-bold text-white uppercase tracking-wide">
+          <span className="absolute end-3 top-3 z-[1] rounded-full bg-teal-900 px-2 py-1 text-[10px] font-bold tracking-wide text-white uppercase">
             {ui("badge_new", locale === "ar" ? "جديد" : "New")}
           </span>
         )}
 
         {soldOut && (
-          <span className="absolute inset-x-3 bottom-3 z-[1] rounded-lg bg-[#14243A]/85 px-2 py-1.5 text-center text-[11px] font-semibold text-white">
+          <span className="absolute inset-x-3 bottom-3 z-[1] rounded-lg bg-teal-950/85 px-2 py-1.5 text-center text-[11px] font-semibold text-white">
             {ui("badge_sold_out", locale === "ar" ? "غير متوفر" : "Sold out")}
           </span>
         )}
@@ -134,7 +134,7 @@ export function ProductCard({
           <Heart
             className={cn(
               "h-4 w-4",
-              isFavorite ? "fill-[#D64C4C] text-[#D64C4C]" : "text-[#14243A]"
+              isFavorite ? "fill-teal-600 text-teal-600" : "text-ink"
             )}
           />
         </button>
@@ -142,7 +142,7 @@ export function ProductCard({
         <button
           type="button"
           onClick={() => setQuickView(true)}
-          className="absolute inset-x-3 bottom-3 z-10 translate-y-2 rounded-lg border border-[#E4E9F0] bg-white/95 py-2 text-center text-[11px] font-semibold text-[#14243A] opacity-0 backdrop-blur transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+          className="border-line text-ink absolute inset-x-3 bottom-3 z-10 translate-y-2 rounded-lg border bg-white/95 py-2 text-center text-[11px] font-semibold opacity-0 backdrop-blur transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
         >
           {ui("quick_view", locale === "ar" ? "نظرة سريعة" : "Quick view")}
         </button>
@@ -150,20 +150,20 @@ export function ProductCard({
 
       <div className="flex flex-1 flex-col px-3 pt-3">
         <Link href={`/product/${product.slug}`} className="block">
-          <h3 className="line-clamp-2 min-h-10 text-sm font-semibold leading-6 text-[#202B3C] transition group-hover:text-[#2447B8]">
+          <h3 className="text-ink line-clamp-2 min-h-10 text-sm leading-6 font-semibold transition group-hover:text-teal-700">
             {name}
           </h3>
           <div className="mt-1 flex min-h-7 flex-wrap items-baseline gap-x-2 gap-y-1">
             <span
               className={cn(
                 "text-base font-bold tabular-nums",
-                onSale ? "text-[#D64C4C]" : "text-[#14243A]"
+                onSale ? "text-teal-700" : "text-ink"
               )}
             >
               {formatPrice(product.price, locale)}
             </span>
             {onSale && (
-              <span className="text-xs text-[#718096] line-through tabular-nums">
+              <span className="text-muted text-xs tabular-nums line-through">
                 {formatPrice(product.compare_at_price!, locale)}
               </span>
             )}
@@ -172,7 +172,7 @@ export function ProductCard({
 
         {(availability.key === "made_to_order" ||
           availability.key === "out_of_stock") && (
-          <p className="mt-1 text-[11px] font-medium text-[#718096]">
+          <p className="text-muted mt-1 text-[11px] font-medium">
             {locale === "ar" ? availability.ar : availability.en}
           </p>
         )}
@@ -183,10 +183,10 @@ export function ProductCard({
             onClick={addFromCard}
             disabled={soldOut}
             className={cn(
-              "flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+              "flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
               soldOut
-                ? "cursor-not-allowed bg-[#E5EAF1] text-[#98A2B3]"
-                : "bg-[#3157D5] text-white hover:bg-[#2447B8] focus-visible:outline-[#3157D5]"
+                ? "bg-line text-muted cursor-not-allowed"
+                : "bg-teal-700 text-white hover:bg-teal-800 focus-visible:outline-teal-700"
             )}
             aria-label={
               added

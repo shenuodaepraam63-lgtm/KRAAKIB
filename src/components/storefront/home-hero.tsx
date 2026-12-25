@@ -83,8 +83,8 @@ export function HomeHero({
             className="animate-slow-zoom object-cover object-[70%_center] rtl:object-[30%_center]"
           />
         )}
-        <div className="from-paper/95 via-paper/60 md:from-paper/90 md:via-paper/35 absolute inset-0 bg-gradient-to-t to-transparent md:bg-gradient-to-r md:to-transparent md:rtl:bg-gradient-to-l" />
-        <div className="absolute inset-0 bg-[radial-gradient(120%_100%_at_0%_100%,rgba(0,38,44,0.2)_0%,transparent_55%)] rtl:bg-[radial-gradient(120%_100%_at_100%_100%,rgba(0,38,44,0.2)_0%,transparent_55%)]" />
+        <div className="from-paper/95 via-paper/60 md:from-paper/95 md:via-paper/50 absolute inset-0 bg-gradient-to-t to-transparent md:bg-gradient-to-r md:to-transparent md:rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_100%_at_0%_100%,rgba(27,5,15,0.25)_0%,transparent_55%)] rtl:bg-[radial-gradient(120%_100%_at_100%_100%,rgba(27,5,15,0.25)_0%,transparent_55%)]" />
       </div>
 
       <div className="shell absolute inset-0 flex items-end pb-16 md:items-center md:pb-0">
