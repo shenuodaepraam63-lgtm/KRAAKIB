@@ -35,10 +35,11 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
   }, []);
 
   const navItems = [
-    { href: "/shop", label: tc("shop") },
-    { href: "/about", label: tc("about") },
-    { href: "/contact", label: tc("contact") },
-    { href: "/policies", label: tc("policies") },
+    { href: "/", label: locale === "ar" ? "الرئيسية" : "Home" },
+    { href: "/shop", label: locale === "ar" ? "المنتجات" : "Shop" },
+    { href: "/shop?view=occasions", label: locale === "ar" ? "المناسبات" : "Occasions" },
+    { href: "/about", label: locale === "ar" ? "من نحن" : "About" },
+    { href: "/contact", label: locale === "ar" ? "تواصل معنا" : "Contact" },
   ];
 
   return (
@@ -58,7 +59,6 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
             : "bg-paper/80 border-transparent backdrop-blur-sm"
         )}
       >
-        {/* row 1 — brand centred on desktop */}
         <div className="shell relative flex h-16 items-center justify-between gap-3 md:h-[4.75rem]">
           <div className="flex items-center gap-2 lg:flex-1">
             <Sheet open={open} onOpenChange={setOpen}>
@@ -72,8 +72,6 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
                 </button>
               </SheetTrigger>
               <SheetContent side="right" className="bg-paper p-6">
-                {/* start-aligned so the globe never collides with the
-                    absolute close button on the opposite (end) side */}
                 <div className="flex items-center gap-3 pe-12">
                   <SheetTitle className="eyebrow">{brand}</SheetTitle>
                   <LocaleSwitch />
@@ -111,40 +109,19 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
               </SheetContent>
             </Sheet>
 
-            <nav className="hidden items-center gap-7 lg:flex">
-              <Link
-                href="/shop"
-                className="text-ink hover:bg-pink-soft rounded-full px-4 py-2 text-[12px] font-bold tracking-[0.12em] transition"
-              >
-                {tc("shop")}
-              </Link>
-              <div
-                className="relative"
-                onMouseEnter={() => setShopOpen(true)}
-                onMouseLeave={() => setShopOpen(false)}
-              >
-                <button
-                  type="button"
-                  className="text-ink hover:bg-pink-soft flex items-center gap-1 rounded-full px-4 py-2 text-[12px] font-bold tracking-[0.12em] transition"
-                  onClick={() => setShopOpen((v) => !v)}
+            <nav className="hidden items-center gap-1 lg:flex">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "text-ink hover:bg-pink-soft rounded-full px-3.5 py-2 text-[12px] font-bold transition",
+                    pathname === item.href.split("?")[0] && "text-teal-800"
+                  )}
                 >
-                  {tc("categories")}
-                  <ChevronDown className="size-3" strokeWidth={1.5} />
-                </button>
-                {shopOpen && (
-                  <div className="border-line absolute start-0 top-full z-50 min-w-56 rounded-[1.25rem] border bg-white p-2 shadow-[0_30px_60px_-40px_rgba(42,15,27,0.5)]">
-                    {categories.map((c) => (
-                      <Link
-                        key={c.slug}
-                        href={`/collections/${c.slug}`}
-                        className="text-ink-soft hover:bg-pink-soft block rounded-xl px-3 py-2 text-sm font-medium transition"
-                      >
-                        {c.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
+                  {item.label}
+                </Link>
+              ))}
             </nav>
           </div>
 
@@ -153,22 +130,15 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
             aria-label={`${brand} — home`}
             className="flex flex-col items-center"
           >
-            <span className="text-ink font-[family-name:var(--font-display)] text-[1.5rem] font-extrabold tracking-[0.2em] md:text-[1.75rem]">
+            <span className="text-ink font-[family-name:var(--font-display)] text-[1.5rem] font-extrabold tracking-[0.12em] md:text-[1.75rem]">
               {brand}
             </span>
-            <span className="text-muted mt-0.5 hidden text-[8.5px] tracking-[0.34em] uppercase sm:block">
+            <span className="text-muted mt-0.5 hidden text-[8.5px] tracking-[0.28em] uppercase sm:block">
               {tc("tagline")}
             </span>
           </Link>
 
           <div className="flex items-center justify-end gap-1 lg:flex-1">
-            <Link
-              href="/"
-              aria-label={tc("home")}
-              className="text-ink hover:bg-pink-soft inline-flex size-10 items-center justify-center rounded-full transition"
-            >
-              <House className="size-[18px]" strokeWidth={1.5} />
-            </Link>
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
