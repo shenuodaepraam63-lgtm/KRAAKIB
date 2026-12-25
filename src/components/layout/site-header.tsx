@@ -44,8 +44,8 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
   return (
     <header className="sticky top-0 z-40">
       {/* announcement */}
-      <div className="text-cream bg-teal-900">
-        <div className="shell flex h-9 items-center justify-center overflow-hidden text-center text-[10.5px] font-medium tracking-[0.14em] uppercase">
+      <div className="text-cream bg-[linear-gradient(90deg,var(--color-teal-900),var(--color-teal-800))]">
+        <div className="shell flex h-9 items-center justify-center overflow-hidden text-center text-[10.5px] font-semibold tracking-[0.16em] uppercase">
           <span className="truncate">{announcement}</span>
         </div>
       </div>
@@ -54,8 +54,8 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
         className={cn(
           "border-b transition-all duration-300",
           scrolled
-            ? "border-line bg-paper/95 backdrop-blur-md"
-            : "border-line/70 bg-paper/80 backdrop-blur-sm"
+            ? "border-line bg-white/92 shadow-[0_18px_40px_-34px_rgba(42,15,27,0.5)] backdrop-blur-md"
+            : "bg-paper/80 border-transparent backdrop-blur-sm"
         )}
       >
         {/* row 1 — brand centred on desktop */}
@@ -65,7 +65,7 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  className="text-ink inline-flex size-9 items-center justify-center lg:hidden"
+                  className="text-ink hover:bg-pink-soft inline-flex size-10 items-center justify-center rounded-full transition lg:hidden"
                   aria-label={t("openMenu")}
                 >
                   <Menu className="size-5" strokeWidth={1.5} />
@@ -114,7 +114,7 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
             <nav className="hidden items-center gap-7 lg:flex">
               <Link
                 href="/shop"
-                className="link-underline text-ink text-[12px] font-medium tracking-[0.18em] uppercase"
+                className="text-ink hover:bg-pink-soft rounded-full px-4 py-2 text-[12px] font-bold tracking-[0.12em] transition"
               >
                 {tc("shop")}
               </Link>
@@ -125,19 +125,19 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
               >
                 <button
                   type="button"
-                  className="link-underline text-ink flex items-center gap-1 text-[12px] font-medium tracking-[0.18em] uppercase"
+                  className="text-ink hover:bg-pink-soft flex items-center gap-1 rounded-full px-4 py-2 text-[12px] font-bold tracking-[0.12em] transition"
                   onClick={() => setShopOpen((v) => !v)}
                 >
                   {tc("categories")}
                   <ChevronDown className="size-3" strokeWidth={1.5} />
                 </button>
                 {shopOpen && (
-                  <div className="border-line bg-paper shadow-soft absolute start-0 top-full z-50 min-w-52 border p-2">
+                  <div className="border-line absolute start-0 top-full z-50 min-w-56 rounded-[1.25rem] border bg-white p-2 shadow-[0_30px_60px_-40px_rgba(42,15,27,0.5)]">
                     {categories.map((c) => (
                       <Link
                         key={c.slug}
                         href={`/collections/${c.slug}`}
-                        className="text-ink-soft hover:bg-cream/50 block px-3 py-2 text-sm transition"
+                        className="text-ink-soft hover:bg-pink-soft block rounded-xl px-3 py-2 text-sm font-medium transition"
                       >
                         {c.name}
                       </Link>
@@ -153,7 +153,7 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
             aria-label={`${brand} — home`}
             className="flex flex-col items-center"
           >
-            <span className="text-ink font-[family-name:var(--font-display)] text-[1.55rem] font-medium tracking-[0.34em] md:text-[1.9rem]">
+            <span className="text-ink font-[family-name:var(--font-display)] text-[1.5rem] font-extrabold tracking-[0.2em] md:text-[1.75rem]">
               {brand}
             </span>
             <span className="text-muted mt-0.5 hidden text-[8.5px] tracking-[0.34em] uppercase sm:block">
@@ -165,7 +165,7 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
             <Link
               href="/"
               aria-label={tc("home")}
-              className="text-ink inline-flex size-9 items-center justify-center transition hover:opacity-60"
+              className="text-ink hover:bg-pink-soft inline-flex size-10 items-center justify-center rounded-full transition"
             >
               <House className="size-[18px]" strokeWidth={1.5} />
             </Link>
@@ -173,7 +173,7 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
               aria-label={tc("search")}
-              className="text-ink inline-flex size-9 items-center justify-center transition hover:opacity-60"
+              className="text-ink hover:bg-pink-soft inline-flex size-10 items-center justify-center rounded-full transition"
             >
               {searchOpen ? (
                 <X className="size-[18px]" strokeWidth={1.5} />
@@ -184,11 +184,11 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
             <Link
               href="/favorites"
               aria-label={t("favorites")}
-              className="text-ink relative hidden size-9 items-center justify-center transition hover:opacity-60 sm:inline-flex"
+              className="text-ink hover:bg-pink-soft relative hidden size-10 items-center justify-center rounded-full transition sm:inline-flex"
             >
               <Heart className="size-[18px]" strokeWidth={1.5} />
               {favoriteCount > 0 && (
-                <span className="text-cream absolute end-0 top-0 flex size-3.5 items-center justify-center rounded-full bg-teal-900 text-[8px] font-bold">
+                <span className="text-cream absolute end-0.5 top-0.5 flex size-4 items-center justify-center rounded-full bg-teal-700 text-[8px] font-bold">
                   {favoriteCount}
                 </span>
               )}
@@ -199,17 +199,17 @@ export function SiteHeader({ locale, announcement, brand, categories }: HeaderPr
         </div>
 
         {searchOpen && (
-          <div className="border-line bg-paper border-t">
+          <div className="border-line border-t bg-white/95 backdrop-blur">
             <form action={`/${locale}/shop`} className="shell flex gap-2 py-3">
               <input
                 name="q"
                 autoFocus
                 placeholder={tc("search")}
-                className="border-line-strong placeholder:text-muted h-11 w-full border-b bg-transparent px-1 text-sm outline-none focus:border-teal-900"
+                className="border-line-strong placeholder:text-muted bg-cream-50 h-12 w-full rounded-full border px-5 text-sm outline-none focus:border-teal-700"
               />
               <button
                 type="submit"
-                className="text-ink hover:text-ink shrink-0 text-[11px] font-semibold tracking-[0.2em] uppercase transition"
+                className="text-cream shrink-0 rounded-full bg-teal-700 px-6 text-[11px] font-bold tracking-[0.14em] uppercase transition hover:bg-teal-800"
               >
                 {tc("search")}
               </button>

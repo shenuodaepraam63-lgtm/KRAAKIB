@@ -33,7 +33,7 @@ export function CartFreshnessBanner({
       {hasChanges && (
         <div
           role="status"
-          className="mb-6 border border-amber-300 bg-amber-50 p-4 text-amber-900"
+          className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
@@ -79,7 +79,7 @@ export function CartFreshnessBanner({
       {catalogDown && (
         <div
           role="status"
-          className="border-line bg-cream/60 text-muted mb-6 border p-4 text-[12px] leading-relaxed"
+          className="border-line bg-cream/60 text-muted mb-5 rounded-2xl border p-4 text-[12px] leading-relaxed"
         >
           {isAr
             ? "مش قادرين نتأكد من الأسعار والتوفّر دلوقتي. ممكن تكمّلي، وهنأكد السعر النهائي معاكي على الموبايل."

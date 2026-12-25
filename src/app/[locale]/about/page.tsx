@@ -45,23 +45,47 @@ export default async function AboutPage({
 
   return (
     <div>
-      <section className="relative">
-        <div className="relative h-[52vh] min-h-[380px] w-full overflow-hidden">
-          <SettingImage
-            src={img(settings, "about_hero_image", "")}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[65%_center]"
-          />
-          <div className="from-paper via-paper/40 absolute inset-0 bg-gradient-to-t to-transparent" />
-        </div>
-        <div className="shell absolute inset-x-0 bottom-0 pb-8 text-center">
-          <p className="eyebrow mb-2">{T("about_eyebrow", t("eyebrow"))}</p>
-          <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[4rem]">
-            {t("title")}
-          </h1>
+      <section className="shell pt-6 md:pt-10">
+        <div className="from-pink-soft via-cream to-cream-50 ring-line relative overflow-hidden rounded-[2rem] bg-gradient-to-bl ring-1">
+          {img(settings, "about_hero_image", "") ? (
+            <div className="relative h-[34vh] min-h-[240px] w-full md:h-[42vh]">
+              <SettingImage
+                src={img(settings, "about_hero_image", "")}
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-[65%_center]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-teal-950/55 via-transparent to-transparent" />
+            </div>
+          ) : null}
+          <div
+            className={
+              img(settings, "about_hero_image", "")
+                ? "absolute inset-x-0 bottom-0 px-6 pb-8 text-center md:pb-10"
+                : "px-6 py-14 text-center md:py-20"
+            }
+          >
+            <p
+              className={
+                img(settings, "about_hero_image", "")
+                  ? "eyebrow text-cream mb-2"
+                  : "eyebrow mb-2"
+              }
+            >
+              {T("about_eyebrow", t("eyebrow"))}
+            </p>
+            <h1
+              className={
+                img(settings, "about_hero_image", "")
+                  ? "section-title text-cream text-[2.3rem] md:text-[3.2rem]"
+                  : "section-title text-[2.3rem] md:text-[3.2rem]"
+              }
+            >
+              {t("title")}
+            </h1>
+          </div>
         </div>
       </section>
 
@@ -74,7 +98,7 @@ export default async function AboutPage({
 
         <div className="mt-14 grid items-start gap-10 md:grid-cols-2 lg:gap-16">
           <Reveal>
-            <div className="relative aspect-[4/5] overflow-hidden">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem]">
               <SettingImage
                 src={img(settings, "about_image", "")}
                 alt={T("about_story_title", t("storyTitle"))}
@@ -108,7 +132,7 @@ export default async function AboutPage({
       </section>
 
       {/* owner */}
-      <section className="border-line border-y bg-gold-tint">
+      <section className="border-line bg-gold-tint border-y">
         <div className="shell grid items-center gap-8 py-14 md:grid-cols-[auto_1fr] md:py-20">
           <Reveal>
             <div className="relative size-40 overflow-hidden md:size-52">
@@ -123,7 +147,9 @@ export default async function AboutPage({
           </Reveal>
           <Reveal delay={0.08} className="max-w-xl">
             <p className="eyebrow mb-2">{T("owner_role", t("ownerRole"))}</p>
-            <h2 className="display-md text-ink">{T("owner_name", t("ownerTitle"))}</h2>
+            <h2 className="text-ink text-[1.6rem] leading-snug font-extrabold">
+              {T("owner_name", t("ownerTitle"))}
+            </h2>
             <p className="text-ink-soft mt-3 text-[13.5px] leading-loose whitespace-pre-line">
               {T("owner_bio", t("ownerBody"))}
             </p>
@@ -157,7 +183,9 @@ export default async function AboutPage({
       <section className="shell pb-16">
         <div className="relative overflow-hidden bg-teal-900 px-6 py-14 text-center">
           <p className="eyebrow !text-turquoise mb-3">{T("brand_name", tc("brand"))}</p>
-          <h2 className="display-md text-cream">{tc("tagline")}</h2>
+          <h2 className="text-cream text-[1.7rem] leading-snug font-extrabold">
+            {tc("tagline")}
+          </h2>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Button asChild variant="cream">
               <Link href="/shop">{tc("shopNow")}</Link>

@@ -47,11 +47,11 @@ export async function SiteFooter({
   ].filter((s) => Boolean(s.href));
 
   return (
-    <footer className="border-line bg-paper mt-24 border-t">
+    <footer className="border-line bg-cream-50 mt-16 border-t">
       <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <p className="text-ink font-[family-name:var(--font-display)] text-2xl tracking-[0.3em]">
-            Karakeeb
+          <p className="text-ink font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-[0.16em] rtl:tracking-normal">
+            {settingValue(settings, "brand_name", locale)}
           </p>
           <p className="eyebrow mt-1">{tc("tagline")}</p>
           <p className="text-muted mt-5 max-w-xs text-[13px] leading-relaxed">
@@ -60,7 +60,7 @@ export async function SiteFooter({
           <div className="mt-6 flex gap-2">
             {socials.map(({ href, label, Icon }) => {
               const iconClass =
-                "border-line-strong text-ink-soft hover:text-cream hover:shadow-soft inline-flex size-10 items-center justify-center border transition hover:-translate-y-0.5 hover:border-teal-900 hover:bg-teal-900";
+                "border-line-strong text-ink-soft hover:text-cream inline-flex size-10 items-center justify-center rounded-full border bg-white transition hover:-translate-y-0.5 hover:border-teal-700 hover:bg-teal-700";
               // WhatsApp is the one channel worth counting, so it is tracked.
               if (label === "WhatsApp") {
                 return (

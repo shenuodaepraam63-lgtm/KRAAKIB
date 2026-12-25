@@ -1,26 +1,23 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  Instagram,
-  MessageCircle,
-  Quote,
-  Sparkles,
-  Truck,
-} from "lucide-react";
+import { ArrowLeft, Instagram } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
-import { Reveal, RevealMedia } from "@/components/storefront/reveal";
-import { HomeHero } from "@/components/storefront/home-hero";
+import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/storefront/reveal";
 import { ChristmasScene } from "@/components/storefront/christmas-scene";
-import { AutoCarousel } from "@/components/storefront/auto-carousel";
 import { ProductCard } from "@/components/storefront/product-card";
 import { CategoryCard } from "@/components/storefront/category-card";
-import { MESSAGES } from "@/lib/messages";
+import { SectionHeading } from "@/components/storefront/section-heading";
 import { NewsletterForm } from "@/components/storefront/newsletter-form";
-import { TestimonialsCarousel } from "@/components/storefront/testimonials-carousel";
-import { ReviewForm } from "@/components/storefront/review-form";
+import { MESSAGES } from "@/lib/messages";
+import { StoreHero } from "@/components/storefront/home/store-hero";
+import { TrustStrip } from "@/components/storefront/home/trust-strip";
+import {
+  OccasionGrid,
+  type OccasionItem,
+} from "@/components/storefront/home/occasion-grid";
+import { ReviewsWall } from "@/components/storefront/home/reviews-wall";
+import { JourneyBand, type JourneyStep } from "@/components/storefront/home/journey-band";
 import {
   catalogUnavailable,
   getBanners,
@@ -30,15 +27,7 @@ import {
   getTestimonials,
 } from "@/server/services/catalog";
 import { getSettings, settingValue } from "@/server/services/settings";
-import {
-  bannerButton,
-  bannerSubtitle,
-  bannerTitle,
-  img,
-  num,
-  placement,
-  txt,
-} from "@/lib/content";
+import { bannerSubtitle, bannerTitle, img, num, placement, txt } from "@/lib/content";
 import { EmptyState } from "@/components/storefront/empty-state";
 import { SettingImage } from "@/components/storefront/setting-image";
 
@@ -58,549 +47,298 @@ export default async function HomePage({
   const winterTheme = settingValue(s, "winter_theme", locale) === "true";
   const T = (key: string, fallback = "") => txt(s, key, locale, fallback);
 
-  const [
-    categories,
-    featured,
-    newArrivals,
-    bestSellers,
-    testimonials,
-    banners,
-    categoryCounts,
-  ] = await Promise.all([
-    getCategories(),
-    getProducts({ onlyFeatured: true, limit: 8 }),
-    getProducts({ onlyNew: true, limit: 4 }),
-    getProducts({ onlyBestSeller: true, limit: 4 }),
-    getTestimonials(),
-    getBanners(),
-    getCategoryCounts(),
-  ]);
+  const [categories, featured, newArrivals, testimonials, banners, categoryCounts] =
+    await Promise.all([
+      getCategories(),
+      getProducts({ onlyFeatured: true, limit: 8 }),
+      getProducts({ onlyNew: true, limit: 4 }),
+      getTestimonials(),
+      getBanners(),
+      getCategoryCounts(),
+    ]);
 
   const heroBanners = placement(banners, "hero");
   const collectionBanners = placement(banners, "collection");
-  const instagram = T("instagram_url");
-  const gridItems = featured.items.slice(0, 7);
-  const dealItems = featured.items
-    .filter((product) => (product.compare_at_price ?? 0) > product.price)
-    .slice(0, 4);
-  const showcaseCount = Math.max(3, Math.min(6, num(s, "instagram_count", 6)));
-  // The feed strip is content, not code: the owner picks the photos in the
-  // dashboard (banners → Instagram grid) and the count cap lives in settings.
-  const instagramPhotos = placement(banners, "instagram").slice(0, showcaseCount);
+  const instagramPhotos = placement(banners, "instagram").slice(
+    0,
+    Math.max(3, Math.min(6, num(s, "instagram_count", 6)))
+  );
 
-  const why = [1, 2, 3, 4].map((i) => ({
-    title: T(`why${i}_title`),
-    body: T(`why${i}_body`),
+  const heroImage = heroBanners[0]?.image_url || img(s, "hero_image", "/images/hero.jpg");
+  const heroSecondary =
+    heroBanners[1]?.image_url || img(s, "story_image", "/images/editorial-2.jpg");
+
+  const showcase = featured.items.length > 0 ? featured.items : newArrivals.items;
+
+  const pills = [1, 2, 3, 4, 5]
+    .map((n) => th(`pill${n}`))
+    .filter((label) => Boolean(label) && !label.startsWith("home."));
+
+  const tones = [
+    "bg-pink-soft",
+    "bg-turquoise-soft",
+    "bg-lavender-soft",
+    "bg-gold-tint",
+    "bg-cream",
+  ];
+  const fromBanners: OccasionItem[] = collectionBanners.map((banner, i) => ({
+    title: bannerTitle(banner, locale),
+    body: bannerSubtitle(banner, locale),
+    href: banner.link_url || "/shop",
+    tone: tones[i % tones.length],
+  }));
+  const defaults: OccasionItem[] = [1, 2, 3, 4, 5].map((n) => ({
+    title: th(`occ${n}Title`),
+    body: th(`occ${n}Body`),
+    href: "/shop",
+    tone: tones[n - 1],
+  }));
+  const seenTitles = new Set<string>();
+  const occasions: OccasionItem[] = [...fromBanners, ...defaults]
+    .filter((item) => {
+      if (!item.title || seenTitles.has(item.title)) return false;
+      seenTitles.add(item.title);
+      return true;
+    })
+    .slice(0, 5);
+
+  const journeySteps: JourneyStep[] = [1, 2, 3].map((n, i) => ({
+    title: th(`jr${n}Title`),
+    body: th(`jr${n}Body`),
+    image: showcase[i]?.product_images?.[0]?.url ?? "",
   }));
 
   return (
     <>
-      {/* ───────── HERO SLIDER (managed through active hero banners) ───────── */}
-      <HomeHero
-        banners={[...heroBanners, ...collectionBanners]}
-        campaignStartIndex={heroBanners.length}
+      <StoreHero
         locale={locale}
-        kicker={T("hero_kicker")}
-        campaignKicker={isAr ? "اختاري مناسبتك" : "Shop the moment"}
-        title={T("hero_title")}
-        accent={T("hero_title_accent")}
-        description={T("hero_desc")}
-        cta={T("hero_cta")}
-        ctaLink={T("hero_cta_link", "/shop")}
-        secondaryCta={T("hero_secondary_cta")}
-        secondaryLink={T("hero_secondary_link", "/about")}
-        winterTheme={winterTheme}
+        kicker={th("heroKicker")}
+        title={T("hero_title", th("heroTitle"))}
+        accent={T("hero_title_accent", th("heroTitleAccent"))}
+        subtitle={T("hero_desc", th("heroSubtitle"))}
+        primaryCta={T("hero_cta", th("shopNow"))}
+        primaryHref={T("hero_cta_link", "/shop")}
+        secondaryCta={T("hero_secondary_cta", th("occTitle"))}
+        secondaryHref={T("hero_secondary_link", "/shop")}
+        image={heroImage}
+        secondaryImage={heroSecondary}
+        ratingLabel={th("heroVerified")}
+        ratingValue={String(testimonials.length)}
       />
+
+      <TrustStrip items={pills} />
+
       {winterTheme && <ChristmasScene locale={locale} />}
 
-      {/* ───────── FEATURE PILLS ───────── */}
-      <div className="border-line border-y">
-        <div className="shell flex flex-wrap items-center justify-center gap-x-8 gap-y-3 py-4">
-          {[
-            { icon: Truck, key: "pillShipping" },
-            { icon: BadgeCheck, key: "pillCod" },
-            { icon: Sparkles, key: "pillHandmade" },
-            { icon: MessageCircle, key: "pillWhatsapp" },
-          ].map(({ icon: Icon, key }) => (
-            <span
-              key={key}
-              className="text-ink-soft flex items-center gap-2 text-[12px] font-medium"
+      {/* ── CATEGORIES ─────────────────────────────────────────── */}
+      <section id="categories" className="section">
+        <div className="shell">
+          <SectionHeading
+            eyebrow={th("catsEyebrow")}
+            title={T("cat_title", th("catsTitle"))}
+            subtitle={T("cat_subtitle", th("catsSubtitle"))}
+          />
+          {categories.length > 0 ? (
+            <div
+              className={cn(
+                "grid gap-5 sm:grid-cols-2",
+                categories.length <= 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+              )}
             >
-              <Icon className="size-4 shrink-0 text-teal-600" strokeWidth={1.8} />
-              {th(key)}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* ───────── CATEGORIES ───────── */}
-      {categories.length > 0 && (
-        <section className="shell py-12 md:py-16">
-          <Reveal>
-            <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-              <div>
-                <p className="eyebrow mb-2">{tc("categories")}</p>
-                <h2 className="display-md text-ink uppercase">{T("cat_title")}</h2>
-              </div>
-              <p className="text-muted max-w-sm text-[12.5px] leading-relaxed">
-                {T("cat_subtitle")}
-              </p>
+              {categories.slice(0, 8).map((category, i) => (
+                <Reveal key={category.id} delay={i * 0.05}>
+                  <CategoryCard
+                    category={category}
+                    locale={locale}
+                    shopCta={T("category_shop_cta", isAr ? "تسوقي" : "Shop")}
+                    count={categoryCounts[category.slug] ?? 0}
+                  />
+                </Reveal>
+              ))}
             </div>
-          </Reveal>
-          <AutoCarousel locale={locale} label={isAr ? "الأقسام" : "Categories"}>
-            {categories.map((category, i) => (
-              <Reveal key={category.id} delay={i * 0.06}>
-                <CategoryCard
-                  category={category}
-                  locale={locale}
-                  shopCta={T("category_shop_cta")}
-                  count={categoryCounts[category.slug] ?? 0}
-                />
-              </Reveal>
-            ))}
-          </AutoCarousel>
-        </section>
-      )}
+          ) : (
+            <EmptyState
+              title={isAr ? "الأقسام مش متاحة دلوقتي" : "Categories are unavailable"}
+              body={
+                isAr
+                  ? "بنحدّث المتجر، جرّبي تحديث الصفحة بعد شوية."
+                  : "We're updating the shop — please refresh in a moment."
+              }
+            />
+          )}
+        </div>
+      </section>
 
-      {/* ───────── MOMENT & OCCASION COLLECTIONS ───────── */}
-      {collectionBanners.length > 0 && (
-        <section className="shell py-12 md:py-16">
-          <Reveal>
-            <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-              <div>
-                <p className="eyebrow mb-2">{T("brand_name")}</p>
-                <h2 className="display-md text-ink">{tc("collections")}</h2>
-              </div>
+      {/* ── FEATURED PRODUCTS ──────────────────────────────────── */}
+      <section id="products" className="section bg-cream-50">
+        <div className="shell">
+          <SectionHeading
+            eyebrow={th("featuredEyebrow")}
+            title={T("products_title", th("featuredHeading"))}
+            subtitle={T("products_subtitle", th("featuredLine"))}
+            action={
               <Link
                 href="/shop"
-                className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
+                className="inline-flex items-center gap-2 rounded-full border border-teal-700/25 px-5 py-2.5 text-[12px] font-bold text-teal-700 transition hover:bg-teal-700 hover:text-white"
               >
-                {T("products_cta")}
+                {th("shopNow")}
+                <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
               </Link>
-            </div>
-          </Reveal>
-          <AutoCarousel
-            locale={locale}
-            label={isAr ? "كولكشنات المناسبات" : "Occasion collections"}
-            itemClassName="w-[86%] shrink-0 snap-start sm:w-[calc(50%-0.5rem)]"
-          >
-            {collectionBanners.map((banner, i) => (
-              <Reveal key={banner.id} delay={i * 0.06}>
-                <Link
-                  href={banner.link_url || "/shop"}
-                  className="group relative block min-h-[300px] overflow-hidden rounded-2xl bg-teal-950 md:min-h-[360px]"
-                >
-                  {banner.image_url && (
-                    <Image
-                      src={banner.image_url}
-                      alt={bannerTitle(banner, locale)}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition duration-700 group-hover:scale-[1.035]"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-teal-950/85 via-teal-950/20 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-7">
-                    <p className="mb-2 text-[10px] font-semibold tracking-[0.22em] text-white/75 uppercase">
-                      {String(i + 1).padStart(2, "0")} — {T("brand_name")}
-                    </p>
-                    <h3 className="display-md text-white">
-                      {bannerTitle(banner, locale)}
-                    </h3>
-                    {bannerSubtitle(banner, locale) && (
-                      <p className="mt-2 max-w-md text-[13px] leading-relaxed text-white/85">
-                        {bannerSubtitle(banner, locale)}
-                      </p>
-                    )}
-                    <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] uppercase">
-                      {bannerButton(banner, locale) || T("products_cta")}
-                      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </AutoCarousel>
-        </section>
-      )}
-
-      {/* ───────── NEW + BEST ───────── */}
-      {(newArrivals.items.length > 0 || bestSellers.items.length > 0) && (
-        <>
-          <section className="shell py-12 md:py-16">
-            <Reveal>
-              <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-                <div>
-                  <p className="eyebrow mb-2">✧</p>
-                  <h2 className="display-md text-ink uppercase">{T("new_title")}</h2>
-                  <p className="text-muted mt-1 text-[12.5px]">{T("new_subtitle")}</p>
-                </div>
-                <Link
-                  href="/shop?sort=newest"
-                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-                >
-                  {tc("viewAll")}
-                </Link>
-              </div>
-            </Reveal>
-            <AutoCarousel locale={locale} label={isAr ? "وصل حديثاً" : "New arrivals"}>
-              {newArrivals.items.map((product, i) => (
-                <Reveal key={product.id} delay={i * 0.05}>
-                  <ProductCard product={product} locale={locale} />
-                </Reveal>
-              ))}
-            </AutoCarousel>
-
-            {dealItems.length > 0 && (
-              <section className="mt-12" aria-labelledby="home-deals-title">
-                <Reveal>
-                  <div className="border-line mb-7 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
-                    <div>
-                      <p className="eyebrow mb-2">
-                        % — {isAr ? "لفترة محدودة" : "Limited offers"}
-                      </p>
-                      <h2 id="home-deals-title" className="display-md text-ink uppercase">
-                        {T("discounts_title", isAr ? "خصومات مختارة" : "Special offers")}
-                      </h2>
-                    </div>
-                    <Link
-                      href="/shop?sort=featured"
-                      className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-                    >
-                      {tc("viewAll")}
-                    </Link>
-                  </div>
-                </Reveal>
-                <AutoCarousel
-                  locale={locale}
-                  label={isAr ? "خصومات مختارة" : "Special offers"}
-                >
-                  {dealItems.map((product, i) => (
-                    <Reveal key={product.id} delay={i * 0.05}>
-                      <ProductCard product={product} locale={locale} />
-                    </Reveal>
-                  ))}
-                </AutoCarousel>
-              </section>
-            )}
-
-            <Reveal>
-              <div className="border-line mt-12 mb-8 flex flex-wrap items-end justify-between gap-3 border-b pb-5">
-                <div>
-                  <p className="eyebrow mb-2">★</p>
-                  <h2 className="display-md text-ink uppercase">{T("best_title")}</h2>
-                  <p className="text-muted mt-1 text-[12.5px]">{T("best_subtitle")}</p>
-                </div>
-                <Link
-                  href="/shop"
-                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-                >
-                  {tc("viewAll")}
-                </Link>
-              </div>
-            </Reveal>
-            <AutoCarousel locale={locale} label={isAr ? "الأكثر مبيعاً" : "Best sellers"}>
-              {bestSellers.items.map((product, i) => (
-                <Reveal key={product.id} delay={i * 0.05}>
-                  <ProductCard product={product} locale={locale} />
-                </Reveal>
-              ))}
-            </AutoCarousel>
-          </section>
-        </>
-      )}
-
-      {/* ───────── PRODUCT GRID ───────── */}
-      {gridItems.length > 0 && (
-        <>
-          <section className="shell pb-12 md:pb-16">
-            <Reveal>
-              <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="eyebrow mb-2">{T("brand_name")}</p>
-                  <h2 className="display-md text-ink max-w-xl uppercase">
-                    {T("products_title")}
-                  </h2>
-                </div>
-                <Link
-                  href="/shop"
-                  className="link-underline text-ink text-[10.5px] font-semibold tracking-[0.2em] uppercase"
-                >
-                  {T("products_cta")}
-                </Link>
-              </div>
-            </Reveal>
-
-            <AutoCarousel
-              locale={locale}
-              label={isAr ? "منتجات المتجر" : "Store products"}
-            >
-              {gridItems.map((product, i) => (
-                <Reveal key={product.id} delay={(i % 4) * 0.05}>
-                  <ProductCard product={product} locale={locale} priority={i < 3} />
-                </Reveal>
-              ))}
-            </AutoCarousel>
-          </section>
-        </>
-      )}
-
-      {/* No pieces to show: say so plainly instead of leaving a hole where the
-          grid used to be. Distinguished from "empty" because an unreachable
-          database is not the same thing as "nothing in stock". */}
-      {gridItems.length === 0 && (
-        <section className="shell pb-12 md:pb-16">
-          <EmptyState
-            title={
-              catalogUnavailable()
-                ? isAr
-                  ? "مش قادرين نحمّل المنتجات دلوقتي"
-                  : "We can't load the pieces right now"
-                : isAr
-                  ? "مفيش قطع معروضة دلوقتي"
-                  : "Nothing on show right now"
-            }
-            body={
-              catalogUnavailable()
-                ? isAr
-                  ? "في مشكلة مؤقتة عندنا — جرّبي تحدّثي الصفحة بعد شوية."
-                  : "A temporary problem on our side — refresh in a bit."
-                : isAr
-                  ? "بننزّل جديد على طول — بصّي على المتجر تاني قريب."
-                  : "We add new pieces often — check the shop again soon."
-            }
-            action={
-              <Button asChild variant="outline">
-                <Link href="/shop">{tc("shopNow")}</Link>
-              </Button>
             }
           />
-        </section>
-      )}
-
-      {/* ───────── BRAND STORY ───────── */}
-      <section className="border-line bg-gold-tint border-y">
-        <div className="shell grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
-          <Reveal>
-            <div className="bg-gold-soft relative aspect-[4/5] w-full overflow-hidden">
-              <SettingImage
-                src={img(s, "story_image", "")}
-                alt={T("story_title")}
-                fill
-                sizes="(max-width: 768px) 100vw, 45vw"
-                className="object-cover"
-              />
+          {showcase.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
+              {showcase.slice(0, 8).map((product, i) => (
+                <Reveal key={product.id} delay={i * 0.04}>
+                  <ProductCard product={product} locale={locale} priority={i < 2} />
+                </Reveal>
+              ))}
             </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="eyebrow mb-3">{T("story_title")}</p>
-            <h2 className="display-md text-ink">{T("story_title")}</h2>
-            <p className="text-ink-soft mt-4 text-[13.5px] leading-loose">
-              {T("story_body")}
-            </p>
-            <blockquote className="border-teddy text-ink mt-6 border-s-2 ps-4 text-[14px] italic">
-              <Quote className="text-teddy mb-1 size-4" />
-              {T("story_quote")}
-              <footer className="text-muted mt-2 text-[10px] font-semibold tracking-[0.2em] uppercase not-italic">
-                {T("story_author")}
-              </footer>
-            </blockquote>
-            <Button asChild variant="outline" className="mt-7">
-              <Link href="/about">{tc("learnMore")}</Link>
-            </Button>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ───────── WHY ───────── */}
-      <section className="shell py-12 md:py-14">
-        <Reveal>
-          <h2 className="eyebrow mb-6">{T("why_title")}</h2>
-        </Reveal>
-        <div className="border-line grid gap-8 border-t pt-10 sm:grid-cols-2 lg:grid-cols-4">
-          {why.map((item, i) => (
-            <Reveal key={item.title} delay={i * 0.06}>
-              <div>
-                <span className="text-teddy text-[10px] font-semibold tracking-[0.24em] uppercase">
-                  0{i + 1}
-                </span>
-                <h3 className="text-ink mt-2 text-[15px] font-medium">{item.title}</h3>
-                <p className="text-muted mt-1.5 text-[12.5px] leading-relaxed">
-                  {item.body}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* ───────── TESTIMONIALS ───────── */}
-      <section className="text-cream bg-teal-900 py-14 md:py-20">
-        <div className="shell">
-          <Reveal>
-            <div className="mb-10 max-w-lg">
-              <p className="eyebrow !text-turquoise mb-2">
-                {T("home_reviews_eyebrow", isAr ? "آراء" : "Reviews")}
-              </p>
-              <h2 className="display-md text-cream uppercase">
-                {T("testimonials_title")}
-              </h2>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <p className="text-cream/60 text-[13px]">{T("testimonials_subtitle")}</p>
-                {testimonials.length > 0 && (
-                  <span className="border-cream/30 text-cream/85 rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap">
-                    {testimonials.length} {isAr ? "رأي" : "reviews"}
-                  </span>
-                )}
-              </div>
-            </div>
-          </Reveal>
-          {testimonials.length > 0 && (
-            <TestimonialsCarousel testimonials={testimonials} locale={locale} />
+          ) : (
+            <EmptyState
+              title={
+                catalogUnavailable()
+                  ? isAr
+                    ? "المتجر مش متاح دلوقتي"
+                    : "The shop is offline right now"
+                  : isAr
+                    ? "مفيش قطع معروضة"
+                    : "No pieces yet"
+              }
+              body={isAr ? "نضيف جديد قريب." : "New pieces are coming soon."}
+            />
           )}
-          <div className={testimonials.length > 0 ? "mt-10" : ""}>
-            <ReviewForm locale={locale} />
-          </div>
         </div>
       </section>
 
-      {/* ───────── JOURNEY ───────── */}
-      <section className="shell py-12 md:py-16">
-        <Reveal>
-          <div className="border-line mb-8 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-            <div>
-              <p className="eyebrow mb-2">{th("journeyEyebrow")}</p>
-              <h2 className="display-md text-ink uppercase">{th("journeyTitle")}</h2>
-              <p className="text-muted mt-1 text-[12.5px]">{th("journeySubtitle")}</p>
-            </div>
-          </div>
-        </Reveal>
-        <div className="grid gap-6 sm:grid-cols-3">
-          {[1, 2, 3].map((n, i) => {
-            const image = gridItems[i]?.product_images?.[0]?.url;
-            return (
-              <Reveal key={n} delay={i * 0.07}>
-                <div className="border-line group h-full overflow-hidden rounded-2xl border bg-white">
-                  <div
-                    className={
-                      image
-                        ? "relative aspect-[4/3] overflow-hidden"
-                        : "from-pink-soft to-cream-50 relative aspect-[4/3] bg-gradient-to-br"
-                    }
+      {/* ── OCCASIONS ──────────────────────────────────────────── */}
+      <section id="occasions" className="section">
+        <div className="shell">
+          <SectionHeading
+            eyebrow={th("occEyebrow")}
+            title={th("occTitle")}
+            subtitle={th("occSubtitle")}
+          />
+          <OccasionGrid items={occasions} />
+        </div>
+      </section>
+
+      {/* ── REVIEWS ────────────────────────────────────────────── */}
+      <ReviewsWall
+        testimonials={testimonials}
+        locale={locale}
+        eyebrow={th("revEyebrow")}
+        title={th("revTitle")}
+        subtitle={th("revSubtitle")}
+        countLabel={
+          isAr
+            ? `${num(s, "reviews_base", 0) + testimonials.length} رأي`
+            : `${num(s, "reviews_base", 0) + testimonials.length} reviews`
+        }
+        sourceLabel={th("revSource")}
+        authorFallback={th("revAuthor")}
+      />
+
+      {/* ── JOURNEY ────────────────────────────────────────────── */}
+      <JourneyBand
+        eyebrow={th("jrEyebrow")}
+        title={th("jrTitle")}
+        subtitle={th("jrSubtitle")}
+        steps={journeySteps}
+      />
+
+      {/* ── INSTAGRAM ──────────────────────────────────────────── */}
+      {instagramPhotos.length > 0 ? (
+        <section className="section">
+          <div className="shell">
+            <div className="bg-cream rounded-[2rem] px-4 py-10 md:px-10 md:py-14">
+              <SectionHeading
+                eyebrow={th("instaEyebrow")}
+                title={th("instaTitle")}
+                subtitle={
+                  isAr
+                    ? "صور من ورشتنا ومن طلباتكم — تابعونا تشوفوا الجديد أول بأول."
+                    : "Photos from our workshop and your orders — follow along for first looks."
+                }
+                action={
+                  <Link
+                    href={T("instagram_url", "https://instagram.com")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-ink border-ink/15 inline-flex items-center gap-2 rounded-full border bg-white px-5 py-2.5 text-[12px] font-bold transition hover:border-teal-700 hover:text-teal-700"
                   >
-                    {image && (
+                    <Instagram className="size-3.5" />
+                    {isAr ? "تابعينا" : "Follow us"}
+                  </Link>
+                }
+              />
+              <div className="mt-8 grid grid-cols-3 gap-2.5 md:gap-3 lg:grid-cols-6">
+                {instagramPhotos.map((photo) => (
+                  <a
+                    key={photo.id}
+                    href={photo.link_url || T("instagram_url", "#")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group bg-pink-soft relative block aspect-square overflow-hidden rounded-[1.15rem]"
+                  >
+                    {photo.image_url ? (
                       <Image
-                        src={image}
-                        alt={th(`journey${n}Title`)}
+                        src={photo.image_url}
+                        alt={bannerTitle(photo, locale)}
                         fill
-                        sizes="(max-width: 640px) 100vw, 33vw"
+                        sizes="(max-width: 768px) 32vw, 16vw"
                         className="object-cover transition duration-700 group-hover:scale-105"
                       />
-                    )}
-                  </div>
-                  <div className="p-5">
-                    <span className="text-[11px] font-bold tracking-[0.22em] text-teal-600">
-                      0{n}
+                    ) : null}
+                    <span className="text-cream absolute inset-0 flex items-center justify-center bg-teal-950/0 opacity-0 transition group-hover:bg-teal-950/55 group-hover:opacity-100">
+                      <Instagram className="size-5" strokeWidth={1.6} />
                     </span>
-                    <h3 className="text-ink mt-1.5 text-[15px] font-semibold">
-                      {th(`journey${n}Title`)}
-                    </h3>
-                    <p className="text-muted mt-2 text-[12.5px] leading-relaxed">
-                      {th(`journey${n}Body`)}
-                    </p>
-                  </div>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ───────── INSTAGRAM ───────── */}
-      <section className="shell py-12 md:py-14">
-        <Reveal>
-          <div className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-5">
-            <div>
-              <p className="eyebrow mb-2">{T("contact_instagram_handle")}</p>
-              <h2 className="display-md text-ink uppercase">{T("instagram_title")}</h2>
-              <p className="text-muted mt-2 max-w-sm text-[13px]">
-                {T("instagram_body")}
-              </p>
+                  </a>
+                ))}
+              </div>
             </div>
-            {instagram && (
-              <Button asChild variant="outline">
-                <a href={instagram} target="_blank" rel="noopener noreferrer">
-                  <Instagram className="size-3.5" />
-                  {T("instagram_cta", isAr ? "تابعينا" : "Follow us")}
-                </a>
-              </Button>
-            )}
           </div>
-        </Reveal>
-        {instagramPhotos.length > 0 && (
-          <AutoCarousel
-            locale={locale}
-            label={isAr ? "صور إنستجرام" : "Instagram photos"}
-            className="mt-6"
-            itemClassName="w-[62%] shrink-0 snap-start sm:w-[calc(33.333%-0.7rem)]"
-          >
-            {instagramPhotos.map((photo) => (
-              <a
-                key={photo.id}
-                href={photo.link_url || instagram || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative block aspect-square overflow-hidden rounded-xl"
-              >
-                {photo.image_url && (
-                  <Image
-                    src={photo.image_url}
-                    alt={bannerTitle(photo, locale)}
-                    fill
-                    sizes="(max-width: 768px) 33vw, 16vw"
-                    className="object-cover transition duration-700 group-hover:scale-105"
-                  />
-                )}
-                <span className="text-cream absolute inset-0 flex items-center justify-center bg-teal-950/0 opacity-0 transition group-hover:bg-teal-950/60 group-hover:opacity-100">
-                  <Instagram className="size-5" strokeWidth={1.5} />
-                </span>
-              </a>
-            ))}
-          </AutoCarousel>
-        )}
-      </section>
+        </section>
+      ) : null}
 
-      {/* ───────── NEWSLETTER ───────── */}
-      <section className="border-line relative overflow-hidden border-y">
-        <div className="relative h-full">
-          <SettingImage
-            src={img(s, "newsletter_image", "")}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-[70%_center]"
-          />
-          <div className="bg-paper/88 absolute inset-0" />
-          <div className="shell relative py-16 text-center md:py-24">
-            <p className="eyebrow mb-3">
-              {T("newsletter_eyebrow", isAr ? "النشرة البريدية" : "Newsletter")}
-            </p>
-            <h2 className="display-md text-ink mx-auto max-w-xl uppercase">
-              {T("newsletter_title")}
-            </h2>
-            <p className="text-muted mx-auto mt-3 max-w-md text-[13px] leading-relaxed">
-              {T("newsletter_body")}
-            </p>
-            <div className="mx-auto mt-7 max-w-md">
-              <NewsletterForm
-                placeholder={T(
-                  "newsletter_placeholder",
-                  isAr ? "بريدك الإلكتروني" : "Your email address"
-                )}
-                cta={T("newsletter_cta", isAr ? "اشتراك" : "Subscribe")}
-                note={T("newsletter_note")}
-                successLabel={isAr ? MESSAGES.SUBSCRIBED.ar : MESSAGES.SUBSCRIBED.en}
-              />
+      {/* ── NEWSLETTER ─────────────────────────────────────────── */}
+      <section className="section pt-0 md:pt-0">
+        <div className="shell">
+          <div className="border-line from-pink-soft via-cream to-cream-50 overflow-hidden rounded-[2rem] border bg-gradient-to-bl">
+            <div className="grid items-stretch md:grid-cols-[1.05fr_1fr]">
+              <div className="px-6 py-12 md:px-12 md:py-16">
+                <p className="eyebrow mb-3">
+                  {T("newsletter_eyebrow", isAr ? "النشرة البريدية" : "Newsletter")}
+                </p>
+                <h2 className="section-title max-w-lg">{T("newsletter_title")}</h2>
+                <p className="text-ink-soft mt-3 max-w-md text-[13.5px] leading-relaxed">
+                  {T("newsletter_body")}
+                </p>
+                <div className="mt-7 max-w-md">
+                  <NewsletterForm
+                    placeholder={T(
+                      "newsletter_placeholder",
+                      isAr ? "بريدك الإلكتروني" : "Your email address"
+                    )}
+                    cta={T("newsletter_cta", isAr ? "اشتراك" : "Subscribe")}
+                    note={T("newsletter_note")}
+                    successLabel={isAr ? MESSAGES.SUBSCRIBED.ar : MESSAGES.SUBSCRIBED.en}
+                  />
+                </div>
+                <p className="text-muted mt-6 text-[11.5px]">{tc("tagline")}</p>
+              </div>
+              {img(s, "newsletter_image", "") ? (
+                <div className="relative min-h-56 md:min-h-full">
+                  <SettingImage
+                    src={img(s, "newsletter_image", "")}
+                    alt=""
+                    fill
+                    sizes="(max-width: 768px) 100vw, 45vw"
+                    className="object-cover"
+                  />
+                  <div className="from-cream-50/70 absolute inset-0 bg-gradient-to-l to-transparent md:from-transparent md:via-transparent" />
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

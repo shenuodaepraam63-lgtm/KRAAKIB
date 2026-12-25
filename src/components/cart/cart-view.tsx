@@ -47,7 +47,7 @@ export function CartView() {
   if (items.length === 0) {
     return (
       <div className="container-page py-14">
-        <h1 className="display-md text-ink mb-8 uppercase">{t("title")}</h1>
+        <h1 className="section-title mb-8 text-[2.1rem]">{t("title")}</h1>
         <EmptyState
           title={t("empty")}
           body={t("emptyBody")}
@@ -65,13 +65,13 @@ export function CartView() {
     <div className="container-page py-10 md:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="display-md text-ink uppercase">{t("title")}</h1>
+          <h1 className="section-title text-[2.1rem]">{t("title")}</h1>
           <p className="text-muted mt-1 text-sm">{t("items", { count })}</p>
         </div>
         <button
           type="button"
           onClick={() => clear()}
-          className="text-teddy inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:underline"
         >
           <Trash2 className="size-3.5" />
           {t("clearCart")}
@@ -88,9 +88,9 @@ export function CartView() {
           return (
             <div
               key={key}
-              className="border-line flex gap-3 border bg-white p-3 sm:gap-4 sm:p-4"
+              className="border-line flex gap-3 rounded-2xl border bg-white p-3 sm:gap-4 sm:p-4"
             >
-              <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-[#f1ede4] sm:size-28">
+              <div className="bg-pink-soft relative size-24 shrink-0 overflow-hidden rounded-xl sm:size-28">
                 {item.image && (
                   <Image
                     src={item.image}
@@ -123,7 +123,7 @@ export function CartView() {
                     {[item.color, item.size].filter(Boolean).join(" · ")}
                   </p>
                 )}
-                <p className="text-teddy text-xs font-semibold">
+                <p className="text-xs font-bold text-teal-700">
                   {formatPrice(item.price, locale)}
                 </p>
                 <div className="mt-auto flex items-center justify-between gap-2">
@@ -160,7 +160,7 @@ export function CartView() {
 
       {/* Step to the dedicated checkout page — delivery data and the order
           button live there now, one page of their own. */}
-      <div className="border-line mt-6 flex flex-wrap items-center justify-between gap-4 border bg-white p-4 sm:p-5">
+      <div className="border-line mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border bg-white p-4 sm:p-5">
         <div>
           <p className="text-muted text-[11px] tracking-[0.14em] uppercase">
             {t("subtotal")}
@@ -174,13 +174,13 @@ export function CartView() {
               {t("continueShopping")}
             </Link>
           </Button>
-          <Button asChild size="lg" variant="solid">
+          <Button asChild size="lg">
             <Link href="/checkout">{t("checkout")}</Link>
           </Button>
         </div>
       </div>
 
-      <p className="border-line bg-paper text-muted mt-3 border p-3 text-[11px] leading-relaxed">
+      <p className="border-line bg-paper text-muted mt-3 rounded-2xl border p-3 text-[11px] leading-relaxed">
         <ShieldCheck className="mb-1 inline size-3.5" /> {t("checkoutNote")}
       </p>
     </div>
