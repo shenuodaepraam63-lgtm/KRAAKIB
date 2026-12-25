@@ -41,9 +41,7 @@ export default async function PoliciesPage({
         <p className="eyebrow mb-2">
           {t("lastUpdated")}: {new Date().getFullYear()}
         </p>
-        <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[3.6rem]">
-          {t("title")}
-        </h1>
+        <h1 className="section-title text-[2.3rem] md:text-[3rem]">{t("title")}</h1>
 
         <nav className="border-line mt-7 flex flex-wrap gap-x-6 gap-y-2 border-y py-3">
           {sections.map((s) => (
@@ -61,7 +59,9 @@ export default async function PoliciesPage({
           {sections.map(({ id, title, body }, i) => (
             <section key={id} id={id} className="scroll-mt-32 py-8">
               <p className="eyebrow mb-2">0{i + 1}</p>
-              <h2 className="display-md text-ink text-[1.6rem]">{title}</h2>
+              <h2 className="text-ink text-[1.45rem] leading-snug font-extrabold">
+                {title}
+              </h2>
               <p className="text-ink-soft mt-3 text-[13.5px] leading-loose">{body}</p>
             </section>
           ))}

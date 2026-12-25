@@ -201,7 +201,7 @@ export function CheckoutView({
       <div className="container-page py-16">
         <div className="border-line mx-auto max-w-md space-y-4 rounded-2xl border bg-white p-8 text-center">
           <CheckCircle2 className="mx-auto size-11 text-emerald-600" />
-          <h1 className="display-md text-ink">{tch("placedTitle")}</h1>
+          <h1 className="section-title text-[2rem]">{tch("placedTitle")}</h1>
           <p className="text-muted mx-auto max-w-sm text-sm leading-relaxed">
             {tch("placedBody")}
           </p>
@@ -243,7 +243,7 @@ export function CheckoutView({
     <div className="container-page py-10 md:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="display-md text-ink uppercase">{tch("pageTitle")}</h1>
+          <h1 className="section-title text-[2.1rem]">{tch("pageTitle")}</h1>
           <p className="text-muted mt-1 text-sm">{tch("pageSubtitle")}</p>
         </div>
         <Link
@@ -260,12 +260,12 @@ export function CheckoutView({
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:gap-10">
         <div className="space-y-3">
           {/* Compact, read-only bag — quantities are edited back in the cart. */}
-          <div className="border-line divide-line divide-y border bg-white">
+          <div className="border-line divide-line divide-y overflow-hidden rounded-2xl border bg-white">
             {items.map((item) => {
               const key = cartLineKey(item);
               return (
                 <div key={key} className="flex gap-3 p-3 sm:gap-4 sm:p-4">
-                  <div className="relative size-16 shrink-0 overflow-hidden bg-[#f1ede4] sm:size-20">
+                  <div className="bg-pink-soft relative size-16 shrink-0 overflow-hidden rounded-xl sm:size-20">
                     {item.image && (
                       <Image
                         src={item.image}
@@ -445,7 +445,7 @@ export function CheckoutView({
             <Button
               type="submit"
               size="lg"
-              variant="solid"
+              variant="default"
               className="w-full"
               disabled={loading}
             >
@@ -459,7 +459,7 @@ export function CheckoutView({
           </form>
         </div>
 
-        <aside className="border-line h-fit space-y-4 rounded-xl border bg-white p-5 lg:sticky lg:top-28">
+        <aside className="border-line h-fit space-y-4 rounded-2xl border bg-white p-5 shadow-[0_40px_80px_-70px_rgba(42,15,27,0.6)] lg:sticky lg:top-28">
           <h2 className="text-ink text-xl">{tch("summary")}</h2>
           <dl className="space-y-2 text-sm">
             <div className="text-muted flex justify-between">
@@ -485,12 +485,12 @@ export function CheckoutView({
           {!govCode && <p className="text-muted text-[11px]">{tch("pickFeeHint")}</p>}
 
           {freeShippingThreshold > 0 && !freeShipping && (
-            <p className="text-ink bg-gold-tint px-3 py-2 text-[11px] font-medium">
+            <p className="bg-gold-tint rounded-xl px-3 py-2 text-[11px] font-medium text-teal-800">
               {t("freeShippingHint", { amount: formatPrice(remaining, locale) })}
             </p>
           )}
 
-          <details className="border-line group border">
+          <details className="border-line group overflow-hidden rounded-xl border">
             <summary className="text-ink flex cursor-pointer items-center justify-between px-3 py-2.5 text-[11px] font-semibold tracking-[0.14em] uppercase">
               {isAr ? "ملخص الطلب" : "Order summary"}
               <ChevronDown className="size-3.5 transition group-open:rotate-180" />
@@ -527,7 +527,7 @@ export function CheckoutView({
             disabled={loading}
             size="lg"
             className="w-full"
-            variant="solid"
+            variant="default"
           >
             {loading ? (
               <Loader2 className="size-4 animate-spin" />
@@ -537,12 +537,12 @@ export function CheckoutView({
             {loading ? tch("opening") : t("checkout")}
           </Button>
 
-          <p className="border-line bg-paper text-muted border p-3 text-[11px] leading-relaxed">
+          <p className="border-line bg-paper text-muted rounded-xl border p-3 text-[11px] leading-relaxed">
             <ShieldCheck className="mb-1 inline size-3.5" /> {t("checkoutNote")}
           </p>
 
           <p className="text-muted flex items-start gap-1.5 text-[11px]">
-            <Truck className="text-teddy mt-0.5 size-3.5 shrink-0" />
+            <Truck className="mt-0.5 size-3.5 shrink-0 text-teal-700" />
             {shippingNote}
           </p>
         </aside>

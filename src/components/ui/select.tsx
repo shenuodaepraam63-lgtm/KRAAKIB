@@ -17,7 +17,7 @@ function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "border-line-strong text-ink focus-visible:border-ink flex h-11 w-full items-center justify-between gap-2 border bg-white px-3.5 text-sm transition focus-visible:outline-none disabled:opacity-60 [&>span]:truncate",
+        "border-line-strong text-ink focus-visible:ring-pink-soft flex h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-4 text-sm transition focus-visible:border-teal-700 focus-visible:ring-4 focus-visible:outline-none disabled:opacity-60 [&>span]:truncate",
         className
       )}
       {...props}
@@ -41,7 +41,7 @@ function SelectContent({
       <SelectPrimitive.Content
         position={position}
         className={cn(
-          "border-line bg-paper shadow-lift data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 z-50 max-h-80 min-w-[8rem] overflow-hidden border",
+          "border-line shadow-lift data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 z-50 max-h-80 min-w-[8rem] overflow-hidden rounded-2xl border bg-white",
           className
         )}
         {...props}

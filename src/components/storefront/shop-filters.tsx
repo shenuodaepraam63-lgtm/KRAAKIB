@@ -62,7 +62,12 @@ export function ShopFilters({ categories, activeCategory, total }: ShopFiltersPr
   const activeCount = availability.length + (searchParams.get("q") ? 1 : 0);
 
   return (
-    <div className={cn("border-line border-y", pending && "opacity-60")}>
+    <div
+      className={cn(
+        "border-line border-y bg-white/85 backdrop-blur",
+        pending && "opacity-60"
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 py-3">
         {/* categories */}
         <div className="flex flex-1 [scrollbar-width:none] items-center gap-4 overflow-x-auto">
@@ -71,8 +76,10 @@ export function ShopFilters({ categories, activeCategory, total }: ShopFiltersPr
               type="button"
               onClick={() => push((p) => p.delete("category"))}
               className={cn(
-                "text-[11px] font-semibold tracking-[0.18em] whitespace-nowrap uppercase transition",
-                !activeCategoryParam ? "text-ink" : "text-muted hover:text-ink"
+                "rounded-full px-4 py-1.5 text-[11.5px] font-bold whitespace-nowrap transition",
+                !activeCategoryParam
+                  ? "text-cream bg-teal-700"
+                  : "text-ink-soft bg-pink-soft/60 hover:bg-pink-soft"
               )}
             >
               {tc("shop")}
@@ -88,8 +95,10 @@ export function ShopFilters({ categories, activeCategory, total }: ShopFiltersPr
                   : push((p) => p.set("category", c.slug))
               }
               className={cn(
-                "text-[11px] font-semibold tracking-[0.18em] whitespace-nowrap uppercase transition",
-                activeCategoryParam === c.slug ? "text-ink" : "text-muted hover:text-ink"
+                "rounded-full px-4 py-1.5 text-[11.5px] font-bold whitespace-nowrap transition",
+                activeCategoryParam === c.slug
+                  ? "text-cream bg-teal-700"
+                  : "text-ink-soft bg-pink-soft/60 hover:bg-pink-soft"
               )}
             >
               {c.name}
@@ -107,13 +116,13 @@ export function ShopFilters({ categories, activeCategory, total }: ShopFiltersPr
             <button
               type="button"
               onClick={() => setOpenPanel(openPanel === "sort" ? null : "sort")}
-              className="text-ink flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase"
+              className="text-ink border-line flex items-center gap-1.5 rounded-full border bg-white px-4 py-1.5 text-[11px] font-bold hover:border-teal-700 hover:text-teal-700"
             >
               {t("sortLabel")}
               <ChevronDown className="size-3" strokeWidth={1.5} />
             </button>
             {openPanel === "sort" && (
-              <div className="border-line bg-paper shadow-soft absolute end-0 top-full z-40 mt-2 min-w-48 border p-1.5">
+              <div className="border-line absolute end-0 top-full z-40 mt-2 min-w-48 rounded-2xl border bg-white p-1.5 shadow-[0_30px_60px_-40px_rgba(42,15,27,0.5)]">
                 {SORTS.map((s) => (
                   <button
                     key={s.value}
@@ -140,7 +149,7 @@ export function ShopFilters({ categories, activeCategory, total }: ShopFiltersPr
           <button
             type="button"
             onClick={() => setOpenPanel(openPanel === "filter" ? null : "filter")}
-            className="text-ink flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase"
+            className="text-ink border-line flex items-center gap-1.5 rounded-full border bg-white px-4 py-1.5 text-[11px] font-bold hover:border-teal-700 hover:text-teal-700"
           >
             <SlidersHorizontal className="size-3.5" strokeWidth={1.5} />
             {t("filters")}

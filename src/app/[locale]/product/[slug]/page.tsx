@@ -122,7 +122,10 @@ export default async function ProductPage({
 
   const isAr = locale === "ar";
   const availability = availabilityOf(product);
-  const productType = PRODUCT_TYPE_LABELS[product.product_type];
+  // product_type is optional in the catalogue; never let a missing value
+  // take the whole product page down.
+  const productType =
+    PRODUCT_TYPE_LABELS[product.product_type] ?? PRODUCT_TYPE_LABELS.ready_made;
   const name = isAr ? product.name_ar : product.name_en;
   const description = isAr ? product.description_ar : product.description_en;
   const customizationNotes = isAr
@@ -208,21 +211,40 @@ export default async function ProductPage({
           )}
           <h1 className="display-md text-ink mt-2">{name}</h1>
 
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <span className="text-ink text-[17px] font-semibold">
+          <div className="mt-4 flex flex-wrap items-end gap-x-3 gap-y-2">
+            <span className="text-ink text-[26px] leading-none font-extrabold tracking-tight">
               {formatPrice(product.price, locale)}
             </span>
             {onSale && (
               <>
-                <span className="text-muted text-[13px] line-through">
+                <span className="text-muted pb-1 text-[13px] line-through">
                   {formatPrice(product.compare_at_price!, locale)}
                 </span>
-                <span className="bg-ink text-paper px-2 py-1 text-[9px] font-semibold tracking-[0.16em] uppercase">
-                  {txt(settings, "product_sale_label", locale, isAr ? "خصم" : "Sale")}
+                <span className="text-cream mb-0.5 rounded-full bg-teal-700 px-2.5 py-1 text-[10.5px] font-bold">
+                  {txt(settings, "product_sale_label", locale, isAr ? "خصم" : "Sale")}{" "}
+                  {Math.round(
+                    ((product.compare_at_price! - product.price) /
+                      product.compare_at_price!) *
+                      100
+                  )}
+                  %
                 </span>
               </>
             )}
-            <span className="text-teddy ms-auto text-[10px] tracking-[0.16em] uppercase">
+            <span
+              className={
+                availability.key === "available"
+                  ? "bg-pink-soft ms-auto mb-0.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold text-teal-700"
+                  : "text-muted bg-paper ring-line ms-auto mb-0.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ring-1"
+              }
+            >
+              <span
+                className={
+                  availability.key === "available"
+                    ? "size-1.5 rounded-full bg-teal-700"
+                    : "bg-muted size-1.5 rounded-full"
+                }
+              />
               {isAr ? availability.ar : availability.en}
             </span>
           </div>

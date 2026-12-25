@@ -80,14 +80,14 @@ export default async function ShopPage({
       <div className="shell pt-10 md:pt-14">
         <div className="mb-7 max-w-2xl">
           <p className="eyebrow mb-2">{t("allProducts")}</p>
-          <h1 className="display-xl text-ink text-[2.6rem] uppercase md:text-[3.6rem]">
-            {heading}
-          </h1>
-          <p className="text-muted mt-3 text-[13px] leading-relaxed">{t("subtitle")}</p>
+          <h1 className="section-title text-[2.4rem] md:text-[3.2rem]">{heading}</h1>
+          <p className="text-muted mt-3 max-w-md text-[13.5px] leading-relaxed">
+            {t("subtitle")}
+          </p>
 
           {/* Make it obvious that search is live, and what it matched. */}
           {q && (
-            <p className="text-ink bg-gold-tint mt-4 inline-flex flex-wrap items-center gap-2 px-3 py-2 text-[12px]">
+            <p className="text-ink bg-pink-soft mt-4 inline-flex flex-wrap items-center gap-2 rounded-full px-4 py-2 text-[12px]">
               <Search className="size-3.5 shrink-0" />
               {T(
                 "search_results_for",
@@ -106,7 +106,7 @@ export default async function ShopPage({
         </div>
       </div>
 
-      <div className="bg-paper/95 sticky top-[6.25rem] z-30 backdrop-blur md:top-[7rem]">
+      <div className="sticky top-[6.25rem] z-30 md:top-[7rem]">
         <div className="shell">
           <ShopFilters
             categories={categories.map((c) => ({

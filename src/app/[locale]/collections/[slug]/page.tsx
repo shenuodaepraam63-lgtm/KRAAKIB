@@ -129,11 +129,11 @@ export default async function CollectionPage({
               className="object-cover object-center"
             />
           )}
-          <div className="from-[#061d2a]/85 via-[#061d2a]/30 to-transparent absolute inset-0 bg-gradient-to-t" />
+          <div className="absolute inset-0 bg-gradient-to-t from-teal-950/85 via-teal-950/30 to-transparent" />
         </div>
         <div className="shell absolute inset-0 flex flex-col justify-end pb-8">
           <p className="eyebrow text-cream/70 mb-2">{collectionEyebrow}</p>
-          <h1 className="display-xl text-cream text-[2.5rem] uppercase md:text-[4rem]">
+          <h1 className="text-cream text-[2.4rem] leading-[1.1] font-extrabold tracking-tight md:text-[3.4rem]">
             {locale === "ar" ? category.name_ar : category.name_en}
           </h1>
           <p className="text-cream/80 mt-2 max-w-xl text-[13px] leading-relaxed">
@@ -142,7 +142,7 @@ export default async function CollectionPage({
         </div>
       </section>
 
-      <div className="bg-paper/95 sticky top-[6.25rem] z-30 backdrop-blur md:top-[7rem]">
+      <div className="sticky top-[6.25rem] z-30 md:top-[7rem]">
         <div className="shell">
           <ShopFilters
             categories={categories.map((c) => ({
@@ -157,9 +157,14 @@ export default async function CollectionPage({
 
       <div className="shell py-8 md:py-10">
         {items.length === 0 ? (
-          <p className="border-line text-muted border bg-white px-6 py-16 text-center text-sm">
-            {t("noProducts")}
-          </p>
+          <EmptyState
+            title={t("noProducts")}
+            action={
+              <Button asChild>
+                <Link href="/shop">{tc("viewAll")}</Link>
+              </Button>
+            }
+          />
         ) : (
           <ProductGrid
             initialProducts={items}
