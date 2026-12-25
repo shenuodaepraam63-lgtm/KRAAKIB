@@ -9,13 +9,7 @@ import { usePathname } from "next/navigation";
  * animation (~3s, runs once per visit) — the bear gives a wave when the
  * scene arrives. Re-mounts on navigation so the wave replays.
  */
-export function SantaBear({
-  alt,
-  className = "",
-}: {
-  alt: string;
-  className?: string;
-}) {
+export function SantaBear({ alt, className = "" }: { alt: string; className?: string }) {
   const pathname = usePathname();
   return (
     <div key={pathname} className={`santa-bear relative ${className}`}>

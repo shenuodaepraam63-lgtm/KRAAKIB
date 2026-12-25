@@ -85,7 +85,7 @@ export function ReviewForm({ locale }: { locale: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="border-cream/40 text-cream hover:bg-cream/10 inline-flex h-11 items-center justify-center border px-6 text-[11px] font-semibold tracking-[0.18em] uppercase transition"
+        className="border-cream/40 text-cream hover:bg-cream/10 inline-flex h-11 items-center justify-center rounded-full border px-7 text-[11px] font-semibold tracking-[0.18em] uppercase transition"
       >
         {t("cta")}
       </button>
@@ -95,7 +95,7 @@ export function ReviewForm({ locale }: { locale: string }) {
   return (
     <form
       onSubmit={submit}
-      className="border-cream/15 bg-cream/5 max-w-2xl border p-5 md:p-6"
+      className="border-cream/15 bg-cream/5 max-w-2xl rounded-2xl border p-5 md:p-6"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -110,7 +110,7 @@ export function ReviewForm({ locale }: { locale: string }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
-            className="border-cream/25 text-cream placeholder:text-cream/35 focus:border-turquoise h-11 w-full border bg-teal-950/50 px-3 text-sm outline-none"
+            className="border-cream/25 text-cream placeholder:text-cream/35 focus:border-turquoise h-11 w-full rounded-full border bg-teal-950/50 px-4 text-sm outline-none"
           />
         </div>
         <div className="space-y-1.5">
@@ -129,7 +129,7 @@ export function ReviewForm({ locale }: { locale: string }) {
             onChange={(e) => setPhone(e.target.value)}
             maxLength={20}
             placeholder="01xxxxxxxxx"
-            className="border-cream/25 text-cream placeholder:text-cream/35 focus:border-turquoise h-11 w-full border bg-teal-950/50 px-3 text-sm outline-none"
+            className="border-cream/25 text-cream placeholder:text-cream/35 focus:border-turquoise h-11 w-full rounded-full border bg-teal-950/50 px-4 text-sm outline-none"
           />
           <p className="text-cream/45 text-[10.5px]">{t("phoneHint")}</p>
         </div>
@@ -187,7 +187,7 @@ export function ReviewForm({ locale }: { locale: string }) {
           rows={4}
           maxLength={MAX}
           placeholder={t("placeholder")}
-          className="border-cream/25 text-cream placeholder:text-cream/35 focus:border-turquoise w-full resize-none border bg-teal-950/50 px-3 py-2.5 text-sm leading-relaxed outline-none"
+          className="border-cream/25 text-cream placeholder:text-cream/35 focus:border-turquoise w-full resize-none rounded-2xl border bg-teal-950/50 px-4 py-3 text-sm leading-relaxed outline-none"
         />
       </div>
 
@@ -201,7 +201,7 @@ export function ReviewForm({ locale }: { locale: string }) {
         <button
           type="submit"
           disabled={sending}
-          className="bg-cream inline-flex h-11 items-center justify-center gap-2 px-6 text-[11px] font-semibold tracking-[0.18em] text-teal-900 uppercase transition hover:bg-white disabled:opacity-60"
+          className="bg-cream inline-flex h-11 items-center justify-center gap-2 rounded-full px-7 text-[11px] font-semibold tracking-[0.18em] text-teal-900 uppercase transition hover:bg-white disabled:opacity-60"
         >
           {sending && <Loader2 className="size-3.5 animate-spin" />}
           {t("submit")}

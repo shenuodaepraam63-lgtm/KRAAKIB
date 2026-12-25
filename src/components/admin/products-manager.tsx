@@ -206,7 +206,7 @@ export function ProductsManager({
         </Button>
       </div>
 
-      <div className="border-line overflow-x-auto rounded-none border bg-white">
+      <div className="border-line overflow-x-auto rounded-xl border bg-white">
         <table className="w-full min-w-[720px] text-sm">
           <thead className="bg-cream/60 text-muted text-[11px] tracking-wider uppercase">
             <tr>
@@ -294,7 +294,7 @@ export function ProductsManager({
 
       {form && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-teal-950/40 p-4 backdrop-blur-sm">
-          <div className="border-line shadow-lift my-6 w-full max-w-3xl rounded-none border bg-white">
+          <div className="border-line shadow-lift my-6 w-full max-w-3xl rounded-xl border bg-white">
             <div className="border-line flex items-center justify-between border-b p-4">
               <h2 className="text-ink text-lg font-semibold">
                 {form.id ? "تعديل المنتج" : "منتج جديد"}
@@ -466,7 +466,7 @@ export function ProductsManager({
                 />
               </Field>
 
-              <div className="bg-paper grid gap-3 rounded-none p-3 sm:col-span-2 sm:grid-cols-2">
+              <div className="bg-paper grid gap-3 rounded-xl p-3 sm:col-span-2 sm:grid-cols-2">
                 {(
                   [
                     ["is_featured", "منتج مميز (الرئيسية)"],

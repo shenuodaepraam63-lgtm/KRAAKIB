@@ -36,7 +36,7 @@ export function ProductGallery({
           ))}
         </div>
       )}
-      <div className="relative aspect-[4/5] flex-1 overflow-hidden bg-[#f1ede4]">
+      <div className="bg-gold-tint relative aspect-[4/5] flex-1 overflow-hidden">
         {list[active]?.url && (
           <Image
             src={list[active].url}

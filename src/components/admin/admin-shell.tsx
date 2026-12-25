@@ -122,7 +122,7 @@ export function AdminShell({
   const account = (
     <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-3">
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-900">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-pink-soft text-sm font-bold text-teal-800">
           {initials}
         </span>
         <div className="min-w-0 flex-1">

@@ -4,11 +4,11 @@ import { SantaBear } from "@/components/storefront/santa-bear";
 
 const LIGHT_STRING = [
   { left: "8%", delay: "0s", color: "#f1ce7c" },
-  { left: "20%", delay: "1.1s", color: "#60c6c9" },
+  { left: "20%", delay: "1.1s", color: "#ff9db1" },
   { left: "34%", delay: "0.5s", color: "#efb7c7" },
   { left: "50%", delay: "1.7s", color: "#fff1cf" },
   { left: "65%", delay: "0.2s", color: "#f1ce7c" },
-  { left: "80%", delay: "1.3s", color: "#a8e2df" },
+  { left: "80%", delay: "1.3s", color: "#ffdce4" },
   { left: "92%", delay: "0.9s", color: "#f1ce7c" },
 ];
 
@@ -26,7 +26,10 @@ export function ChristmasScene({ locale }: { locale: string }) {
     <section className="shell py-6 md:py-8" aria-labelledby="christmas-scene-title">
       <div className="winter-christmas-scene relative isolate overflow-hidden border px-5 py-7 md:px-10 md:py-9">
         {/* twinkle light string across the top */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-8" aria-hidden>
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-8"
+          aria-hidden
+        >
           {LIGHT_STRING.map((l, i) => (
             <span
               key={i}
@@ -43,7 +46,10 @@ export function ChristmasScene({ locale }: { locale: string }) {
         </div>
 
         {/* warm glow behind the diorama */}
-        <span className="christmas-glow pointer-events-none absolute inset-y-0 end-0 z-0 w-1/2" aria-hidden />
+        <span
+          className="christmas-glow pointer-events-none absolute inset-y-0 end-0 z-0 w-1/2"
+          aria-hidden
+        />
 
         <div className="relative z-10 grid items-center gap-7 md:grid-cols-[1fr_1.05fr] md:gap-8">
           <div className="max-w-md">

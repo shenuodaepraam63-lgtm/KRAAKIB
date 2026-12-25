@@ -4,20 +4,22 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* Brand palette */
-  --color-teal-950: #00262c;
-  --color-teal-900: #00343c;
-  --color-teal-800: #0a4750;
-  --color-teal-700: #105a64;
-  --color-teal-600: #1a737f;
-  --color-turquoise: #69dce4;
-  --color-turquoise-soft: #c9f4f6;
-  --color-cream: #fff0cc;
-  --color-cream-50: #fbf8f2;
+  /* Brand palette — rose gift shop (fares-gift style): berry darks,
+     blush accents, warm ivory paper. Token names stay identical so every
+     surface across the platform flips with them. */
+  --color-teal-950: #2b0713;
+  --color-teal-900: #48101f;
+  --color-teal-800: #6f1735;
+  --color-teal-700: #a81e4b;
+  --color-teal-600: #d92e57;
+  --color-turquoise: #ff9db1;
+  --color-turquoise-soft: #ffdce4;
+  --color-cream: #fff1ef;
+  --color-cream-50: #fff9f7;
   --color-teddy: #c98960;
   --color-teddy-soft: #e5bea1;
-  --color-pink: #f5b6d5;
-  --color-pink-soft: #fbe6ef;
+  --color-pink: #f7b0c9;
+  --color-pink-soft: #fde7ef;
   --color-lavender: #b8a1f1;
   --color-lavender-soft: #e3dcfa;
   /* Third accent — warm gold. Used for prices, sale badges and CTA warmth. */
@@ -25,14 +27,14 @@
   --color-gold-soft: #f0e0c4;
   --color-gold-tint: #faf3e6;
 
-  /* Editorial neutrals */
-  --color-paper: #faf8f4;
-  --color-ink: #16150f;
-  --color-ink-soft: #3d3a30;
-  --color-muted: #7b776b;
-  --color-line: #e6e1d6;
-  --color-line-strong: #d3ccbc;
-  --color-page: #faf8f4;
+  /* Editorial neutrals — warm blush */
+  --color-paper: #fdf8f6;
+  --color-ink: #201216;
+  --color-ink-soft: #4b3239;
+  --color-muted: #8d757b;
+  --color-line: #f1e3e2;
+  --color-line-strong: #e5cece;
+  --color-page: #fdf8f6;
 
   --font-display: var(--font-cormorant), "Times New Roman", Georgia, serif;
   --font-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -134,7 +136,7 @@
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-muted);
+    color: var(--color-teal-700);
   }
   [dir="rtl"] .eyebrow {
     font-family: var(--font-arabic-body);
@@ -448,30 +450,31 @@
 
 /* Optional winter season palette: enabled from Admin → Settings. */
 body.winter-theme {
-  /* Pull the seasonal palette from the supplied Karakeeb artwork. */
-  --color-teal-950: #061d2a;
-  --color-teal-900: #082333;
-  --color-teal-800: #103b4b;
-  --color-teal-700: #287c85;
-  --color-teal-600: #60c6c9;
-  --color-turquoise: #60c6c9;
-  --color-turquoise-soft: #a8e2df;
-  --color-cream: #fff1cf;
-  --color-cream-50: #fff8e8;
+  /* Seasonal night palette: deep berry instead of navy, blush accents
+     instead of teal — same snow and diorama, new brand colors. */
+  --color-teal-950: #190510;
+  --color-teal-900: #2b0a15;
+  --color-teal-800: #4d1128;
+  --color-teal-700: #b03060;
+  --color-teal-600: #ff9db1;
+  --color-turquoise: #ff9db1;
+  --color-turquoise-soft: #ffdce4;
+  --color-cream: #fff1ef;
+  --color-cream-50: #fff9f7;
   --color-teddy: #c98968;
   --color-teddy-soft: #e9b394;
-  --color-pink: #efb7c7;
+  --color-pink: #f4a9be;
   --color-pink-soft: #f9e0e6;
   --color-gold: #a67a34;
   --color-gold-soft: #f1ce7c;
-  --color-gold-tint: #fff6df;
-  --color-paper: #071e2b;
-  --color-ink: #fff1cf;
-  --color-ink-soft: #c8dadd;
-  --color-muted: #bfd0d4;
-  --color-line: #347384;
-  --color-line-strong: #60c6c9;
-  --color-page: #071e2b;
+  --color-gold-tint: #fdf0ec;
+  --color-paper: #190510;
+  --color-ink: #fff1ef;
+  --color-ink-soft: #e9c9d0;
+  --color-muted: #cfa9b2;
+  --color-line: #7c2b44;
+  --color-line-strong: #ff9db1;
+  --color-page: #190510;
 }
 
 .winter-theme main {
@@ -482,10 +485,10 @@ body.winter-theme {
      background-image glows below are translucent, so snow stays visible
      through this element while cards/sections remain readable above it. */
   background-image:
-    radial-gradient(ellipse at 14% 9%, rgb(96 198 201 / 10%), transparent 36%),
+    radial-gradient(ellipse at 14% 9%, rgb(255 157 177 / 10%), transparent 36%),
     radial-gradient(ellipse at 86% 24%, rgb(241 206 124 / 9%), transparent 34%),
     radial-gradient(1.5px 1.5px at 18px 22px, rgb(255 241 207 / 78%) 98%, transparent),
-    radial-gradient(1px 1px at 91px 77px, rgb(168 226 223 / 68%) 98%, transparent);
+    radial-gradient(1px 1px at 91px 77px, rgb(255 220 228 / 68%) 98%, transparent);
   background-size:
     auto,
     auto,
@@ -494,38 +497,38 @@ body.winter-theme {
 }
 
 .winter-theme main .bg-white {
-  background-color: #fff8e8;
+  background-color: #fff9f7;
 }
 
 .winter-theme .product-card {
-  border: 1px solid rgb(96 198 201 / 58%);
-  background: linear-gradient(155deg, #fff8e8 0%, #f5e9cf 100%);
+  border: 1px solid rgb(255 157 177 / 58%);
+  background: linear-gradient(155deg, #fff9f7 0%, #f9e7e6 100%);
   padding: 0.35rem;
-  color: #071e2b;
+  color: #190510;
 }
 
 .winter-theme .product-card .card-media {
-  background-color: #fff8e8;
+  background-color: #fff9f7;
 }
 
 .winter-theme .product-card .text-ink {
-  color: #071e2b;
+  color: #190510;
 }
 
 .winter-theme .product-card .text-ink-soft,
 .winter-theme .product-card .text-muted {
-  color: #47636a;
+  color: #7a5560;
 }
 
 .winter-theme .winter-section::before,
 .winter-theme .winter-section::after {
   position: absolute;
   z-index: 2;
-  color: rgb(96 198 201 / 72%);
+  color: rgb(255 157 177 / 72%);
   font-size: 1rem;
   line-height: 1;
   pointer-events: none;
-  text-shadow: 0 0 14px rgb(96 198 201 / 18%);
+  text-shadow: 0 0 14px rgb(255 157 177 / 18%);
 }
 
 .winter-theme .winter-section::before {
@@ -545,16 +548,16 @@ body.winter-theme {
 /* Christmas diorama: same dark winter palette, new scene. The bear + trees
    live entirely inside the winter_theme toggle (Admin → Settings). */
 body.winter-theme .winter-christmas-scene {
-  border-color: rgb(96 198 201 / 62%);
+  border-color: rgb(255 157 177 / 62%);
   color: #fff1cf;
   background:
     radial-gradient(ellipse at 82% 12%, rgb(241 206 124 / 16%), transparent 38%),
-    radial-gradient(ellipse at 12% 88%, rgb(96 198 201 / 12%), transparent 42%),
-    linear-gradient(115deg, #061d2a 0%, #0d3442 68%, #123b47 100%);
+    radial-gradient(ellipse at 12% 88%, rgb(255 157 177 / 12%), transparent 42%),
+    linear-gradient(115deg, #190510 0%, #34101f 68%, #4a1428 100%);
 }
 
 body.winter-theme .winter-christmas-scene h2 {
-  color: #60c6c9;
+  color: #ff9db1;
 }
 
 body.winter-theme .winter-christmas-scene .eyebrow {
@@ -562,11 +565,11 @@ body.winter-theme .winter-christmas-scene .eyebrow {
 }
 
 body.winter-theme .winter-christmas-scene p:not(.eyebrow) {
-  color: #d8e6e4;
+  color: #ecd2d8;
 }
 
 body.winter-theme .winter-christmas-scene .christmas-cta {
-  border-color: #60c6c9;
+  border-color: #ff9db1;
   color: #fff1cf;
 }
 
@@ -577,7 +580,11 @@ body.winter-theme .winter-christmas-scene .christmas-cta:hover {
 
 /* Warm auroral glow behind the diorama */
 .christmas-glow {
-  background: radial-gradient(ellipse at 78% 62%, rgb(241 206 124 / 22%), transparent 58%);
+  background: radial-gradient(
+    ellipse at 78% 62%,
+    rgb(241 206 124 / 22%),
+    transparent 58%
+  );
   filter: blur(10px);
 }
 
@@ -644,67 +651,183 @@ body.winter-theme .winter-christmas-scene .christmas-cta:hover {
  */
 
 /* The pale fills are painted by tokens that stay pale under winter
-   (paper-50 → #fff8e8, gold-tint → #fff6df …); force light fills dark text. */
+   (paper-50 → #fff9f7, gold-tint → #fdf0ec …); force light fills dark text. */
 .winter-theme .bg-white {
-  background-color: #fff8e8;
+  background-color: #fff9f7;
 }
 .winter-theme .bg-gold-tint {
-  background-color: #f7eed8;
+  background-color: #faecea;
 }
 
 .winter-theme .bg-lavender-soft\/40 {
   background-color: #e6dcf3;
 }
 
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40) :is(.text-ink),
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-ink {
-  color: #071e2b;
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  )
+  :is(.text-ink),
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  ).text-ink {
+  color: #190510;
 }
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40) :is(.text-ink-soft, .text-muted, .eyebrow),
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-ink-soft,
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-muted,
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).eyebrow {
-  color: #45626c;
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  )
+  :is(.text-ink-soft, .text-muted, .eyebrow),
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  ).text-ink-soft,
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  ).text-muted,
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  ).eyebrow {
+  color: #7a5560;
 }
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40) :is(.text-teddy),
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-teddy {
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  )
+  :is(.text-teddy),
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  ).text-teddy {
   color: #8f5f36;
 }
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40) :is(.text-gold),
-.winter-theme :is(.bg-white, .bg-gold-tint, .bg-cream, .bg-cream\/50, .bg-cream\/60, .bg-turquoise-soft, .bg-pink-soft, .bg-lavender-soft, .bg-lavender-soft\/40).text-gold {
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  )
+  :is(.text-gold),
+.winter-theme
+  :is(
+    .bg-white,
+    .bg-gold-tint,
+    .bg-cream,
+    .bg-cream\/50,
+    .bg-cream\/60,
+    .bg-turquoise-soft,
+    .bg-pink-soft,
+    .bg-lavender-soft,
+    .bg-lavender-soft\/40
+  ).text-gold {
   color: #8a6224;
 }
 
 /* Placeholders inside pale fills */
 .winter-theme :is(.bg-white, .bg-gold-tint) input::placeholder,
 .winter-theme :is(.bg-white, .bg-gold-tint) textarea::placeholder {
-  color: #45626c;
+  color: #7a5560;
   opacity: 1;
 }
 
 /* Hover tints reveal light surfaces too (hero/carousel arrows, contact
    cards, shop look-card, sort dropdown, header category dropdown) */
 .winter-theme .hover\:bg-white:hover {
-  background-color: #fff8e8;
-  color: #071e2b;
+  background-color: #fff9f7;
+  color: #190510;
 }
 .winter-theme .hover\:bg-white:hover :is(.text-ink),
 .winter-theme .hover\:bg-white:hover.text-ink {
-  color: #071e2b;
+  color: #190510;
 }
-.winter-theme .hover\:bg-white:hover :is(.text-ink-soft, .text-muted, .eyebrow, .text-teddy, .text-gold),
+.winter-theme
+  .hover\:bg-white:hover
+  :is(.text-ink-soft, .text-muted, .eyebrow, .text-teddy, .text-gold),
 .winter-theme .hover\:bg-white:hover.text-ink-soft,
 .winter-theme .hover\:bg-white:hover.text-muted,
 .winter-theme .hover\:bg-white:hover.eyebrow,
 .winter-theme .hover\:bg-white:hover.text-teddy,
 .winter-theme .hover\:bg-white:hover.text-gold {
-  color: #45626c;
+  color: #7a5560;
 }
 .winter-theme .hover\:bg-cream\/50:hover,
 .winter-theme .hover\:bg-cream\/60:hover,
 .winter-theme .focus\:bg-cream\/60:focus {
-  background-color: #f6ecd4;
-  color: #071e2b;
+  background-color: #f9e9e6;
+  color: #190510;
 }
 .winter-theme .hover\:bg-cream\/50:hover :is(.text-ink),
 .winter-theme .hover\:bg-cream\/50:hover.text-ink,
@@ -712,7 +835,7 @@ body.winter-theme .winter-christmas-scene .christmas-cta:hover {
 .winter-theme .hover\:bg-cream\/60:hover.text-ink,
 .winter-theme .focus\:bg-cream\/60:focus :is(.text-ink),
 .winter-theme .focus\:bg-cream\/60:focus.text-ink {
-  color: #071e2b;
+  color: #190510;
 }
 .winter-theme .hover\:bg-cream\/50:hover :is(.text-ink-soft, .text-muted, .eyebrow),
 .winter-theme .hover\:bg-cream\/50:hover.text-ink-soft,
@@ -723,30 +846,30 @@ body.winter-theme .winter-christmas-scene .christmas-cta:hover {
 .winter-theme .focus\:bg-cream\/60:focus :is(.text-ink-soft, .text-muted),
 .winter-theme .focus\:bg-cream\/60:focus.text-ink-soft,
 .winter-theme .focus\:bg-cream\/60:focus.text-muted {
-  color: #45626c;
+  color: #7a5560;
 }
 
 /* Hovering an outlined button on a pale surface (story → Learn more) must
    stay legible on the cream fill, not invert illegibly. */
 .winter-theme .bg-gold-tint :is(.bg-transparent.text-ink) {
-  color: #071e2b;
-  border-color: #45626c;
+  color: #190510;
+  border-color: #7a5560;
 }
 .winter-theme .bg-gold-tint :is(.bg-transparent.text-ink):hover {
-  background-color: #071e2b;
-  border-color: #071e2b;
+  background-color: #190510;
+  border-color: #190510;
   color: #fff1cf;
 }
 
 /* A solid button on a pale surface (owner CTA) keeps a dark pill. */
 .winter-theme .bg-gold-tint :is(.bg-ink) {
-  background-color: #071e2b;
-  border-color: #071e2b;
+  background-color: #190510;
+  border-color: #190510;
   color: #fff1cf;
 }
 .winter-theme .bg-gold-tint :is(.bg-ink):hover {
-  background-color: #103b4b;
-  border-color: #103b4b;
+  background-color: #4d1128;
+  border-color: #4d1128;
   color: #fff1cf;
 }
 
@@ -757,7 +880,7 @@ body.winter-theme .winter-christmas-scene .christmas-cta:hover {
 
 /* Hero subheading — the teal-800 accent is dark on the winter hero. */
 .winter-theme .hero-subheading {
-  color: #7fd8db;
+  color: #ff9db1;
 }
 
 .santa-bear-wave {

@@ -106,7 +106,20 @@
     "newsletterPlaceholder": "بريدك الإلكتروني",
     "newsletterCta": "اشتراك",
     "newsletterNote": "هنبعتلك بس الجديد، وممكن تلغي في أي وقت.",
-    "featuredTitleAlt": ""
+    "featuredTitleAlt": "",
+    "pillShipping": "شحن لكل مصر",
+    "pillCod": "الدفع عند الاستلام",
+    "pillHandmade": "قطع يدوية 100%",
+    "pillWhatsapp": "نساعدك على واتساب",
+    "journeyEyebrow": "رحلة الطلب",
+    "journeyTitle": "من اختياراتك لباب البيت",
+    "journeySubtitle": "ثلاث خطوات بس وهديتك في طريقها",
+    "journey1Title": "اختاري هديتك",
+    "journey1Body": "تصفحي الأقسام والكولكشنات وشوفي القطع اليدوية عن قرب.",
+    "journey2Title": "أكدي طلبك",
+    "journey2Body": "عبّي بيانات التوصيل وتأكدي الطلب — والدفع عند الاستلام متاح.",
+    "journey3Title": "توصل لباب البيت",
+    "journey3Body": "شحن لكل مصر، ونبعتلك تأكيد الطلب على طول."
   },
   "shop": {
     "title": "المتجر",

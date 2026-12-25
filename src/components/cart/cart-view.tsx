@@ -90,7 +90,7 @@ export function CartView() {
               key={key}
               className="border-line flex gap-3 border bg-white p-3 sm:gap-4 sm:p-4"
             >
-              <div className="relative size-24 shrink-0 overflow-hidden rounded-none bg-[#f1ede4] sm:size-28">
+              <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-[#f1ede4] sm:size-28">
                 {item.image && (
                   <Image
                     src={item.image}

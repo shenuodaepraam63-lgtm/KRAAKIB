@@ -29,7 +29,7 @@ export default async function AdminOverviewPage() {
     { label: "منتجات نشطة", value: stats.activeProducts, Icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-700", hint: "متاحة للعرض" },
     { label: "غير متوفر", value: stats.outOfStock, Icon: PackageX, tone: "bg-rose-50 text-rose-700", hint: "تحتاج مراجعة" },
     { label: "الأقسام", value: stats.categories, Icon: FolderTree, tone: "bg-violet-50 text-violet-700", hint: "تنظم منتجاتك" },
-    { label: "نقرات واتساب اليوم", value: stats.clicksToday, Icon: MessageCircle, tone: "bg-teal-50 text-teal-700", hint: "تواصل العملاء" },
+    { label: "نقرات واتساب اليوم", value: stats.clicksToday, Icon: MessageCircle, tone: "bg-pink-soft text-teal-800", hint: "تواصل العملاء" },
   ];
   const max = Math.max(1, ...stats.clicksWeek.map((day) => day.count));
   const totalWeek = stats.clicksWeek.reduce((sum, day) => sum + day.count, 0);
@@ -74,7 +74,7 @@ export default async function AdminOverviewPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700"><Activity className="size-4" /></span>
+                <span className="flex size-8 items-center justify-center rounded-lg bg-pink-soft text-teal-800"><Activity className="size-4" /></span>
                 <h2 className="text-sm font-bold text-slate-900">تفاعل العملاء</h2>
               </div>
               <p className="mt-1 text-xs text-slate-500">نقرات واتساب خلال آخر ٧ أيام</p>
@@ -157,7 +157,7 @@ export default async function AdminOverviewPage() {
                 { href: "/admin/collections", label: "المجموعات", Icon: FolderTree },
                 { href: "/admin/visits", label: "الزيارات", Icon: Eye },
               ].map(({ href, label, Icon }) => (
-                <Link key={href} href={href} className="group flex min-h-14 items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3 text-[11px] font-bold text-slate-600 transition hover:border-teal-100 hover:bg-teal-50 hover:text-teal-800">
+                <Link key={href} href={href} className="group flex min-h-14 items-center gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3 text-[11px] font-bold text-slate-600 transition hover:border-line-strong hover:bg-pink-soft hover:text-teal-800">
                   <Icon className="size-4 text-slate-400 transition group-hover:text-teal-700" />{label}
                 </Link>
               ))}

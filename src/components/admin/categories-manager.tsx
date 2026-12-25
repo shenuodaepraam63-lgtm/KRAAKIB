@@ -109,9 +109,9 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
         {categories.map((c) => (
           <div
             key={c.id}
-            className="border-line flex items-center gap-3 rounded-none border bg-white p-3"
+            className="border-line flex items-center gap-3 rounded-xl border bg-white p-3"
           >
-            <div className="bg-cream relative size-14 shrink-0 overflow-hidden rounded-none">
+            <div className="bg-cream relative size-14 shrink-0 overflow-hidden rounded-xl">
               {c.image_url && (
                 <Image
                   src={c.image_url}
@@ -166,7 +166,7 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
 
       {form && (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-teal-950/40 p-4 backdrop-blur-sm">
-          <div className="border-line shadow-lift my-6 w-full max-w-lg rounded-none border bg-white">
+          <div className="border-line shadow-lift my-6 w-full max-w-lg rounded-xl border bg-white">
             <div className="border-line flex items-center justify-between border-b p-4">
               <h2 className="text-ink text-lg font-semibold">
                 {form.id ? "تعديل القسم" : "قسم جديد"}

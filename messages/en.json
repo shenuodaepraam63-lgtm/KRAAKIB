@@ -106,7 +106,20 @@
     "newsletterPlaceholder": "Your email address",
     "newsletterCta": "Subscribe",
     "newsletterNote": "Only the good stuff, unsubscribe any time.",
-    "featuredTitleAlt": ""
+    "featuredTitleAlt": "",
+    "pillShipping": "Shipping across Egypt",
+    "pillCod": "Cash on delivery",
+    "pillHandmade": "100% handmade pieces",
+    "pillWhatsapp": "We help on WhatsApp",
+    "journeyEyebrow": "Your order's journey",
+    "journeyTitle": "From your pick to their door",
+    "journeySubtitle": "Three steps and the gift is on its way",
+    "journey1Title": "Pick your gift",
+    "journey1Body": "Browse the categories and collections and see the handmade pieces up close.",
+    "journey2Title": "Confirm your order",
+    "journey2Body": "Fill in the delivery details and confirm — cash on delivery available.",
+    "journey3Title": "It reaches their door",
+    "journey3Body": "Shipping across Egypt, with your order confirmation right away."
   },
   "shop": {
     "title": "Shop",

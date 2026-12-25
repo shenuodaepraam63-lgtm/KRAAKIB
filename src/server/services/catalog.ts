@@ -54,6 +54,31 @@ export const getCategories = cache(async (): Promise<Category[]> => {
   }
 });
 
+/** Active product count per category slug — powers the shelf counts. */
+export const getCategoryCounts = cache(async (): Promise<Record<string, number>> => {
+  if (!canUseLiveData()) return {};
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await withTimeout(
+      supabase.from("products").select("categories ( slug )").eq("is_active", true),
+      3000
+    );
+    if (error || !data) return {};
+    const counts: Record<string, number> = {};
+    for (const row of data as unknown as {
+      categories: { slug: string } | { slug: string }[] | null;
+    }[]) {
+      const rel = row.categories;
+      const slug = Array.isArray(rel) ? rel[0]?.slug : rel?.slug;
+      if (slug) counts[slug] = (counts[slug] ?? 0) + 1;
+    }
+    return counts;
+  } catch {
+    markOffline();
+    return {};
+  }
+});
+
 export const getCategoryBySlug = cache(async (slug: string): Promise<Category | null> => {
   const categories = await getCategories();
   return categories.find((c) => c.slug === slug) ?? null;

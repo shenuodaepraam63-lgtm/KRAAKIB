@@ -75,7 +75,7 @@ export function TestimonialsCarousel({
             <figure
               key={item.id}
               className={cn(
-                "flex w-[85%] shrink-0 snap-start flex-col gap-3 bg-teal-900 p-6 sm:w-[60%]",
+                "flex w-[85%] shrink-0 snap-start flex-col gap-3 rounded-2xl bg-teal-900/60 p-6 sm:w-[60%]",
                 "border-cream/10 border md:w-auto",
                 // Highlight the card currently in view on mobile.
                 i === index ? "border-turquoise/40" : ""
@@ -136,7 +136,7 @@ export function TestimonialsCarousel({
             type="button"
             onClick={() => step(-1)}
             aria-label={isAr ? "السابق" : "Previous"}
-            className="border-cream/20 text-cream/80 hover:bg-cream/10 inline-flex size-9 items-center justify-center border transition"
+            className="border-cream/20 text-cream/80 hover:bg-cream/10 inline-flex size-9 items-center justify-center rounded-full border transition"
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -144,7 +144,7 @@ export function TestimonialsCarousel({
             type="button"
             onClick={() => step(1)}
             aria-label={isAr ? "التالي" : "Next"}
-            className="border-cream/20 text-cream/80 hover:bg-cream/10 inline-flex size-9 items-center justify-center border transition"
+            className="border-cream/20 text-cream/80 hover:bg-cream/10 inline-flex size-9 items-center justify-center rounded-full border transition"
           >
             <ChevronRight className="size-4" />
           </button>

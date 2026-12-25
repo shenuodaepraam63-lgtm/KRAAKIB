@@ -73,7 +73,7 @@ export function LoginForm() {
       {state.error && (
         <p
           role="alert"
-          className="rounded-none border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
         >
           {ERRORS[state.error] ?? "حدث خطأ غير متوقع."}
         </p>

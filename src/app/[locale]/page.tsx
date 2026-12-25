@@ -1,6 +1,14 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowUpRight, Instagram, Quote } from "lucide-react";
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  Instagram,
+  MessageCircle,
+  Quote,
+  Sparkles,
+  Truck,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealMedia } from "@/components/storefront/reveal";
@@ -17,6 +25,7 @@ import {
   catalogUnavailable,
   getBanners,
   getCategories,
+  getCategoryCounts,
   getProducts,
   getTestimonials,
 } from "@/server/services/catalog";
@@ -43,20 +52,29 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const tc = await getTranslations("common");
+  const th = await getTranslations("home");
   const isAr = locale === "ar";
   const s = await getSettings();
   const winterTheme = settingValue(s, "winter_theme", locale) === "true";
   const T = (key: string, fallback = "") => txt(s, key, locale, fallback);
 
-  const [categories, featured, newArrivals, bestSellers, testimonials, banners] =
-    await Promise.all([
-      getCategories(),
-      getProducts({ onlyFeatured: true, limit: 8 }),
-      getProducts({ onlyNew: true, limit: 4 }),
-      getProducts({ onlyBestSeller: true, limit: 4 }),
-      getTestimonials(),
-      getBanners(),
-    ]);
+  const [
+    categories,
+    featured,
+    newArrivals,
+    bestSellers,
+    testimonials,
+    banners,
+    categoryCounts,
+  ] = await Promise.all([
+    getCategories(),
+    getProducts({ onlyFeatured: true, limit: 8 }),
+    getProducts({ onlyNew: true, limit: 4 }),
+    getProducts({ onlyBestSeller: true, limit: 4 }),
+    getTestimonials(),
+    getBanners(),
+    getCategoryCounts(),
+  ]);
 
   const heroBanners = placement(banners, "hero");
   const collectionBanners = placement(banners, "collection");
@@ -95,6 +113,26 @@ export default async function HomePage({
       />
       {winterTheme && <ChristmasScene locale={locale} />}
 
+      {/* ───────── FEATURE PILLS ───────── */}
+      <div className="border-line border-y">
+        <div className="shell flex flex-wrap items-center justify-center gap-x-8 gap-y-3 py-4">
+          {[
+            { icon: Truck, key: "pillShipping" },
+            { icon: BadgeCheck, key: "pillCod" },
+            { icon: Sparkles, key: "pillHandmade" },
+            { icon: MessageCircle, key: "pillWhatsapp" },
+          ].map(({ icon: Icon, key }) => (
+            <span
+              key={key}
+              className="text-ink-soft flex items-center gap-2 text-[12px] font-medium"
+            >
+              <Icon className="size-4 shrink-0 text-teal-600" strokeWidth={1.8} />
+              {th(key)}
+            </span>
+          ))}
+        </div>
+      </div>
+
       {/* ───────── CATEGORIES ───────── */}
       {categories.length > 0 && (
         <section className="shell py-12 md:py-16">
@@ -116,6 +154,7 @@ export default async function HomePage({
                   category={category}
                   locale={locale}
                   shopCta={T("category_shop_cta")}
+                  count={categoryCounts[category.slug] ?? 0}
                 />
               </Reveal>
             ))}
@@ -143,12 +182,13 @@ export default async function HomePage({
           <AutoCarousel
             locale={locale}
             label={isAr ? "كولكشنات المناسبات" : "Occasion collections"}
+            itemClassName="w-[86%] shrink-0 snap-start sm:w-[calc(50%-0.5rem)]"
           >
             {collectionBanners.map((banner, i) => (
               <Reveal key={banner.id} delay={i * 0.06}>
                 <Link
                   href={banner.link_url || "/shop"}
-                  className="group relative block min-h-[300px] overflow-hidden bg-teal-950 md:min-h-[360px]"
+                  className="group relative block min-h-[300px] overflow-hidden rounded-2xl bg-teal-950 md:min-h-[360px]"
                 >
                   {banner.image_url && (
                     <Image
@@ -342,7 +382,7 @@ export default async function HomePage({
       <section className="border-line bg-gold-tint border-y">
         <div className="shell grid items-center gap-10 py-12 md:grid-cols-2 md:py-16">
           <Reveal>
-            <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#e7e0d2]">
+            <div className="bg-gold-soft relative aspect-[4/5] w-full overflow-hidden">
               <SettingImage
                 src={img(s, "story_image", "")}
                 alt={T("story_title")}
@@ -405,9 +445,14 @@ export default async function HomePage({
               <h2 className="display-md text-cream uppercase">
                 {T("testimonials_title")}
               </h2>
-              <p className="text-cream/60 mt-3 text-[13px]">
-                {T("testimonials_subtitle")}
-              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <p className="text-cream/60 text-[13px]">{T("testimonials_subtitle")}</p>
+                {testimonials.length > 0 && (
+                  <span className="border-cream/30 text-cream/85 rounded-full border px-3 py-1 text-[11px] font-semibold whitespace-nowrap">
+                    {testimonials.length} {isAr ? "رأي" : "reviews"}
+                  </span>
+                )}
+              </div>
             </div>
           </Reveal>
           {testimonials.length > 0 && (
@@ -416,6 +461,58 @@ export default async function HomePage({
           <div className={testimonials.length > 0 ? "mt-10" : ""}>
             <ReviewForm locale={locale} />
           </div>
+        </div>
+      </section>
+
+      {/* ───────── JOURNEY ───────── */}
+      <section className="shell py-12 md:py-16">
+        <Reveal>
+          <div className="border-line mb-8 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+            <div>
+              <p className="eyebrow mb-2">{th("journeyEyebrow")}</p>
+              <h2 className="display-md text-ink uppercase">{th("journeyTitle")}</h2>
+              <p className="text-muted mt-1 text-[12.5px]">{th("journeySubtitle")}</p>
+            </div>
+          </div>
+        </Reveal>
+        <div className="grid gap-6 sm:grid-cols-3">
+          {[1, 2, 3].map((n, i) => {
+            const image = gridItems[i]?.product_images?.[0]?.url;
+            return (
+              <Reveal key={n} delay={i * 0.07}>
+                <div className="border-line group h-full overflow-hidden rounded-2xl border bg-white">
+                  <div
+                    className={
+                      image
+                        ? "relative aspect-[4/3] overflow-hidden"
+                        : "from-pink-soft to-cream-50 relative aspect-[4/3] bg-gradient-to-br"
+                    }
+                  >
+                    {image && (
+                      <Image
+                        src={image}
+                        alt={th(`journey${n}Title`)}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 33vw"
+                        className="object-cover transition duration-700 group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                  <div className="p-5">
+                    <span className="text-[11px] font-bold tracking-[0.22em] text-teal-600">
+                      0{n}
+                    </span>
+                    <h3 className="text-ink mt-1.5 text-[15px] font-semibold">
+                      {th(`journey${n}Title`)}
+                    </h3>
+                    <p className="text-muted mt-2 text-[12.5px] leading-relaxed">
+                      {th(`journey${n}Body`)}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
@@ -445,6 +542,7 @@ export default async function HomePage({
             locale={locale}
             label={isAr ? "صور إنستجرام" : "Instagram photos"}
             className="mt-6"
+            itemClassName="w-[62%] shrink-0 snap-start sm:w-[calc(33.333%-0.7rem)]"
           >
             {instagramPhotos.map((photo) => (
               <a
@@ -452,7 +550,7 @@ export default async function HomePage({
                 href={photo.link_url || instagram || "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative aspect-square overflow-hidden"
+                className="group relative block aspect-square overflow-hidden rounded-xl"
               >
                 {photo.image_url && (
                   <Image
@@ -463,7 +561,7 @@ export default async function HomePage({
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
                 )}
-                <span className="text-cream absolute inset-0 flex items-center justify-center bg-[#071e2b]/0 opacity-0 transition group-hover:bg-[#071e2b]/45 group-hover:opacity-100">
+                <span className="text-cream absolute inset-0 flex items-center justify-center bg-teal-950/0 opacity-0 transition group-hover:bg-teal-950/60 group-hover:opacity-100">
                   <Instagram className="size-5" strokeWidth={1.5} />
                 </span>
               </a>

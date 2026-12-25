@@ -61,7 +61,7 @@ export function ImageUploader({
         {value.map((url) => (
           <div
             key={url}
-            className="border-line relative size-20 overflow-hidden rounded-none border"
+            className="border-line relative size-20 overflow-hidden rounded-xl border"
           >
             <Image src={url} alt="" fill sizes="80px" className="object-cover" />
             <button
@@ -78,7 +78,7 @@ export function ImageUploader({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="border-teddy/50 bg-cream/50 text-ink hover:bg-cream flex size-20 flex-col items-center justify-center gap-1 rounded-none border border-dashed text-[10px] font-semibold transition"
+          className="border-teddy/50 bg-cream/50 text-ink hover:bg-cream flex size-20 flex-col items-center justify-center gap-1 rounded-xl border border-dashed text-[10px] font-semibold transition"
         >
           {uploading ? (
             <Loader2 className="size-4 animate-spin" />
